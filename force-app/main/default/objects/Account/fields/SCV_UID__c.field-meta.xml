@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCV_UID__c</fullName>
+    <description>The SCV Unique Identifier (UID) for this entity across IUK systems</description>
+    <displayFormat>IUKO-{000000}</displayFormat>
+    <externalId>true</externalId>
+    <inlineHelpText>The SCV Unique Identifier (UID) for this entity across IUK systems</inlineHelpText>
+    <label>SCV UID</label>
+    <trackHistory>false</trackHistory>
+    <type>AutoNumber</type>
+</CustomField>
