@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <classAccesses>
+        <apexClass>ScvAccountsV1Rest</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <description>This permission set is intended for the integration user and permits this user to create Accounts and Contacts, and update SCV UID Resolution Fields</description>
     <fieldPermissions>
         <editable>true</editable>
