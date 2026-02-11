@@ -1,7 +1,7 @@
-@RestResource(urlMapping='/v1/bg/uid-contacts')
+@RestResource(urlMapping='/v1/bg/scv-contacts')
 global with sharing class ScvContactsV1Rest {
 
-@HttpPost
+    @HttpPost
     global static void doPost() {
         String raw = RestContext.request.requestBody.toString();
         //System.debug('raw: ' + raw);
@@ -84,6 +84,7 @@ global with sharing class ScvContactsV1Rest {
         public String FirstName; // match JSON key "FirstName"
         public String LastName; // match JSON key "LastName"
         public String Email; // match JSON key "Email"
+        public ScvAccountRecordDto Account;
     }
 
     global class SObjectAttributesDto {

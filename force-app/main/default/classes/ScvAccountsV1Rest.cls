@@ -1,4 +1,4 @@
-@RestResource(urlMapping='/v1/bg/uid-accounts')
+@RestResource(urlMapping='/v1/bg/scv-accounts')
 global with sharing class ScvAccountsV1Rest {
 
     @HttpPost
@@ -19,7 +19,7 @@ global with sharing class ScvAccountsV1Rest {
     //TEMP - mock response
     private static List<ResponseDto> getMockResult(RequestDto request ){
         List<ResponseDto> results = new List<ResponseDto>();
-        for(RecordDto rDto : request.records){
+        for(ScvAccountRecordDto rDto : request.records){
             results.add(new ResponseDto(rDto.Id, '[MOCK UID]', '[MOCK masterCrmId]', new List<ScvRecordError>()));
         }
 
@@ -55,10 +55,10 @@ global with sharing class ScvAccountsV1Rest {
     }*/
 
     
-    private static List<Account> parseAccounts(List<RecordDto> recordDtos){
+    private static List<Account> parseAccounts(List<ScvAccountRecordDto> recordDtos){
         List<Account> result = new List<Account>();
 		//System.debug('recordDtos: ' + recordDtos);
-        for (RecordDto rDto : recordDtos) {
+        for (ScvAccountRecordDto rDto : recordDtos) {
             Account acc = new Account();
             acc.Id = rDto.Id;
             acc.Name = rDto.Name;
@@ -72,21 +72,9 @@ global with sharing class ScvAccountsV1Rest {
     global class RequestDto {
         public Integer totalSize;
         public Boolean done;
-        public List<RecordDto> records;
+        public List<ScvAccountRecordDto> records;
     }
-
-    @SuppressWarnings('PMD.FieldNamingConventions')// Fields must match JSON keys
-    global class RecordDto {
-        public SObjectAttributesDto attributes;
-        public String Id;   // match JSON key "Id"
-        public String Name; // match JSON key "Name"
-    }
-
-    global class SObjectAttributesDto {
-        public String type;
-        public String url;
-    }
-    
+ 
     global class ResponseDto{
         String id{
             private set;
