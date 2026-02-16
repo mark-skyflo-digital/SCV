@@ -1,148 +1,68 @@
-@isTest
-public class ScvUidResolutionServiceTest {
-  private static final Id acc1Id = '0018b000020UT9KAAW';
-  private static final Id acc2Id = '0018b000020UT8KAAW';
-  private static final Id acc4Id = '0018b000020UT7KAAW';
-  private static final Id acc5Id = '0018b000020UT6KAAW';
-  private static final Id acc6Id = '0018b000020UT5KAAW';
-  private static final String acc1Name = 'Account1';
-  private static final String acc2Name = 'Account2';
-  private static final String acc4Name = 'Account4';
-  private static final String acc6Name = 'Account6';
+@IsTest
+public with sharing class ScvUidResolutionServiceTest {
+  @SuppressWarnings('PMD.AvoidHardcodingId')
+  private static final Id ACC_ID1 = '001Pt00000ADuYyIAL';
+  private static final Id ACC_ID2 = '001Pt00000BDuYyIAL';
+  private static final Id ACC_ID3 = '001Pt00000ZDuYyIAL';
+  private static final Id ACC_ID4 = '001Pt00000CDuYyIAL';
+  private static final Id ACC_ID5 = '001Pt00000DDuYyIAL';
+  private static final Id ACC_ID6 = '001Pt00000EDuYyIAL';
+  private static final String ACC_NAME1 = 'Account1';
+  private static final String ACC_NAME2 = 'Account2';
+  private static final String ACC_NAME3 = 'Account3';
+  private static final String ACC_NAME4 = 'Account4';
+  private static final String ACC_6_NAME = 'Account6';
+  private static final string ACC_NUM1 = '1234567890';
+  private static final string MOCK_SAVE_RESULT = '[{"id":"001Pt00000YAS2fIAH","success":true,"errors":[]},{"id":"001Pt00000YAS2gIAH","success":true,"errors":[]},{"success":false,"errors":[{"statusCode":"STRING_TOO_LONG","message":"Organisation Name: data value too large: TestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTest (max length=255)","fields":["Name"]}]}]';
 
-  @isTest
-  public static void itShouldGetValidAccount() {
-    //GIVEN - a valid account
-    List<Account> accs = new List<Account>{
-      new Account(Id = acc1Id, Name = 'Valid Account'),
-      new Account(Id = acc2Id),
-      new Account()
-    };
-
-    //WHEN - getValidAccounts is called
-    ScvUidResolutionService surs = new ScvUidResolutionService();
-    List<Account> validAccs = surs.getValidAccounts(accs);
-
-    //THEN - the valid account should be returned
-    Assert.areEqual(1, validAccs.size());
-    Assert.areEqual(acc1Id, validAccs[0].Id);
-  }
-
-  @isTest
-  public static void itShouldStripInvalidAccount_nullId() {
-    //GIVEN - an invalid account
-    Id acc1Id;
-    List<Account> accs = new List<Account>{
-      new Account(Id = acc1Id, Name = 'Invalid Account')
-    };
-
-    //WHEN - getValidAccounts is called
-    ScvUidResolutionService surs = new ScvUidResolutionService();
-    List<Account> validAccs = surs.getValidAccounts(accs);
-
-    //THEN - the invalid account should not be returned
-    Assert.areEqual(0, validAccs.size());
-  }
-
-  @isTest
-  public static void itShouldStripInvalidAccount_noName() {
-    //GIVEN - an invalid account
-    List<Account> accs = new List<Account>{ new Account(Id = acc1Id) };
-
-    //WHEN - getValidAccounts is called
-    ScvUidResolutionService surs = new ScvUidResolutionService();
-    List<Account> validAccs = surs.getValidAccounts(accs);
-
-    //THEN - the invalid account should not be returned
-    Assert.areEqual(0, validAccs.size());
-  }
-
-  @isTest
-  public static void itShouldStripInvalidAccount_duplicateName() {
-    //GIVEN - an ivalid account
-    List<Account> accs = new List<Account>{
-      new Account(Id = acc1Id, Name = 'Valid Account'),
-      new Account(Id = acc2Id, Name = 'Valid Account')
-    };
-
-    //WHEN - getValidAccounts is called
-    ScvUidResolutionService surs = new ScvUidResolutionService();
-    List<Account> validAccs = surs.getValidAccounts(accs);
-
-    //THEN - the invalid account should not be returned
-    Assert.areEqual(1, validAccs.size());
-    Assert.areEqual(acc1Id, validAccs[0].Id);
-  }
-
-  @isTest
-  public static void itShouldRetrieveSuppliedExistingAccounts() {
-    //GIVEN - a list of mock accounts
-    List<Account> accs = new List<Account>{
-      new Account(Id = acc1Id, Name = 'Valid Account1'),
-      new Account(Id = acc2Id, Name = 'Valid Account2')
-    };
-
-    //WHEN - getExistingAccounts is called
-    ScvUidResolutionService surs = new ScvUidResolutionService();
-    surs.existingAccounts = accs;
-
-    //THEN - the mocked accounts are returned
-    List<Account> existingAccounts = surs.getExistingAccounts(
-      new Set<String>()
-    );
-    Assert.areEqual(2, existingAccounts.size());
-    Assert.areEqual(acc1Id, existingAccounts[0].Id);
-    Assert.areEqual(acc2Id, existingAccounts[1].Id);
-  }
-
-  @isTest
+  @IsTest
   public static void itShouldRetrieveSuppliedCreatedAccounts() {
     //GIVEN - a list of mock accounts
     List<Account> accs = new List<Account>{
-      new Account(Id = acc1Id, Name = 'Valid Account1'),
-      new Account(Id = acc2Id, Name = 'Valid Account2')
+      new Account(Id = ACC_ID1, Name = 'Valid Account1'),
+      new Account(Id = ACC_ID2, Name = 'Valid Account2')
     };
 
-    //WHEN - getExistingAccounts is called
-    ScvUidResolutionService surs = new ScvUidResolutionService();
-    surs.createdAccounts = accs;
+    //WHEN - getCreatedAccounts is called
+    ScvUidResolutionService surs = getSurs();
+    surs.createdRecords = accs;
+    List<Account> createdAccounts = surs.getCreatedAccounts(new Set<Id>());
 
     //THEN - the mocked accounts are returned
-    List<Account> createdAccounts = surs.getCreatedAccounts(new Set<Id>());
     Assert.areEqual(2, createdAccounts.size());
-    Assert.areEqual(acc1Id, createdAccounts[0].Id);
-    Assert.areEqual(acc2Id, createdAccounts[1].Id);
+    Assert.areEqual(ACC_ID1, createdAccounts[0].Id);
+    Assert.areEqual(ACC_ID2, createdAccounts[1].Id);
   }
 
-  @isTest
+  @IsTest
   public static void itShouldRetrieveSuppliedSaveResult() {
     //GIVEN - a list of mock accounts
     List<Database.SaveResult> expectedSr = new List<Database.SaveResult>{
       (Database.SaveResult) JSON.deserialize(
-        '{"success":true,"id":"' + acc1Id + '"}',
+        '{"success":true,"id":"' + ACC_ID1 + '"}',
         Database.SaveResult.class
       )
     };
 
-    //WHEN - getExistingAccounts is called
-    ScvUidResolutionService surs = new ScvUidResolutionService();
+    //WHEN - getSaveResults is called
+    ScvUidResolutionService surs = getSurs();
     surs.saveResult = expectedSr;
 
-    //THEN - the mocked accounts are returned
-    List<Database.SaveResult> receivedSr = surs.getSaveResults(
+    //THEN - the mocked records are returned
+    List<Database.SaveResult> receivedSr = surs.insertRecords(
       new List<Account>()
     );
     Assert.areEqual(1, receivedSr.size());
-    Assert.areEqual(acc1Id, receivedSr[0].getId());
+    Assert.areEqual(ACC_ID1, receivedSr[0].getId());
   }
 
   @IsTest
   public static void itShouldParseStandardDatabaseErrors() {
     //GIVEN
     List<Account> accs = new List<Account>{
-      new Account(Name = acc1Name),
+      new Account(Name = ACC_NAME1),
       new Account(), //Missing required field 'Name'
-      new Account(Name = acc2Name)
+      new Account(Name = ACC_NAME2)
     };
     List<Database.SaveResult> saveRes = Database.insert(accs, false);
 
@@ -153,8 +73,8 @@ public class ScvUidResolutionServiceTest {
     List<Database.Error> saveErrors = saveRes[1].getErrors();
 
     //WHEN
-    ScvUidResolutionService surs = new ScvUidResolutionService();
-    List<ScvRecordError> recordErrors = surs.parseErrors(saveErrors);
+    ScvUidResolutionService surs = getSurs();
+    List<ScvRecordError> recordErrors = ScvRecordError.parseErrors(saveErrors);
 
     //THEN
     Assert.areEqual(1, recordErrors.size());
@@ -168,57 +88,137 @@ public class ScvUidResolutionServiceTest {
   }
 
   @IsTest
-  public static void itShouldGetResolvedAccountUids_integration() {
+  public static void itShouldProcessSaveResults() {
     //GIVEN
-    //Create some accounts in the database
-    Account acc1 = new Account(Name = acc1Name);
-    Account acc2 = new Account(Name = acc2Name);
-    List<Account> accs = new List<Account>{ acc1, acc2 };
-    insert accs;
-    accs = [SELECT Id, Name, SCV_UID__c FROM Account];
-    Assert.areEqual(2, accs.size());
-    Map<String, String> nameToUids = new Map<String, String>();
-    for (Account a : accs) {
-      nameToUids.put(a.Name, a.SCV_UID__c);
-    }
-    Account acc3 = new Account(Name = acc2Name); //add an account with a duplicate name
-    insert acc3;
-
-    //Exercise the service with accounts with same names
-    Account acc1b = new Account(Name = acc1Name, Id = acc1Id);
-    Account acc2b = new Account(Name = acc2Name, Id = acc2Id);
-    //Add an account this will not match (which will result in a new account being created)
-    Account acc4 = new Account(Name = acc4Name, Id = acc4Id);
-    //Add an account without a name (which results in an exception for that record)
-    Account acc5 = new Account(Id = acc5Id);
-
-    List<Account> sourceAccs = new List<Account>{ acc1b, acc2b, acc4, acc5 };
-
-    Map<String, Id> nameToSourceId = new Map<String, Id>{
-      acc1Name => acc1Id,
-      acc2Name => acc2Id
+    List<Database.SaveResult> saveResult = (List<Database.SaveResult>) JSON.deserialize(
+      MOCK_SAVE_RESULT,
+      List<Database.SaveResult>.class
+    );
+    Assert.areEqual(3, saveResult.size());
+    List<Account> recordsToCreate = new List<Account>{
+      new Account(Name = ACC_NAME1),
+      new Account(Name = ACC_NAME2),
+      new Account(Name = ACC_NAME3)
     };
-    Map<Id, String> sourceIdToName = new Map<Id, String>{
-      acc1Id => acc1Name,
-      acc2Id => acc2Name
+    Map<String, Id> recordIdentifierToSourceId = new Map<String, Id>{
+      ACC_NAME1 => '001Pt00000YAS2fIAH',
+      ACC_NAME2 => '001Pt00000YAS2gIAH',
+      ACC_NAME3 => ACC_ID3
     };
+    String recordIdentifierField = 'Name';
 
     //WHEN
-    ScvUidResolutionService surs = new ScvUidResolutionService();
-    List<ScvUidResolutionService.ResolutionResult> results = surs.getResolvedAccountUids(
-      sourceAccs
+    ScvUidResolutionService surs = getSurs();
+    Set<Id> createdRecords = surs.processSaveResults(
+      saveResult,
+      recordsToCreate,
+      recordIdentifierField
     );
 
     //THEN
+    //ACC_ID1 & ACC_ID2 should have been created
+    Assert.areEqual(2, createdRecords.size());
+    Assert.isTrue(
+      createdRecords.contains(recordIdentifierToSourceId.get(ACC_NAME1))
+    );
+    Assert.isTrue(
+      createdRecords.contains(recordIdentifierToSourceId.get(ACC_NAME2))
+    );
+
+    //ACC_ID3 should have produced an error
+    Assert.areEqual(1, surs.resolutionResult.size());
+    Assert.isNull(surs.resolutionResult[0].Id);
+    Assert.areEqual(1, surs.resolutionResult[0].recordErrors.size());
+    Assert.areEqual(
+      'STRING_TOO_LONG',
+      surs.resolutionResult[0].recordErrors[0].errorStatusCode
+    );
+    Assert.areEqual(
+      1,
+      surs.resolutionResult[0].recordErrors[0].errorFields.size()
+    );
+    Assert.areEqual(
+      'Name',
+      surs.resolutionResult[0].recordErrors[0].errorFields[0]
+    );
+  }
+
+  @IsTest
+  public static void itShouldGetResolvedAccountUids_integration() {
+    //GIVEN
+    //Create some accounts in the database
+    Account acc1 = new Account(Name = ACC_NAME1);
+    Account acc2 = new Account(Name = ACC_NAME2);
+    Account acc3 = new Account(Name = ACC_NAME3, AccountNumber = ACC_NUM1);
+    List<Account> accs = new List<Account>{ acc1, acc2, acc3 };
+    insert accs;
+    accs = [SELECT Id, Name, AccountNumber, SCV_UID__c FROM Account];
+    Assert.areEqual(3, accs.size());
+
+    Map<String, String> nameToUids = new Map<String, String>();
+    Map<String, String> accountNumberToUids = new Map<String, String>();
+    for (Account a : accs) {
+      nameToUids.put(a.Name, a.SCV_UID__c);
+      if (a.AccountNumber != null) {
+        accountNumberToUids.put(a.AccountNumber, a.SCV_UID__c);
+      }
+    }
+
+    //Exercise the service with accounts
+    Account acc1b = new Account(Name = ACC_NAME1, Id = ACC_ID1);
+    Account acc2b = new Account(Name = ACC_NAME2, Id = ACC_ID2);
+    //Add an account this will not match (which will result in a new account being created)
+    Account acc4 = new Account(Name = ACC_NAME4, Id = ACC_ID4);
+    //Add an account without a name (which results in an exception for that record)
+    Account acc5 = new Account(Id = ACC_ID5);
+    //Add an account to match on company number
+    Account acc6 = new Account(
+      Id = ACC_ID6,
+      Name = 'A Company',
+      AccountNumber = ACC_NUM1
+    );
+
+    List<Account> sourceAccs = new List<Account>{
+      acc1b,
+      acc2b,
+      acc4,
+      acc5,
+      acc6
+    };
+
+    Map<String, Id> nameToSourceId = new Map<String, Id>{
+      ACC_NAME1 => ACC_ID1,
+      ACC_NAME2 => ACC_ID2,
+      ACC_NAME4 => ACC_ID4,
+      'A Company' => ACC_ID6
+    };
+    Map<Id, String> sourceIdToName = new Map<Id, String>{
+      ACC_ID1 => ACC_NAME1,
+      ACC_ID2 => ACC_NAME2
+    };
+
+    Map<Id, String> sourceIdToAccountNumber = new Map<Id, String>{
+      ACC_ID6 => ACC_NUM1
+    };
+
+    //WHEN
+    ScvUidResolutionService surs = getSurs();
+    List<ScvResolutionResult> results = surs.getResolvedAccountUids(sourceAccs);
+
+    //THEN
+    for (ScvResolutionResult res : results) {
+      System.debug('result Id ' + res.Id);
+    }
+
     Assert.areEqual(
       sourceAccs.size(),
       results.size(),
       'Each source account passed should produce a result'
     );
     Set<Id> resultSourceIds = new Set<Id>();
-    for (ScvUidResolutionService.ResolutionResult res : results) {
+    for (ScvResolutionResult res : results) {
       resultSourceIds.add(res.Id);
-      if (res.Id == acc4Id) {
+      if (res.Id == ACC_ID4) {
         Assert.isNotNull(
           res.resolvedRecordUid,
           'This UID should have been generated by a new account being inserted'
@@ -228,24 +228,45 @@ public class ScvUidResolutionServiceTest {
           res.recordErrors.size(),
           'This record should have no exceptions'
         );
-      } else if (res.Id == acc5Id) {
+      } else if (res.Id == ACC_ID5) {
         Assert.areEqual(
           '',
           res.resolvedRecordUid,
           'This record should have no resolved UID'
         );
         Assert.areEqual(
-          ScvUidResolutionService.NO_ACC_NAME_ERR,
+          ScvRecordError.CUSTOM_ERROR_CODE_TO_MSG.get(
+            ScvRecordError.Type.NO_ACC_NAME
+          ),
           res.recordErrors[0].errorMessage,
           'This record should have the expected exception recorded'
         );
-      } else {
+      } else if (res.Id == ACC_ID1 || res.Id == ACC_ID2) {
         String resName = sourceIdToName.get(res.Id);
         String expectedUid = nameToUids.get(resName);
         Assert.areEqual(
           expectedUid,
           res.resolvedRecordUid,
-          'This UID should have matched to an account in the test db'
+          'This UID should have matched to an account in the test db, res.Id: ' +
+            res.Id +
+            ', resName: ' +
+            resName
+        );
+        Assert.areEqual(
+          0,
+          res.recordErrors.size(),
+          'This record should have no exceptions'
+        );
+      } else if (res.Id == ACC_ID6) {
+        String resAccountNumber = sourceIdToAccountNumber.get(res.Id);
+        String expectedUid = accountNumberToUids.get(resAccountNumber);
+        Assert.areEqual(
+          expectedUid,
+          res.resolvedRecordUid,
+          'This UID should have matched to an account in the test db, res.Id: ' +
+            res.Id +
+            ', resAccountNumber: ' +
+            resAccountNumber
         );
         Assert.areEqual(
           0,
@@ -255,10 +276,18 @@ public class ScvUidResolutionServiceTest {
       }
     }
     Assert.isTrue(
-      resultSourceIds.contains(acc1Id) &&
-        resultSourceIds.contains(acc2Id) &&
-        resultSourceIds.contains(acc4Id) &&
-        resultSourceIds.contains(acc5Id)
+      resultSourceIds.contains(ACC_ID1) &&
+        resultSourceIds.contains(ACC_ID2) &&
+        resultSourceIds.contains(ACC_ID4) &&
+        resultSourceIds.contains(ACC_ID5)
+    );
+  }
+
+  //UTIL
+  private static ScvUidResolutionService getSurs() {
+    return new ScvUidResolutionService(
+      new ScvAccountValidator(),
+      new ScvAccountMatcher()
     );
   }
 }

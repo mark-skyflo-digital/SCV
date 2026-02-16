@@ -1,11 +1,6 @@
-@SuppressWarnings('PMD.FieldNamingConventions')// Fields must match JSON keys
+@SuppressWarnings('PMD.FieldNamingConventions')
 global class ScvAccountRecordDto {
-    public SObjectAttributesDto attributes;
-    public String Id;   // match JSON key "Id"
-    public String Name; // match JSON key "Name"
-
-    global class SObjectAttributesDto {
-        public String type;
-        public String url;
-    }        
+  public String Id;
+  public String Name;
+  public String Company_Registration_Number_c;
 }

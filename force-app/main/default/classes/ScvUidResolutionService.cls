@@ -1,200 +1,117 @@
 global class ScvUidResolutionService {
-  private List<ResolutionResult> resolutionResult {
+  ScvRecordValidator validator;
+  ScvRecordMatcher matcher;
+  @TestVisible
+  private List<ScvResolutionResult> resolutionResult {
     get {
       if (this.resolutionResult == null) {
-        this.resolutionResult = new List<ResolutionResult>();
+        this.resolutionResult = new List<ScvResolutionResult>();
       }
       return this.resolutionResult;
     }
     private set;
   }
-  private Map<String, Id> accountNameToSourceId = new Map<String, Id>();
-  @TestVisible
-  private List<Account> existingAccounts;
+  private Map<String, Id> recordIdentifierToSourceId = new Map<String, Id>();
   @TestVisible
   private List<Database.SaveResult> saveResult;
   @TestVisible
-  private List<Account> createdAccounts;
-  @TestVisible
-  private static final String NO_ACC_NAME_ERR = 'No Account Name supplied';
-  @TestVisible
-  private static final String DUPE_ACC_NAME_ERR = 'Duplicate Account Name supplied';
-  private static final Map<String, String> CUSTOM_ERROR_CODE_TO_MSG = new Map<String, String>{
-    'DUPE_ACC_NAME' => DUPE_ACC_NAME_ERR,
-    'NO_ACC_NAME' => NO_ACC_NAME_ERR
-  };
+  private List<SObject> createdRecords;
+  private static final string RECORD_IDENTIFIER_ACCOUNT = 'Name';
 
-  public List<ResolutionResult> getResolvedAccountUids(List<Account> accs) {
-    //List<ScvUidResolutionResult> result = new List<ScvUidResolutionResult>();
-    List<Account> validAccs = getValidAccounts(accs); //do initial record validations
-    System.debug('10. Valid Accounts: ' + validAccs);
+  public ScvUidResolutionService(
+    ScvRecordValidator validator,
+    ScvRecordMatcher matcher
+  ) {
+    this.validator = validator;
+    this.matcher = matcher;
+  }
 
-    //1. Attempt to match existing accounts
-    // - retrieve Accounts with matching names to source Accounts, create a map of name to Uid
-    List<Account> retrievedAccounts = getExistingAccounts(
-      this.accountNameToSourceId.keySet()
+  public List<ScvResolutionResult> getResolvedAccountUids(List<Account> accs) {
+    //1. VALIDATION MODULE
+    List<Account> validAccs = validator.getValidRecords(accs);
+    this.resolutionResult.addAll(validator.getResolutionResults());
+
+    //1. MATCHING MODULE
+    List<Account> accountsToCreate = matcher.getRecordsToCreate(validAccs); //unmatched records
+    resolutionResult.addAll(matcher.getResolutionResults()); //matched records
+    this.recordIdentifierToSourceId = matcher.getRecordIdentifierToSourceId();
+
+    //2. CREATE UNMATCHED RECORDS
+    List<Database.SaveResult> saveResults = insertRecords(accountsToCreate);
+
+    //3. PROCESS CREATED RECORDS
+    Set<Id> createdAccountIds = processSaveResults(
+      saveResults,
+      accountsToCreate,
+      RECORD_IDENTIFIER_ACCOUNT
     );
 
-    System.debug('20. retrievedAccounts: ' + retrievedAccounts);
+    //4. RESOLVE UIDS FOR CREATED RECORDS
+    List<Account> createdAccounts = getCreatedAccounts(createdAccountIds); // retrieves created accounts from db
+    resolutionResult.addAll(
+      resolveUidsForCreatedRecords(createdAccounts, RECORD_IDENTIFIER_ACCOUNT)
+    );
 
-    //Initial population of matched accounts
-    Map<String, String> accNameToUid = new Map<String, String>();
-    Map<String, String> accNameToMasterCrmId = new Map<String, String>();
-    Map<String, String> companyNumberToUid = new Map<String, String>();
-    Map<String, String> companyNumberToMasterCrmId = new Map<String, String>();
+    //5. RETURN FINAL RESULTS
+    return this.resolutionResult;
+  }
 
-    for (Account b : retrievedAccounts) {
-      if (
-        b.AccountNumber != null &&
-        companyNumberToUid.containsKey(b.AccountNumber)
-      ) {
-        continue; //duplicate company number
-      } else if (accNameToUid.containsKey(b.Name)) {
-        continue; //dupicate name
-      } else if (b.AccountNumber != null) {
-        companyNumberToUid.put(b.AccountNumber, b.SCV_UID__c);
-        companyNumberToMasterCrmId.put(b.AccountNumber, b.Id);
-      }
-      accNameToUid.put(b.Name, b.SCV_UID__c);
-      accNameToMasterCrmId.put(b.Name, b.Id);
-    }
-
-    //attempt match to an existing accounts
-    List<Account> accountsToCreate = new List<Account>();
-    for (Account c : validAccs) {
-      if (accNameToUid.containsKey(c.Name)) {
-        resolutionResult.add(
-          new ResolutionResult(
-            c.Id, // source system record id
-            accNameToUid.get(c.Name), // UID
-            accNameToMasterCrmId.get(c.Name), // masterCrmId
-            new List<ScvRecordError>()
-          )
-        ); //success
-      } else {
-        //Unable to match, so create new
-        //c.Source_System_Id__c = c.Id;
-        c.Id = null; // nullify the Id as creating a new account
-        accountsToCreate.add(c); //unmatched accounts
-      }
-    }
-
-    //2. Attempt to create unmatched Accounts
-    List<Database.SaveResult> saveResults = getSaveResults(accountsToCreate);
-
-    // - iterate through results and create results
-    Set<Id> createdAccountIds = new Set<Id>();
-    for (Integer i = 0; i < saveResults.size(); i++) {
-      if (saveResults[i].isSuccess()) {
-        createdAccountIds.add(saveResults[i].getId());
-      } else {
-        // 2b. For creation failures, create a failure result
-        //  - the order of the insert list and the save results are maintained
-        //-- see https://developer.salesforce.com/docs/atlas.en-us.258.0.apexref.meta/apexref/apex_methods_system_database_saveresult.htm
-        resolutionResult.add(
-          new ResolutionResult(
-            accountNameToSourceId.get(accountsToCreate[i].Name), // source system record id
-            '', // No UID as failure
-            '', // No masterCrmId as failure
-            parseErrors(saveResults[i].getErrors())
-          )
-        ); //failure
-      }
-    }
-
-    // 3. Retrieve UIDs for created accounts
-    List<Account> createdAccounts = getCreatedAccounts(createdAccountIds);
-    for (Account d : createdAccounts) {
+  //GENERIC UTILS
+  private List<ScvResolutionResult> resolveUidsForCreatedRecords(
+    List<SObject> createdRecords,
+    String recordIdentifierField
+  ) {
+    List<ScvResolutionResult> results = new List<ScvResolutionResult>();
+    for (SObject d : createdRecords) {
       resolutionResult.add(
-        new ResolutionResult(
-          accountNameToSourceId.get(d.Name), // source system record id
-          d.SCV_UID__c, // UID
+        new ScvResolutionResult(
+          recordIdentifierToSourceId.get((String) d.get(recordIdentifierField)), // source system record id
+          (String) d.get('SCV_UID__c'), // UID
           d.Id, // masterCrmId
           new List<ScvRecordError>()
         )
       ); //success
     }
-    System.debug('this.resolutionResult: ' + this.resolutionResult);
-    return this.resolutionResult;
-  }
-
-  //UTILS
-  @TestVisible
-  private List<Account> getValidAccounts(List<Account> passedAccounts) {
-    List<Account> validAccs = new List<Account>();
-
-    for (Account a : passedAccounts) {
-      if (a.Name == null || a.Name == '') {
-        //If no name is supplied, then we can't resolve the UID
-        this.resolutionResult.add(
-          new ResolutionResult(
-            a.Id, // source system record id
-            '', // No UID as failure
-            '', // No masterCrmId as failure
-            parseErrors('NO_ACC_NAME', new List<String>{ 'Name' }) // Custom error
-          )
-        );
-        continue;
-      }
-      if (a.Id == null) {
-        continue; //we can't tie this failure back to a specific record
-        //TODO - decide if a generic error should be created
-      }
-      if (accountNameToSourceId.containsKey(a.Name)) {
-        //Duplicate names are not permitted in a single request
-        this.resolutionResult.add(
-          new ResolutionResult(
-            a.Id, // source system record id
-            '', // No UID as failure
-            '', // No masterCrmId as failure
-            parseErrors('DUPE_ACC_NAME') // Custom error
-          )
-        );
-        continue;
-      }
-      //TODO - duplicate company numbers
-      this.accountNameToSourceId.put(a.Name, a.Id);
-      validAccs.add(a);
-    }
-
-    return validAccs;
+    return results;
   }
 
   @TestVisible
-  private List<Account> getExistingAccounts(Set<String> accountNamesToSearch) {
-    //TODO - ORDER BY LastModifiedDate DESC needs to be confirmed as the method for sorting multiple matches
-    return this.existingAccounts ??
-      [
-        SELECT Id, Name, SCV_UID__c
-        FROM Account
-        WHERE SCV_UID__c != NULL AND Name IN :accountNamesToSearch
-        ORDER BY LastModifiedDate DESC
-      ];
-  }
-
-  @TestVisible
-  private List<Account> getExistingAccounts(
-    Set<String> accountNamesToSearch,
-    Set<String> companyNumbersToSearch
+  private Set<Id> processSaveResults(
+    List<Database.SaveResult> saveResults,
+    List<SObject> recordsToCreate,
+    String recordIdentifierField
   ) {
-    //TODO - ORDER BY LastModifiedDate DESC needs to be confirmed as the method for sorting multiple matches
-    return this.existingAccounts ??
-      [
-        SELECT Id, Name, SCV_UID__c
-        FROM Account
-        WHERE
-          SCV_UID__c != NULL
-          AND (AccountNumber IN :companyNumbersToSearch
-          OR Name IN :accountNamesToSearch)
-        ORDER BY LastModifiedDate DESC
-      ];
+    // - iterate through save results and create resolution results
+    Set<Id> createdRecordIds = new Set<Id>();
+    for (Integer i = 0; i < saveResults.size(); i++) {
+      if (saveResults[i].isSuccess()) {
+        createdRecordIds.add(saveResults[i].getId());
+      } else {
+        // 2b. For creation failures, create a failure result
+        //  - the order of the insert list and the save results are maintained
+        //-- see https://developer.salesforce.com/docs/atlas.en-us.258.0.apexref.meta/apexref/apex_methods_system_database_saveresult.htm
+        resolutionResult.add(
+          new ScvResolutionResult(
+            recordIdentifierToSourceId.get(
+              (String) recordsToCreate[i].get(recordIdentifierField)
+            ), // source system record id
+            '', // No UID as failure
+            '', // No masterCrmId as failure
+            ScvRecordError.parseErrors(saveResults[i].getErrors())
+          )
+        ); //failure
+      }
+    }
+    return createdRecordIds;
   }
+  //
 
+  //OBJECT-SPECIFIC METHODS
   @TestVisible
   private List<Account> getCreatedAccounts(Set<Id> createdAccountIds) {
-    return this.createdAccounts ??
+    return (List<Account>) this.createdRecords ??
       [
-        SELECT Id, Name, SCV_UID__c
+        SELECT Id, Name, AccountNumber, SCV_UID__c
         FROM Account
         WHERE Id IN :createdAccountIds
       ];
@@ -203,73 +120,13 @@ global class ScvUidResolutionService {
 
   //DML
   @TestVisible
-  private List<Database.SaveResult> getSaveResults(
+  private List<Database.SaveResult> insertRecords(
     List<Account> accountsToCreate
   ) {
     Database.DMLOptions dmlOptions = new Database.DMLOptions();
     dmlOptions.optAllOrNone = false;
     return this.saveResult ??
       Database.insert(accountsToCreate, dmlOptions, AccessLevel.USER_MODE);
-  }
-  //
-
-  //ERROR PARSING
-  @TestVisible
-  private List<ScvRecordError> parseErrors(List<Database.Error> errors) {
-    List<ScvRecordError> parsedErrors = new List<ScvRecordError>();
-    for (Database.Error error : errors) {
-      parsedErrors.add(
-        new ScvRecordError(
-          error.getMessage(),
-          String.valueOf(error.getStatusCode()),
-          error.getFields()
-        )
-      );
-    }
-    return parsedErrors;
-  }
-
-  private List<ScvRecordError> parseErrors(String customErrorCode) {
-    return new List<ScvRecordError>{
-      new ScvRecordError(
-        CUSTOM_ERROR_CODE_TO_MSG.get(customErrorCode),
-        customErrorCode,
-        new List<String>()
-      )
-    };
-  }
-
-  private List<ScvRecordError> parseErrors(
-    String customErrorCode,
-    List<String> errorFields
-  ) {
-    return new List<ScvRecordError>{
-      new ScvRecordError(
-        CUSTOM_ERROR_CODE_TO_MSG.get(customErrorCode),
-        customErrorCode,
-        errorFields
-      )
-    };
-  }
-
-  //CANONICAL RESOLUTION RESULT
-  global class ResolutionResult {
-    public String Id { get; private set; }
-    public String resolvedRecordUid { get; private set; }
-    public String masterCrmId { get; private set; }
-    public List<ScvRecordError> recordErrors { get; private set; }
-
-    public ResolutionResult(
-      String Id,
-      String resolvedRecordUid,
-      String masterCrmId,
-      List<ScvRecordError> recordErrors
-    ) {
-      this.Id = Id;
-      this.resolvedRecordUid = resolvedRecordUid;
-      this.masterCrmId = masterCrmId;
-      this.recordErrors = recordErrors;
-    }
   }
   //
 }
