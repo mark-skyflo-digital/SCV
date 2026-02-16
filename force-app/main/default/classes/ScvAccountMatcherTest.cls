@@ -1,16 +1,21 @@
 @IsTest
 public with sharing class ScvAccountMatcherTest {
-  @SuppressWarnings('PMD.AvoidHardcodingId')
   private static final String ACC_NAME1 = 'Account1';
   private static final String ACC_NAME2 = 'Account2';
   private static final String ACC_NAME3 = 'Account3';
   private static final String ACC_NAME4 = 'Account4';
   private static final String ACC_NAME5 = 'Account5';
+  @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
   private static final Id ACC_ID1 = '001Pt00000ADuYyIAL';
+  @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
   private static final Id ACC_ID2 = '001Pt00000BDuYyIAL';
+  @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
   private static final Id ACC_ID3 = '001Pt00000ZDuYyIAL';
+  @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
   private static final Id ACC_ID4 = '001Pt00000CDuYyIAL';
+  @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
   private static final Id ACC_ID5 = '001Pt00000DDuYyIAL';
+  @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
   private static final Id ACC_ID6 = '001Pt00000EDuYyIAL';
   private static final string ACC_NUM1 = '1234567890';
   private static final string ACC_NUM2 = '111213141516171819';
@@ -32,11 +37,24 @@ public with sharing class ScvAccountMatcherTest {
       new Set<String>(),
       new Set<String>()
     );
-    Assert.areEqual(2, existingAccounts.size());
-    Assert.areEqual(ACC_ID1, existingAccounts[0].Id);
-    Assert.areEqual(ACC_ID2, existingAccounts[1].Id);
+    Assert.areEqual(
+      2,
+      existingAccounts.size(),
+      'Only 2 accounts should be returned'
+    );
+    Assert.areEqual(
+      ACC_ID1,
+      existingAccounts[0].Id,
+      'Account 1 should be returned'
+    );
+    Assert.areEqual(
+      ACC_ID2,
+      existingAccounts[1].Id,
+      'Account 2 should be returned'
+    );
   }
 
+  @SuppressWarnings('PMD.MethodNamingConventions') // false positive
   @IsTest
   public static void itShouldStripDupeValue_duplicateName() {
     //GIVEN - an ivalid account
@@ -50,10 +68,11 @@ public with sharing class ScvAccountMatcherTest {
     List<Account> validAccs = matcher.preprocessAccounts(accs);
 
     //THEN - the invalid account should not be returned
-    Assert.areEqual(1, validAccs.size());
-    Assert.areEqual(ACC_ID1, validAccs[0].Id);
+    Assert.areEqual(1, validAccs.size(), 'Only 1 account should be returned');
+    Assert.areEqual(ACC_ID1, validAccs[0].Id, 'Account 1 should be returned');
   }
 
+  @SuppressWarnings('PMD.MethodNamingConventions') // false positive
   @IsTest
   public static void itShouldStripDupeValue_duplicateAccountNumber() {
     //GIVEN - an ivalid account
@@ -75,10 +94,11 @@ public with sharing class ScvAccountMatcherTest {
     List<Account> validAccs = matcher.preprocessAccounts(accs);
 
     //THEN - the invalid account should not be returned
-    Assert.areEqual(1, validAccs.size());
-    Assert.areEqual(ACC_ID1, validAccs[0].Id);
+    Assert.areEqual(1, validAccs.size(), 'Only 1 account should be returned');
+    Assert.areEqual(ACC_ID1, validAccs[0].Id, 'Account 1 should be returned');
   }
 
+  @SuppressWarnings('PMD.MethodNamingConventions') // false positive
   @IsTest
   public static void itShouldPopulateLinkages_duplicateNameAndAccountNumber() {
     //GIVEN
@@ -108,19 +128,50 @@ public with sharing class ScvAccountMatcherTest {
 
     //THEN
     //ACC1
-    Assert.isTrue(matcher.accountNameToUid.containsKey(ACC_NAME1));
-    Assert.areEqual(ACC_ID1, matcher.accountNameToMasterCrmId.get(ACC_NAME1));
+    Assert.isTrue(
+      matcher.accountNameToUid.containsKey(ACC_NAME1),
+      'Account 1 should be in the map'
+    );
+    Assert.isTrue(
+      matcher.accountNameToMasterCrmId.containsKey(ACC_NAME1),
+      'Account 1 should be in the map'
+    );
+    Assert.areEqual(
+      ACC_ID1,
+      matcher.accountNameToMasterCrmId.get(ACC_NAME1),
+      'Account 1 should be in the map'
+    );
     //ACC2
-    Assert.isTrue(matcher.accountNameToUid.containsKey(ACC_NAME2));
-    Assert.areEqual(ACC_ID2, matcher.accountNameToMasterCrmId.get(ACC_NAME2));
+    Assert.isTrue(
+      matcher.accountNameToUid.containsKey(ACC_NAME2),
+      'Account 2 should be in the map'
+    );
+    Assert.areEqual(
+      ACC_ID2,
+      matcher.accountNameToMasterCrmId.get(ACC_NAME2),
+      'Account 2 should be in the map'
+    );
     //ACC3 - dupe Name
-    Assert.isFalse(matcher.accountNameToUid.containsKey(ACC_NAME3));
+    Assert.isFalse(
+      matcher.accountNameToUid.containsKey(ACC_NAME3),
+      'Account 3 should not be in the map'
+    );
     //ACC4
-    Assert.isTrue(matcher.accountNameToUid.containsKey(ACC_NAME4));
-    Assert.isTrue(matcher.companyNumberToUid.containsKey(ACC_NUM1));
-    Assert.areEqual(ACC_ID4, matcher.accountNameToMasterCrmId.get(ACC_NAME4));
+    Assert.isTrue(
+      matcher.accountNameToUid.containsKey(ACC_NAME4),
+      'Account 4 should be in the map'
+    );
+    Assert.isTrue(
+      matcher.companyNumberToUid.containsKey(ACC_NUM1),
+      'Account 4 should be in the map'
+    );
+    Assert.areEqual(
+      ACC_ID4,
+      matcher.accountNameToMasterCrmId.get(ACC_NAME4),
+      'Account 4 should be in the map'
+    );
     //ACC5 - dupe AccountNumber
-    Assert.isFalse(matcher.accountNameToUid.containsKey(ACC_NAME5));
+    Assert.isFalse(matcher.accountNameToUid.containsKey(ACC_NAME5), '');
   }
 
   //UTILS

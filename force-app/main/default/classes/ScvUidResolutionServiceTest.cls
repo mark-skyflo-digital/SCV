@@ -1,11 +1,16 @@
 @IsTest
 public with sharing class ScvUidResolutionServiceTest {
-  @SuppressWarnings('PMD.AvoidHardcodingId')
+  @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
   private static final Id ACC_ID1 = '001Pt00000ADuYyIAL';
+  @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
   private static final Id ACC_ID2 = '001Pt00000BDuYyIAL';
+  @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
   private static final Id ACC_ID3 = '001Pt00000ZDuYyIAL';
+  @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
   private static final Id ACC_ID4 = '001Pt00000CDuYyIAL';
+  @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
   private static final Id ACC_ID5 = '001Pt00000DDuYyIAL';
+  @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
   private static final Id ACC_ID6 = '001Pt00000EDuYyIAL';
   private static final String ACC_NAME1 = 'Account1';
   private static final String ACC_NAME2 = 'Account2';
@@ -29,9 +34,21 @@ public with sharing class ScvUidResolutionServiceTest {
     List<Account> createdAccounts = surs.getCreatedAccounts(new Set<Id>());
 
     //THEN - the mocked accounts are returned
-    Assert.areEqual(2, createdAccounts.size());
-    Assert.areEqual(ACC_ID1, createdAccounts[0].Id);
-    Assert.areEqual(ACC_ID2, createdAccounts[1].Id);
+    Assert.areEqual(
+      2,
+      createdAccounts.size(),
+      'Only 2 accounts should be returned'
+    );
+    Assert.areEqual(
+      ACC_ID1,
+      createdAccounts[0].Id,
+      'Account 1 should be returned'
+    );
+    Assert.areEqual(
+      ACC_ID2,
+      createdAccounts[1].Id,
+      'Account 2 should be returned'
+    );
   }
 
   @IsTest
@@ -52,8 +69,12 @@ public with sharing class ScvUidResolutionServiceTest {
     List<Database.SaveResult> receivedSr = surs.insertRecords(
       new List<Account>()
     );
-    Assert.areEqual(1, receivedSr.size());
-    Assert.areEqual(ACC_ID1, receivedSr[0].getId());
+    Assert.areEqual(1, receivedSr.size(), 'Only 1 account should be returned');
+    Assert.areEqual(
+      ACC_ID1,
+      receivedSr[0].getId(),
+      'Account 1 should be returned'
+    );
   }
 
   @IsTest
@@ -67,9 +88,22 @@ public with sharing class ScvUidResolutionServiceTest {
     List<Database.SaveResult> saveRes = Database.insert(accs, false);
 
     //Also validates the save results are in the same order as the corresponding list of inserted accounts
-    Assert.areEqual(0, saveRes[0].getErrors().size());
-    Assert.areNotEqual(0, saveRes[1].getErrors().size());
-    Assert.areEqual(0, saveRes[2].getErrors().size());
+    Assert.areEqual(
+      0,
+      saveRes[0].getErrors().size(),
+      'Account 1 should be valid'
+    );
+    Assert.areNotEqual(
+      0,
+      saveRes[1].getErrors().size(),
+      'Account 2 should be invalid'
+    );
+    Assert.areEqual(
+      0,
+      saveRes[2].getErrors().size(),
+      'Account 3 should be valid'
+    );
+
     List<Database.Error> saveErrors = saveRes[1].getErrors();
 
     //WHEN
@@ -77,16 +111,35 @@ public with sharing class ScvUidResolutionServiceTest {
     List<ScvRecordError> recordErrors = ScvRecordError.parseErrors(saveErrors);
 
     //THEN
-    Assert.areEqual(1, recordErrors.size());
+    Assert.areEqual(1, recordErrors.size(), 'Only 1 error should be returned');
     Assert.areEqual(
       'Required fields are missing: [Name]',
-      recordErrors[0].errorMessage
+      recordErrors[0].errorMessage,
+      'Error message should be Required fields are missing: [Name]'
     );
-    Assert.areEqual('REQUIRED_FIELD_MISSING', recordErrors[0].errorStatusCode);
-    Assert.areEqual(1, recordErrors[0].errorFields.size());
-    Assert.areEqual('Name', recordErrors[0].errorFields[0]);
+    Assert.areEqual(
+      'REQUIRED_FIELD_MISSING',
+      recordErrors[0].errorStatusCode,
+      'Error status code should be REQUIRED_FIELD_MISSING'
+    );
+    Assert.areEqual(
+      1,
+      recordErrors[0].errorFields.size(),
+      'Error fields should be Name'
+    );
+    Assert.areEqual(
+      1,
+      recordErrors[0].errorFields.size(),
+      'Error fields should be Name'
+    );
+    Assert.areEqual(
+      'Name',
+      recordErrors[0].errorFields[0],
+      'Error fields should be Name'
+    );
   }
 
+  @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
   @IsTest
   public static void itShouldProcessSaveResults() {
     //GIVEN
@@ -94,7 +147,8 @@ public with sharing class ScvUidResolutionServiceTest {
       MOCK_SAVE_RESULT,
       List<Database.SaveResult>.class
     );
-    Assert.areEqual(3, saveResult.size());
+    Assert.areEqual(3, saveResult.size(), '3 save results should be returned');
+
     List<Account> recordsToCreate = new List<Account>{
       new Account(Name = ACC_NAME1),
       new Account(Name = ACC_NAME2),
@@ -117,32 +171,53 @@ public with sharing class ScvUidResolutionServiceTest {
 
     //THEN
     //ACC_ID1 & ACC_ID2 should have been created
-    Assert.areEqual(2, createdRecords.size());
-    Assert.isTrue(
-      createdRecords.contains(recordIdentifierToSourceId.get(ACC_NAME1))
+    Assert.areEqual(
+      2,
+      createdRecords.size(),
+      'Only 2 accounts should be created'
     );
     Assert.isTrue(
-      createdRecords.contains(recordIdentifierToSourceId.get(ACC_NAME2))
+      createdRecords.contains(recordIdentifierToSourceId.get(ACC_NAME1)),
+      'Account 1 should have been created'
+    );
+    Assert.isTrue(
+      createdRecords.contains(recordIdentifierToSourceId.get(ACC_NAME2)),
+      'Account 2 should have been created'
     );
 
     //ACC_ID3 should have produced an error
-    Assert.areEqual(1, surs.resolutionResult.size());
-    Assert.isNull(surs.resolutionResult[0].Id);
-    Assert.areEqual(1, surs.resolutionResult[0].recordErrors.size());
     Assert.areEqual(
-      'STRING_TOO_LONG',
-      surs.resolutionResult[0].recordErrors[0].errorStatusCode
+      1,
+      surs.resolutionResult.size(),
+      'Only 1 error should be returned'
+    );
+    Assert.isNull(
+      surs.resolutionResult[0].Id,
+      'Account 3 should not have been created'
     );
     Assert.areEqual(
       1,
-      surs.resolutionResult[0].recordErrors[0].errorFields.size()
+      surs.resolutionResult[0].recordErrors.size(),
+      'Only 1 error should be returned'
+    );
+    Assert.areEqual(
+      'STRING_TOO_LONG',
+      surs.resolutionResult[0].recordErrors[0].errorStatusCode,
+      'Error status code should be STRING_TOO_LONG'
+    );
+    Assert.areEqual(
+      1,
+      surs.resolutionResult[0].recordErrors[0].errorFields.size(),
+      'Error fields should be Name'
     );
     Assert.areEqual(
       'Name',
-      surs.resolutionResult[0].recordErrors[0].errorFields[0]
+      surs.resolutionResult[0].recordErrors[0].errorFields[0],
+      'Error fields should be Name'
     );
   }
 
+  @SuppressWarnings('PMD.MethodNamingConventions') //false-positive
   @IsTest
   public static void itShouldGetResolvedAccountUids_integration() {
     //GIVEN
@@ -153,7 +228,7 @@ public with sharing class ScvUidResolutionServiceTest {
     List<Account> accs = new List<Account>{ acc1, acc2, acc3 };
     insert accs;
     accs = [SELECT Id, Name, AccountNumber, SCV_UID__c FROM Account];
-    Assert.areEqual(3, accs.size());
+    Assert.areEqual(3, accs.size(), '3 accounts should be created');
 
     Map<String, String> nameToUids = new Map<String, String>();
     Map<String, String> accountNumberToUids = new Map<String, String>();
@@ -279,7 +354,8 @@ public with sharing class ScvUidResolutionServiceTest {
       resultSourceIds.contains(ACC_ID1) &&
         resultSourceIds.contains(ACC_ID2) &&
         resultSourceIds.contains(ACC_ID4) &&
-        resultSourceIds.contains(ACC_ID5)
+        resultSourceIds.contains(ACC_ID5),
+      'Results should contain the expected source ids'
     );
   }
 

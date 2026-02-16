@@ -15,60 +15,43 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
   //RECORD LINKAGES
   @TestVisible
   private Map<String, Id> accountNameToSourceId = new Map<String, Id>();
-  // 1.a preprocessAccounts(), 1.b getExistingAccounts(),
-  // 3. processSaveResults(), 4. resolveUidsForCreatedAccounts()
   @TestVisible
   private Map<String, Id> companyNumberToSourceId = new Map<String, Id>();
-  // 1.a preprocessedAccounts(), 1.b getExistingAccounts()
-  //
   @TestVisible
   private Map<String, String> accountNameToUid = new Map<String, String>();
-  // 1.c populateLinkages(), 1.d matchToAccounts()
-  //
   @TestVisible
   private Map<String, String> accountNameToMasterCrmId = new Map<String, String>();
-  // 1.c populateLinkages(), 1.d matchToAccounts()
-  //
   @TestVisible
   private Map<String, String> companyNumberToUid = new Map<String, String>();
-  // 1.c populateLinkages(), 1.d matchToAccounts()
-  //
   @TestVisible
   private Map<String, String> companyNumberToMasterCrmId = new Map<String, String>();
-  // 1.c populateLinkages(), 1.d matchToAccounts()
+  //
 
   public List<ScvResolutionResult> getResolutionResults() {
     return this.resolutionResults;
   }
 
   public List<Account> getRecordsToCreate(List<Account> validAccs) {
-    runMatching(validAccs);
-    return this.accountsToCreate;
-  }
-
-  public Map<String, Id> getRecordIdentifierToSourceId() {
-    return this.accountNameToSourceId;
-  }
-
-  private void runMatching(List<Account> validAccs) {
-    //1. ATTEMPT MATCH ON EXISTING RECORDS - MATCHING MODULE
-    /// 1.a pre-process passed accounts for matching
+    // 1. Pre-process passed accounts for matching
     List<Account> preprocessedAccounts = preprocessAccounts(validAccs);
-    ///populates:
-    //// companyNumberToSourceId
-    //// accountNameToSourceId
 
-    /// 1.b - retrieve Accounts with matching names or company numbers to source Accounts
+    // 2 Retrieve Accounts with matching names or company numbers to source Accounts
     List<Account> retrievedAccounts = getExistingAccounts(
       this.accountNameToSourceId.keySet(),
       this.companyNumberToSourceId.keySet()
     );
 
-    /// 1.c Create maps to tie records together
+    // 3. Create maps to tie records together
     populateLinkages(retrievedAccounts);
 
-    /// 1.d Perform match to existing accounts
+    // 4. Perform match to existing accounts
     this.accountsToCreate = matchToAccounts(preprocessedAccounts);
+
+    return this.accountsToCreate;
+  }
+
+  public Map<String, Id> getRecordIdentifierToSourceId() {
+    return this.accountNameToSourceId;
   }
 
   //UTILS
@@ -121,6 +104,7 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
           SCV_UID__c != NULL
           AND (AccountNumber IN :companyNumbersToSearch
           OR Name IN :accountNamesToSearch)
+        WITH USER_MODE
         ORDER BY LastModifiedDate DESC
       ];
   }

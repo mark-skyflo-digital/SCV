@@ -19,16 +19,17 @@ public with sharing class ScvAccountValidatorTest {
     List<Account> validAccs = validator.getValidRecords(accs);
 
     //THEN - the valid account should be returned
-    Assert.areEqual(1, validAccs.size());
-    Assert.areEqual(ACC_ID1, validAccs[0].Id);
+    Assert.areEqual(1, validAccs.size(), 'Only 1 account should be returned');
+    Assert.areEqual(ACC_ID1, validAccs[0].Id, 'Account 1 should be returned');
   }
 
+  @SuppressWarnings('PMD.MethodNamingConventions') // false-positive
   @IsTest
   public static void itShouldStripInvalidAccount_nullId() {
     //GIVEN - an invalid account
-    Id ACC_ID1;
+    Id accId1;
     List<Account> accs = new List<Account>{
-      new Account(Id = ACC_ID1, Name = 'Invalid Account')
+      new Account(Id = accId1, Name = 'Invalid Account')
     };
 
     //WHEN - getValidAccounts is called
@@ -36,9 +37,14 @@ public with sharing class ScvAccountValidatorTest {
     List<Account> validAccs = validator.getValidRecords(accs);
 
     //THEN - the invalid account should not be returned
-    Assert.areEqual(0, validAccs.size());
+    Assert.areEqual(
+      0,
+      validAccs.size(),
+      'The invalid account should not be returned'
+    );
   }
 
+  @SuppressWarnings('PMD.MethodNamingConventions') // false-positive
   @IsTest
   public static void itShouldStripInvalidAccount_noName() {
     //GIVEN - an invalid account

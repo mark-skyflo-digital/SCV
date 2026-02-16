@@ -155,6 +155,7 @@ global with sharing class ScvAccountsDev {
     String masterCrmId { get; private set; }
     List<ScvRecordError> recordErrors { get; private set; }
 
+    @SuppressWarnings('PMD.ExcessiveParameterList') // required for API contract
     public ResponseDto(
       String id,
       String uid,

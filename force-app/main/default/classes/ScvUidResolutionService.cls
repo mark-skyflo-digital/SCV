@@ -1,4 +1,4 @@
-global class ScvUidResolutionService {
+public with sharing class ScvUidResolutionService {
   ScvRecordValidator validator;
   ScvRecordMatcher matcher;
   @TestVisible
@@ -114,6 +114,7 @@ global class ScvUidResolutionService {
         SELECT Id, Name, AccountNumber, SCV_UID__c
         FROM Account
         WHERE Id IN :createdAccountIds
+        WITH USER_MODE
       ];
   }
   //

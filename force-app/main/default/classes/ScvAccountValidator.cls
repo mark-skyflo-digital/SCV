@@ -8,8 +8,9 @@ public with sharing class ScvAccountValidator implements ScvRecordValidator {
     }
     private set;
   }
+
+  @SuppressWarnings('PMD.EmptyIfStmt,PMD.EmptyStatementBlock')
   public List<Account> getValidRecords(List<Account> recordsToValidate) {
-    //List<Account> passedAccounts = (List<Account>)recordsToValidate;
     List<Account> validAccs = new List<Account>();
 
     for (Account a : recordsToValidate) {
