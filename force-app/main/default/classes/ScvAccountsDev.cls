@@ -28,6 +28,7 @@ global with sharing class ScvAccountsDev {
 
     //Convert canonical results to response DTO
     List<ResponseDto> results = getResult(canonicalResults);
+    //List<ResponseDto> results = getMockResult(request);
 
     //prepare and send response
     RestContext.response.addHeader('Content-Type', 'application/json');
@@ -36,7 +37,7 @@ global with sharing class ScvAccountsDev {
     );
   }
 
-  //TEMP - mock response
+  //MOCK RESPONSE
   /*
   private static List<ResponseDto> getMockResult(RequestDto request) {
     List<ResponseDto> results = new List<ResponseDto>();
