@@ -8,6 +8,7 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
     }
     set;
   }
+  @TestVisible
   private List<Account> accountsToCreate = new List<Account>();
   @TestVisible
   private List<Account> existingAccounts;

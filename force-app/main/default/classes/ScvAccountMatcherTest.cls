@@ -19,6 +19,25 @@ public with sharing class ScvAccountMatcherTest {
   private static final Id ACC_ID6 = '001Pt00000EDuYyIAL';
   private static final string ACC_NUM1 = '1234567890';
   private static final string ACC_NUM2 = '111213141516171819';
+  private static final string UID1 = 'IUKO-000014';
+  private static final string MOCK_ACCOUNT_STR =
+    '{"attributes":{"type":"Account","url":"/services/data/v65.0/sobjects/Account/001Pt00000ADuYyIAL"},"Id":"' +
+    ACC_ID1 +
+    '","Name":"' +
+    ACC_NAME1 +
+    '","SCV_UID__c":"' +
+    UID1 +
+    '","RecordTypeId":"01258000000TcoEAAS"}';
+  private static final string MOCK_ACCOUNT_STR_WITH_ACC_NUM =
+    '{"attributes":{"type":"Account","url":"/services/data/v65.0/sobjects/Account/001Pt00000ADuYyIAL"},"Id":"' +
+    ACC_ID1 +
+    '","Name":"' +
+    ACC_NAME1 +
+    '","AccountNumber":"' +
+    ACC_NUM1 +
+    '","SCV_UID__c":"' +
+    UID1 +
+    '","RecordTypeId":"01258000000TcoEAAS"}';
 
   @IsTest
   public static void itShouldRetrieveSuppliedExistingAccounts() {
@@ -172,6 +191,183 @@ public with sharing class ScvAccountMatcherTest {
     );
     //ACC5 - dupe AccountNumber
     Assert.isFalse(matcher.accountNameToUid.containsKey(ACC_NAME5), '');
+  }
+
+  @IsTest
+  public static void itShouldReturnNoMatchOnName() {
+    //GIVEN
+    Account acc1 = new Account(Id = ACC_ID1, Name = ACC_NAME1);
+
+    //WHEN
+    ScvAccountMatcher matcher = getAccountMatcher();
+    List<Account> accsToCreate = matcher.getRecordsToCreate(
+      new List<Account>{ acc1 }
+    );
+    List<ScvResolutionResult> results = matcher.getResolutionResults();
+
+    //THEN
+    //Check accounts to create
+    Assert.areEqual(1, accsToCreate.size(), '1 account should be returned');
+    Assert.areEqual(
+      ACC_NAME1,
+      accsToCreate[0].Name,
+      'The correct name should be returned'
+    );
+    Assert.isNull(
+      accsToCreate[0].Id,
+      'Accounts to create should not have an Id'
+    );
+
+    //Check Resolution result
+    Assert.areEqual(
+      0,
+      results.size(),
+      'No matches at this step of processing, so no resolution results are expected'
+    );
+  }
+
+  @IsTest
+  public static void itShouldReturnNoMatchOnAccountNumber() {
+    //GIVEN
+    Account acc1 = new Account(
+      Id = ACC_ID1,
+      Name = ACC_NAME1,
+      AccountNumber = ACC_NUM1
+    );
+
+    //WHEN
+    ScvAccountMatcher matcher = getAccountMatcher();
+    List<Account> accsToCreate = matcher.getRecordsToCreate(
+      new List<Account>{ acc1 }
+    );
+    List<ScvResolutionResult> results = matcher.getResolutionResults();
+
+    //THEN
+    //Check accounts to create
+    Assert.areEqual(1, accsToCreate.size(), '1 account should be returned');
+    Assert.areEqual(
+      ACC_NAME1,
+      accsToCreate[0].Name,
+      'The correct name should be returned'
+    );
+    Assert.areEqual(
+      ACC_NUM1,
+      accsToCreate[0].AccountNumber,
+      'The correct account number should be returned'
+    );
+    Assert.isNull(
+      accsToCreate[0].Id,
+      'Accounts to create should not have an Id'
+    );
+
+    //Check Resolution result
+    Assert.areEqual(
+      0,
+      results.size(),
+      'No matches at this step of processing, so no resolution results are expected'
+    );
+  }
+
+  @IsTest
+  public static void itShouldReturnMatchOnName() {
+    //GIVEN
+    //An existing account
+    Account acc1 = (Account) JSON.deserialize(MOCK_ACCOUNT_STR, Account.class);
+    List<Account> existingAccounts = new List<Account>{ acc1 };
+
+    Account acc1b = new Account(
+      Id = ACC_ID2, //simulates the source system having a different id
+      Name = ACC_NAME1 //match key
+    );
+
+    //WHEN
+    ScvAccountMatcher matcher = getAccountMatcher();
+    matcher.existingAccounts = existingAccounts; //mock the db query result
+    List<Account> accsToCreate = matcher.getRecordsToCreate(
+      new List<Account>{ acc1b }
+    );
+    List<ScvResolutionResult> results = matcher.getResolutionResults();
+
+    //THEN
+    //Check accounts to create
+    Assert.areEqual(0, accsToCreate.size(), 'No accounts should be returned');
+
+    //Check Resolution result
+    Assert.areEqual(1, results.size(), '1 matched record is expected');
+
+    Assert.areEqual(
+      ACC_ID2,
+      results[0].Id,
+      'The correct Id should be returned'
+    );
+    Assert.areEqual(
+      ACC_ID1,
+      results[0].masterCrmId,
+      'The masterCrmId should match the expected value'
+    );
+    Assert.areEqual(
+      UID1,
+      results[0].resolvedRecordUid,
+      'The Uid should match the expected value'
+    );
+    Assert.areEqual(
+      0,
+      results[0].recordErrors.size(),
+      'No record errors should be returned'
+    );
+  }
+
+  @IsTest
+  public static void itShouldReturnMatchOnAccountNumber() {
+    //GIVEN
+    //An existing account
+    Account acc1 = (Account) JSON.deserialize(
+      MOCK_ACCOUNT_STR_WITH_ACC_NUM,
+      Account.class
+    );
+    List<Account> existingAccounts = new List<Account>{ acc1 };
+
+    Account acc1b = new Account(
+      Id = ACC_ID2, //simulates the source system having a different id
+      Name = ACC_NAME1,
+      AccountNumber = ACC_NUM1 //match key
+    );
+
+    //WHEN
+    ScvAccountMatcher matcher = getAccountMatcher();
+    matcher.existingAccounts = existingAccounts; //mock the db query result
+    List<Account> accsToCreate = matcher.getRecordsToCreate(
+      new List<Account>{ acc1b }
+    );
+    List<ScvResolutionResult> results = matcher.getResolutionResults();
+
+    //THEN
+    //Check accounts to create
+    Assert.areEqual(0, accsToCreate.size(), 'No accounts should be returned');
+
+    //Check Resolution result
+    Assert.areEqual(1, results.size(), '1 matched record is expected');
+
+    Assert.areEqual(
+      ACC_ID2,
+      results[0].Id,
+      'The correct Id should be returned'
+    );
+    Assert.areEqual(
+      ACC_ID1,
+      results[0].masterCrmId,
+      'The masterCrmId should match the expected value'
+    );
+    Assert.areEqual(
+      UID1,
+      results[0].resolvedRecordUid,
+      'The Uid should match the expected value'
+    );
+    Assert.areEqual(
+      0,
+      results[0].recordErrors.size(),
+      'No record errors should be returned'
+    );
   }
 
   //UTILS

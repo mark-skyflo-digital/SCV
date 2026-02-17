@@ -403,6 +403,162 @@ public with sharing class ScvUidResolutionServiceTest {
     );
   }
 
+  @SuppressWarnings('PMD.MethodNamingConventions') //false-positive
+  @IsTest
+  public static void itShouldGetResolvedAccountUids_integration3() {
+    //GIVEN - an account with name that does match to a db record
+    //Db record
+    Account acc1 = new Account(
+      Name = ACC_NAME1 //match key
+    );
+    insert acc1;
+    acc1 = [SELECT Id, SCV_UID__c FROM Account WHERE Id = :acc1.Id];
+
+    //Exercise the service with accounts
+    Account acc1b = new Account(
+      Id = ACC_ID2,
+      Name = ACC_NAME1 //match key
+    );
+
+    List<Account> sourceAccs = new List<Account>{ acc1b };
+
+    //WHEN
+    ScvUidResolutionService surs = getSurs();
+    List<ScvResolutionResult> results = surs.getResolvedAccountUids(sourceAccs);
+
+    //THEN - the resolution result should be fully populated
+    Assert.areEqual(1, results.size(), '1 matched record is expected');
+    ScvResolutionResult result = results[0];
+    Assert.areEqual(
+      ACC_ID2,
+      result.Id,
+      'The correct source system Id should be returned'
+    );
+    Assert.areEqual(
+      acc1.Id,
+      result.masterCrmId,
+      'The masterCrmId should be populated correctly'
+    );
+    Assert.areEqual(
+      acc1.SCV_UID__c,
+      result.resolvedRecordUid,
+      'The resolvedRecordUid should be populated correctly'
+    );
+    Assert.areEqual(
+      0,
+      result.recordErrors.size(),
+      'This record should have no errors'
+    );
+  }
+
+  @SuppressWarnings('PMD.MethodNamingConventions') //false-positive
+  @IsTest
+  public static void itShouldGetResolvedAccountUids_integration4() {
+    //GIVEN - an account with account number that does match to a db record
+    //Db record
+    Account acc1 = new Account(
+      Name = ACC_NAME1,
+      AccountNumber = ACC_NUM1 //match key
+    );
+    insert acc1;
+    acc1 = [
+      SELECT Id, AccountNumber, SCV_UID__c
+      FROM Account
+      WHERE Id = :acc1.Id
+    ];
+
+    //Exercise the service with accounts
+    Account acc1b = new Account(
+      Id = ACC_ID2,
+      Name = ACC_NAME1,
+      AccountNumber = ACC_NUM1 //match key
+    );
+
+    List<Account> sourceAccs = new List<Account>{ acc1b };
+
+    //WHEN
+    ScvUidResolutionService surs = getSurs();
+    List<ScvResolutionResult> results = surs.getResolvedAccountUids(sourceAccs);
+
+    //THEN - the resolution result should be fully populated
+    Assert.areEqual(1, results.size(), '1 matched record is expected');
+    ScvResolutionResult result = results[0];
+    Assert.areEqual(
+      ACC_ID2,
+      result.Id,
+      'The correct source system Id should be returned'
+    );
+    Assert.areEqual(
+      acc1.Id,
+      result.masterCrmId,
+      'The masterCrmId should be populated correctly'
+    );
+    Assert.areEqual(
+      acc1.SCV_UID__c,
+      result.resolvedRecordUid,
+      'The resolvedRecordUid should be populated correctly'
+    );
+    Assert.areEqual(
+      0,
+      result.recordErrors.size(),
+      'This record should have no errors'
+    );
+  }
+
+  @SuppressWarnings('PMD.MethodNamingConventions') //false-positive
+  @IsTest
+  public static void itShouldGetResolvedAccountUids_integration5() {
+    //GIVEN - an account with account number that does match to a db record, name mis-match
+    //Db record
+    Account acc1 = new Account(
+      Name = ACC_NAME1,
+      AccountNumber = ACC_NUM1 //match key
+    );
+    insert acc1;
+    acc1 = [
+      SELECT Id, AccountNumber, SCV_UID__c
+      FROM Account
+      WHERE Id = :acc1.Id
+    ];
+
+    //Exercise the service with accounts
+    Account acc1b = new Account(
+      Id = ACC_ID2,
+      Name = ACC_NAME2, // mismatch on name
+      AccountNumber = ACC_NUM1 //match key
+    );
+
+    List<Account> sourceAccs = new List<Account>{ acc1b };
+
+    //WHEN
+    ScvUidResolutionService surs = getSurs();
+    List<ScvResolutionResult> results = surs.getResolvedAccountUids(sourceAccs);
+
+    //THEN - the resolution result should be fully populated
+    Assert.areEqual(1, results.size(), '1 matched record is expected');
+    ScvResolutionResult result = results[0];
+    Assert.areEqual(
+      ACC_ID2,
+      result.Id,
+      'The correct source system Id should be returned'
+    );
+    Assert.areEqual(
+      acc1.Id,
+      result.masterCrmId,
+      'The masterCrmId should be populated correctly'
+    );
+    Assert.areEqual(
+      acc1.SCV_UID__c,
+      result.resolvedRecordUid,
+      'The resolvedRecordUid should be populated correctly'
+    );
+    Assert.areEqual(
+      0,
+      result.recordErrors.size(),
+      'This record should have no errors'
+    );
+  }
+
   //UTIL
   private static ScvUidResolutionService getSurs() {
     return new ScvUidResolutionService(
