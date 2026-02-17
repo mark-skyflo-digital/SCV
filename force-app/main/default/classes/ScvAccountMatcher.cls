@@ -81,6 +81,7 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
         );
       } else if (a?.AccountNumber != null) {
         this.companyNumberToSourceId.put(a.AccountNumber, a.Id);
+        this.accountNameToSourceId.put(a.Name, a.Id);
         preprocessedAccounts.add(a);
       } else {
         this.accountNameToSourceId.put(a.Name, a.Id);

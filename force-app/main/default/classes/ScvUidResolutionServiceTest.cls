@@ -359,6 +359,50 @@ public with sharing class ScvUidResolutionServiceTest {
     );
   }
 
+  @SuppressWarnings('PMD.MethodNamingConventions') //false-positive
+  @IsTest
+  public static void itShouldGetResolvedAccountUids_integration2() {
+    //GIVEN - an account with both name and account number that do not match to a db record
+    Account acc1 = new Account(
+      Id = ACC_ID1,
+      Name = ACC_NAME1,
+      AccountNumber = ACC_NUM1
+    );
+
+    //Exercise the service with accounts
+
+    List<Account> sourceAccs = new List<Account>{ acc1 };
+
+    Map<String, Id> nameToSourceId = new Map<String, Id>{
+      ACC_NAME1 => ACC_ID1
+    };
+    Map<Id, String> sourceIdToName = new Map<Id, String>{
+      ACC_ID1 => ACC_NAME1
+    };
+
+    Map<Id, String> sourceIdToAccountNumber = new Map<Id, String>{
+      ACC_ID1 => ACC_NUM1
+    };
+
+    //WHEN
+    ScvUidResolutionService surs = getSurs();
+    List<ScvResolutionResult> results = surs.getResolvedAccountUids(sourceAccs);
+
+    //THEN - the resolution result should be fully populated
+    ScvResolutionResult result = results[0];
+    Assert.areEqual(ACC_ID1, result.Id, 'The correct Id should be returned');
+    Assert.isNotNull(result.masterCrmId, 'The masterCrmId should be populated');
+    Assert.isNotNull(
+      result.resolvedRecordUid,
+      'The resolvedRecordUid should be populated'
+    );
+    Assert.areEqual(
+      0,
+      result.recordErrors.size(),
+      'This record should have no errors'
+    );
+  }
+
   //UTIL
   private static ScvUidResolutionService getSurs() {
     return new ScvUidResolutionService(

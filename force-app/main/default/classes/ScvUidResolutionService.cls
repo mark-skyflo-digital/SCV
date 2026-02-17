@@ -63,6 +63,11 @@ public with sharing class ScvUidResolutionService {
   ) {
     List<ScvResolutionResult> results = new List<ScvResolutionResult>();
     for (SObject d : createdRecords) {
+      String identfierValue = (String) d.get(recordIdentifierField);
+      String sourceId = recordIdentifierToSourceId.get(identfierValue);
+      System.debug('*** identfierValue:' + identfierValue);
+      System.debug('*** sourceId:' + sourceId);
+
       resolutionResult.add(
         new ScvResolutionResult(
           recordIdentifierToSourceId.get((String) d.get(recordIdentifierField)), // source system record id
@@ -85,6 +90,7 @@ public with sharing class ScvUidResolutionService {
     Set<Id> createdRecordIds = new Set<Id>();
     for (Integer i = 0; i < saveResults.size(); i++) {
       if (saveResults[i].isSuccess()) {
+        System.debug('*** Create record success');
         createdRecordIds.add(saveResults[i].getId());
       } else {
         // 2b. For creation failures, create a failure result
