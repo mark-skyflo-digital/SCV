@@ -132,12 +132,15 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
     List<Account> accsToCreate = new List<Account>();
     for (Account c : validAccounts) {
       System.debug('*** c.Id:' + c.Id);
+      System.debug('*** c.Name: ' + c.Name);
+      System.debug('*** c.AccountNumber: ' + c.AccountNumber);
       if (
         c.AccountNumber != null &&
         c.AccountNumber != '' &&
         companyNumberToUid.containsKey(c.AccountNumber)
       ) {
         //COMPANY REG NUMBER MATCH
+        System.debug('*** MATCH: AccountNumber');
         resolutionResults.add(
           new ScvResolutionResult(
             c.Id, // source system record id
@@ -147,6 +150,7 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
           )
         );
       } else if (accountNameToUid.containsKey(c.Name)) {
+        System.debug('*** MATCH: Name');
         //NAME MATCH
         resolutionResults.add(
           new ScvResolutionResult(
@@ -158,6 +162,7 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
         );
       } else {
         //NO MATCH => create new
+        System.debug('*** NO MATCH');
         c.Id = null; // nullify the Id as creating a new account
         accsToCreate.add(c); //unmatched accounts
       }

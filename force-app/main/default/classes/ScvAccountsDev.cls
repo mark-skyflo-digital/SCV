@@ -28,6 +28,7 @@ global with sharing class ScvAccountsDev {
 
     //Convert canonical results to response DTO
     List<ResponseDto> results = getResult(canonicalResults);
+    System.debug('*** results: ' + results);
     //List<ResponseDto> results = getMockResult(request);
 
     //prepare and send response
@@ -63,11 +64,11 @@ global with sharing class ScvAccountsDev {
 
     for (ResponseDto rDto : results) {
       gen.writeStartObject();
-      gen.writeStringField('Id', rDto.id);
-      gen.writeStringField('SCV_UID__c', rDto.uid);
-      gen.writeStringField('masterCrmId', rDto.masterCrmId);
+      gen.writeStringField('Id', rDto?.id ?? '');
+      gen.writeStringField('SCV_UID__c', rDto?.uid ?? '');
+      gen.writeStringField('masterCrmId', rDto?.masterCrmId ?? '');
       gen.writeFieldName('recordErrors');
-      gen.writeObject(rDto.recordErrors);
+      gen.writeObject(rDto?.recordErrors);
       gen.writeEndObject();
     }
     gen.writeEndArray();
