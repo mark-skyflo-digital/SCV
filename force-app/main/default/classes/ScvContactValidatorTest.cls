@@ -1,0 +1,105 @@
+@IsTest
+public with sharing class ScvContactValidatorTest {
+  @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
+  private static final string CONTACT_ID1 = '003Pt00000VyG0HIAV';
+  private static final string CONTACT_NAME1 = 'Contact1';
+  private static final string CONTACT_EMAIL1 = 'test@test.com';
+
+  @IsTest
+  public static void itShouldValidateIdMissing() {
+    //GIVEN
+    Contact contact = new Contact(
+      LastName = CONTACT_NAME1,
+      Email = CONTACT_EMAIL1
+    );
+
+    //WHEN
+    ScvContactValidator validator = new ScvContactValidator();
+    List<Contact> validContacts = validator.getValidRecords(
+      new List<Contact>{ contact }
+    );
+
+    //THEN
+    Assert.areEqual(
+      0,
+      validContacts.size(),
+      'No contacts should be returned - missing id'
+    );
+  }
+
+  @IsTest
+  public static void itShouldValidateLastNameMissing() {
+    //GIVEN
+    Contact contact = new Contact(Id = CONTACT_ID1);
+
+    //WHEN
+    ScvContactValidator validator = new ScvContactValidator();
+    List<Contact> validContacts = validator.getValidRecords(
+      new List<Contact>{ contact }
+    );
+
+    //THEN
+    Assert.areEqual(
+      0,
+      validContacts.size(),
+      'No contacts should be returned - missing last name'
+    );
+  }
+
+  @IsTest
+  public static void itShouldValidateLastNamePresentEmailMissing() {
+    //GIVEN
+    Contact contact = new Contact(Id = CONTACT_ID1, LastName = CONTACT_NAME1);
+
+    //WHEN
+    ScvContactValidator validator = new ScvContactValidator();
+    List<Contact> validContacts = validator.getValidRecords(
+      new List<Contact>{ contact }
+    );
+
+    //THEN
+    Assert.areEqual(
+      0,
+      validContacts.size(),
+      'No contacts should be returned - missing email'
+    );
+  }
+
+  @IsTest
+  public static void itShouldValidateLastNamePresentEmailPresent() {
+    //GIVEN
+    Contact contact = new Contact(
+      Id = CONTACT_ID1,
+      LastName = CONTACT_NAME1,
+      Email = CONTACT_EMAIL1
+    );
+
+    //WHEN
+    ScvContactValidator validator = new ScvContactValidator();
+    List<Contact> validContacts = validator.getValidRecords(
+      new List<Contact>{ contact }
+    );
+
+    //THEN
+    Assert.areEqual(1, validContacts.size(), '1 contact should be returned');
+    Assert.areEqual(
+      CONTACT_ID1,
+      validContacts[0].Id,
+      'The valid record should have the correct id'
+    );
+    Assert.areEqual(
+      CONTACT_NAME1,
+      validContacts[0].LastName,
+      'The valid record should have the correct last name'
+    );
+    Assert.areEqual(
+      CONTACT_EMAIL1,
+      validContacts[0].Email,
+      'The valid record should have the correct email'
+    );
+  }
+
+  private ScvContactValidator getContactValidator() {
+    return new ScvContactValidator();
+  }
+}
