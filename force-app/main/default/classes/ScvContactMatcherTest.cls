@@ -1,0 +1,545 @@
+@IsTest
+public with sharing class ScvContactMatcherTest {
+  private static final String CONTACT_NAME1 = 'Test Contact 1';
+  private static final String CONTACT_NAME2 = 'Test Contact 2';
+  private static final String CONTACT_NAME3 = 'Test Contact 3';
+  private static final String CONTACT_NAME4 = 'Test Contact 1';
+  private static final String CONTACT_NAME5 = 'Test Contact 2';
+  private static final String CONTACT_NAME6 = 'Test Contact 3';
+  private static final String CONTACT_EMAIL1 = 'test1@test.com';
+  private static final String CONTACT_EMAIL2 = 'test2@test.com';
+  private static final String CONTACT_EMAIL3 = 'test3@test.com';
+  private static final String CONTACT_EMAIL4 = 'test4@test.com';
+  private static final String CONTACT_EMAIL5 = 'test5@test.com';
+  @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
+  private static final String CONTACT_ID1 = '003Pt00000VyA0HIAV';
+  @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
+  private static final String CONTACT_ID2 = '003Pt00000VyB0HIAV';
+  @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
+  private static final String CONTACT_ID3 = '003Pt00000VyC0HIAV';
+  @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
+  private static final String CONTACT_ID4 = '003Pt00000VyD0HIAV';
+  @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
+  private static final String CONTACT_ID5 = '003Pt00000VyE0HIAV';
+  @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
+  private static final String CONTACT_ID6 = '003Pt00000VyF0HIAV';
+  @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
+  private static final String CONTACT_ID7 = '003Pt00000VyG0HIAV';
+
+  @IsTest
+  public static void itShouldMatchToContact() {
+    //GIVEN
+    Contact con1 = new Contact(
+      Id = CONTACT_ID1,
+      LastName = CONTACT_NAME1,
+      Email = CONTACT_EMAIL1
+    );
+    Contact con1a = new Contact(
+      Id = CONTACT_ID2,
+      LastName = CONTACT_NAME2,
+      Email = CONTACT_EMAIL1
+    );
+
+    //WHEN
+    ScvContactMatcher matcher = getContactMatcher();
+    matcher.existingContacts = new List<Contact>{ con1 };
+    List<Contact> contactsToCreate = matcher.getRecordsToCreate(
+      new List<Contact>{ con1a }
+    );
+    List<ScvResolutionResult> results = matcher.getResolutionResults();
+
+    //THEN
+    Assert.areEqual(
+      0,
+      contactsToCreate.size(),
+      'No contacts should be returned'
+    );
+    Assert.areEqual(1, results.size(), '1 matched record is expected');
+    Assert.areEqual(
+      CONTACT_ID2,
+      results[0].Id,
+      'The correct Id should be returned'
+    );
+    Assert.areEqual(
+      CONTACT_ID1,
+      results[0].masterCrmId,
+      'The masterCrmId should match the expected value'
+    );
+    Assert.areEqual(
+      0,
+      results[0].recordErrors.size(),
+      'No record errors should be returned'
+    );
+  }
+
+  @IsTest
+  public static void itShouldNotMatchToContact() {
+    //GIVEN
+    Contact con1 = new Contact(
+      Id = CONTACT_ID1,
+      LastName = CONTACT_NAME1,
+      Email = CONTACT_EMAIL1
+    );
+    Contact con1a = new Contact(
+      Id = CONTACT_ID2,
+      LastName = CONTACT_NAME2,
+      Email = CONTACT_EMAIL2
+    );
+
+    //WHEN
+    ScvContactMatcher matcher = getContactMatcher();
+    matcher.existingContacts = new List<Contact>{ con1 };
+    List<Contact> contactsToCreate = matcher.getRecordsToCreate(
+      new List<Contact>{ con1a }
+    );
+    List<ScvResolutionResult> results = matcher.getResolutionResults();
+
+    //THEN
+    Assert.areEqual(1, contactsToCreate.size(), '1 contact should be returned');
+    Assert.isNull(
+      contactsToCreate[0].Id,
+      'The contact Id should be null to prepare for an insert'
+    );
+    Assert.areEqual(
+      CONTACT_NAME2,
+      contactsToCreate[0].LastName,
+      'The correct LastName should be returned'
+    );
+    Assert.areEqual(
+      CONTACT_EMAIL2,
+      contactsToCreate[0].Email,
+      'The correct Email should be returned'
+    );
+    Assert.areEqual(0, results.size(), '0 matched record is expected');
+  }
+
+  @IsTest
+  public static void itShouldMatchToMultipleContacts() {
+    //GIVEN
+    // mock db records
+    Contact con1 = new Contact(
+      Id = CONTACT_ID1,
+      LastName = CONTACT_NAME1,
+      Email = CONTACT_EMAIL1
+    );
+    Contact con2 = new Contact(
+      Id = CONTACT_ID2,
+      LastName = CONTACT_NAME2,
+      Email = CONTACT_EMAIL2
+    );
+    Contact con3 = new Contact(
+      Id = CONTACT_ID3,
+      LastName = CONTACT_NAME3,
+      Email = CONTACT_EMAIL3
+    );
+
+    List<Contact> dbContacts = new List<Contact>{ con1, con2, con3 };
+
+    //Source records
+    Contact con1a = new Contact(
+      Id = CONTACT_ID4,
+      LastName = CONTACT_NAME4,
+      Email = CONTACT_EMAIL1
+    );
+    Contact con2a = new Contact(
+      Id = CONTACT_ID5,
+      LastName = CONTACT_NAME5,
+      Email = CONTACT_EMAIL2
+    );
+    Contact con3a = new Contact(
+      Id = CONTACT_ID6,
+      LastName = CONTACT_NAME6,
+      Email = CONTACT_EMAIL3
+    );
+
+    List<Contact> sourceContacts = new List<Contact>{ con1a, con2a, con3a };
+
+    //WHEN
+    ScvContactMatcher matcher = getContactMatcher();
+    matcher.existingContacts = dbContacts;
+    List<Contact> contactsToCreate = matcher.getRecordsToCreate(sourceContacts);
+    List<ScvResolutionResult> results = matcher.getResolutionResults();
+
+    //THEN
+    Map<Id, ScvResolutionResult> sourceIdToResolutionResult = new Map<Id, ScvResolutionResult>();
+    for (ScvResolutionResult result : results) {
+      sourceIdToResolutionResult.put(result.Id, result);
+    }
+    Assert.areEqual(
+      0,
+      contactsToCreate.size(),
+      'No contacts should be returned'
+    );
+    Assert.areEqual(
+      sourceContacts.size(),
+      results.size(),
+      'Source contact size should match result size in this case'
+    );
+    //Per record asserts
+    Assert.isTrue(
+      sourceIdToResolutionResult.containsKey(CONTACT_ID4),
+      'This id should be in the results'
+    );
+    Assert.areEqual(
+      CONTACT_ID1,
+      sourceIdToResolutionResult.get(CONTACT_ID4).masterCrmId,
+      'The masterCrmId should match the expected value'
+    );
+    Assert.areEqual(
+      0,
+      sourceIdToResolutionResult.get(CONTACT_ID4).recordErrors.size(),
+      'No record-level errors are expected'
+    );
+    Assert.isTrue(
+      sourceIdToResolutionResult.containsKey(CONTACT_ID5),
+      'This id should be in the results'
+    );
+    Assert.areEqual(
+      CONTACT_ID2,
+      sourceIdToResolutionResult.get(CONTACT_ID5).masterCrmId,
+      'The masterCrmId should match the expected value'
+    );
+    Assert.areEqual(
+      0,
+      sourceIdToResolutionResult.get(CONTACT_ID5).recordErrors.size(),
+      'No record-level errors are expected'
+    );
+    Assert.isTrue(
+      sourceIdToResolutionResult.containsKey(CONTACT_ID6),
+      'This id should be in the results'
+    );
+    Assert.areEqual(
+      CONTACT_ID3,
+      sourceIdToResolutionResult.get(CONTACT_ID6).masterCrmId,
+      'The masterCrmId should match the expected value'
+    );
+    Assert.areEqual(
+      0,
+      sourceIdToResolutionResult.get(CONTACT_ID6).recordErrors.size(),
+      'No record-level errors are expected'
+    );
+
+    Assert.areEqual(
+      CONTACT_ID1,
+      results[0].masterCrmId,
+      'The masterCrmId should match the expected value'
+    );
+    Assert.areEqual(
+      0,
+      results[0].recordErrors.size(),
+      'No record errors should be returned'
+    );
+  }
+
+  @IsTest
+  public static void itShouldMatchOrCreateMultipleContacts() {
+    //GIVEN
+    // mock db records
+    Contact con1 = new Contact(
+      Id = CONTACT_ID1,
+      LastName = CONTACT_NAME1,
+      Email = CONTACT_EMAIL1
+    );
+    Contact con2 = new Contact(
+      Id = CONTACT_ID2,
+      LastName = CONTACT_NAME2,
+      Email = CONTACT_EMAIL2
+    );
+    Contact con3 = new Contact(
+      Id = CONTACT_ID3,
+      LastName = CONTACT_NAME3,
+      Email = CONTACT_EMAIL3
+    );
+
+    List<Contact> dbContacts = new List<Contact>{ con1, con2, con3 };
+
+    //Source records
+    Contact con1a = new Contact( //match
+      Id = CONTACT_ID4,
+      LastName = CONTACT_NAME4,
+      Email = CONTACT_EMAIL1
+    );
+    Contact conZ = new Contact( //no-match
+      Id = CONTACT_ID5,
+      LastName = CONTACT_NAME5,
+      Email = CONTACT_EMAIL4
+    );
+    Contact con3a = new Contact( //match
+      Id = CONTACT_ID6,
+      LastName = CONTACT_NAME6,
+      Email = CONTACT_EMAIL3
+    );
+    Contact conZ2 = new Contact( //no-match
+      Id = CONTACT_ID7,
+      LastName = CONTACT_NAME6,
+      Email = CONTACT_EMAIL5
+    );
+
+    List<Contact> sourceContacts = new List<Contact>{
+      con1a,
+      conZ,
+      con3a,
+      conZ2
+    };
+
+    //WHEN
+    ScvContactMatcher matcher = getContactMatcher();
+    matcher.existingContacts = dbContacts;
+    List<Contact> contactsToCreate = matcher.getRecordsToCreate(sourceContacts);
+    List<ScvResolutionResult> results = matcher.getResolutionResults();
+
+    //THEN
+    Assert.areEqual(
+      2,
+      contactsToCreate.size(),
+      '2 contacts should be returned for creation'
+    );
+    Assert.areEqual(2, results.size(), '2 contacts should be matched');
+    //create lookups
+    Map<Id, ScvResolutionResult> sourceIdToResolutionResult = new Map<Id, ScvResolutionResult>();
+    for (ScvResolutionResult result : results) {
+      sourceIdToResolutionResult.put(result.Id, result);
+    }
+    Map<String, Contact> emailToContact = new Map<String, Contact>();
+    for (Contact con : contactsToCreate) {
+      emailToContact.put(con.email, con);
+    }
+    //
+
+    //Per record asserts - matches
+    Assert.isTrue(
+      sourceIdToResolutionResult.containsKey(CONTACT_ID4),
+      'This id should be in the match results'
+    );
+    Assert.isTrue(
+      sourceIdToResolutionResult.containsKey(CONTACT_ID6),
+      'This id should be in the match results'
+    );
+
+    Assert.areEqual(
+      CONTACT_ID1,
+      sourceIdToResolutionResult.get(CONTACT_ID4).masterCrmId,
+      'The masterCrmId should match the expected value'
+    );
+
+    Assert.areEqual(
+      CONTACT_ID3,
+      sourceIdToResolutionResult.get(CONTACT_ID6).masterCrmId,
+      'The masterCrmId should match the expected value'
+    );
+    Assert.areEqual(
+      0,
+      sourceIdToResolutionResult.get(CONTACT_ID4).recordErrors.size(),
+      'No record-level errors are expected'
+    );
+    Assert.areEqual(
+      0,
+      sourceIdToResolutionResult.get(CONTACT_ID6).recordErrors.size(),
+      'No record-level errors are expected'
+    );
+
+    //Per record asserts - creates
+    Assert.isTrue(
+      emailToContact.containsKey(CONTACT_EMAIL4),
+      'This email should be in the results'
+    );
+    Assert.isTrue(
+      emailToContact.containsKey(CONTACT_EMAIL5),
+      'This email should be in the results'
+    );
+    Assert.isNull(
+      emailToContact.get(CONTACT_EMAIL4).Id,
+      'The Id should be null to prepare for insert'
+    );
+    Assert.areEqual(
+      CONTACT_NAME5,
+      emailToContact.get(CONTACT_EMAIL4).LastName,
+      'The expected last name should be set'
+    );
+    Assert.isNull(
+      emailToContact.get(CONTACT_EMAIL5).Id,
+      'The Id should be null to prepare for insert'
+    );
+    Assert.areEqual(
+      CONTACT_NAME6,
+      emailToContact.get(CONTACT_EMAIL5).LastName,
+      'The expected last name should be set'
+    );
+  }
+
+  @IsTest
+  public static void itShouldPreprocessRecordsWithDuplicateEmails() {
+    //GIVEN
+    Contact con1 = new Contact(
+      Id = CONTACT_ID1,
+      LastName = CONTACT_NAME1,
+      Email = CONTACT_EMAIL1
+    );
+    Contact con2 = new Contact(
+      Id = CONTACT_ID2,
+      LastName = CONTACT_NAME2,
+      Email = CONTACT_EMAIL1
+    );
+
+    //WHEN
+    ScvContactMatcher matcher = getContactMatcher();
+    Set<Contact> preprocessedContacts = new Set<Contact>(
+      matcher.preprocessRecords(new List<Contact>{ con1, con2 })
+    );
+    List<ScvResolutionResult> results = matcher.getResolutionResults();
+
+    //THEN
+    Assert.isTrue(preprocessedContacts.size() == 1);
+    Assert.isTrue(preprocessedContacts.contains(con1));
+    Assert.areEqual(1, results.size());
+    Assert.areEqual(CONTACT_ID2, results[0].Id);
+    Assert.areEqual('', results[0].masterCrmId);
+    Assert.areEqual('', results[0].resolvedRecordUid);
+    Assert.areEqual(1, results[0].recordErrors.size());
+    Assert.areEqual(
+      String.valueOf(ScvRecordError.Type.DUPE_EMAIL),
+      results[0].recordErrors[0].errorStatusCode
+    );
+    Assert.areEqual(
+      ScvRecordError.CUSTOM_ERROR_CODE_TO_MSG.get(
+        ScvRecordError.Type.DUPE_EMAIL
+      ),
+      results[0].recordErrors[0].errorMessage
+    );
+  }
+
+  @IsTest
+  public static void itShouldPopulateLinkagesWithDuplicateEmails() {
+    //GIVEN
+    Contact con1 = new Contact(
+      Id = CONTACT_ID1,
+      LastName = CONTACT_NAME1,
+      Email = CONTACT_EMAIL1
+    );
+    Contact con2 = new Contact(
+      Id = CONTACT_ID2,
+      LastName = CONTACT_NAME2,
+      Email = CONTACT_EMAIL1
+    );
+
+    //WHEN
+    ScvContactMatcher matcher = getContactMatcher();
+    matcher.populateLinkages(new List<Contact>{ con1, con2 });
+
+    //THEN
+    Assert.isTrue(
+      matcher.emailToUid.size() == 1,
+      'Expected 1 email to uid mapping'
+    );
+    Assert.isTrue(
+      matcher.emailToMasterCrmId.size() == 1,
+      'Expected 1 email to master crm id mapping'
+    );
+    Assert.areEqual(
+      CONTACT_ID1,
+      matcher.emailToMasterCrmId.get(CONTACT_EMAIL1),
+      'Expected master crm id to be ' + CONTACT_ID1 + ''
+    );
+  }
+
+  @IsTest
+  public static void itShouldPreprocessRecordsAndPopulateEmailToSourceId() {
+    //GIVEN
+    Contact con1 = new Contact(
+      Id = CONTACT_ID1,
+      LastName = CONTACT_NAME1,
+      Email = CONTACT_EMAIL1
+    );
+    Contact con2 = new Contact(
+      Id = CONTACT_ID2,
+      LastName = CONTACT_NAME2,
+      Email = CONTACT_EMAIL2
+    );
+
+    //WHEN
+    ScvContactMatcher matcher = getContactMatcher();
+    Set<Contact> preprocessedContacts = new Set<Contact>(
+      matcher.preprocessRecords(new List<Contact>{ con1, con2 })
+    );
+    Map<String, Id> emailToSourceId = matcher.getRecordIdentifierToSourceId();
+
+    //THEN
+    Assert.isTrue(
+      emailToSourceId.containsKey(CONTACT_EMAIL1),
+      'Expected email to source id to contain ' + CONTACT_EMAIL1 + ''
+    );
+    Assert.isTrue(
+      emailToSourceId.containsKey(CONTACT_EMAIL2),
+      'Expected email to source id to contain ' + CONTACT_EMAIL2 + ''
+    );
+    Assert.areEqual(
+      CONTACT_ID1,
+      emailToSourceId.get(CONTACT_EMAIL1),
+      'Expected source id to be ' + CONTACT_ID1 + ''
+    );
+    Assert.areEqual(
+      CONTACT_ID2,
+      emailToSourceId.get(CONTACT_EMAIL2),
+      'Expected source id to be ' + CONTACT_ID2 + ''
+    );
+  }
+
+  @IsTest
+  public static void itShouldGetExistingRecords() {
+    //GIVEN
+    Account acc1 = new Account(Name = 'Test Account');
+    insert acc1;
+    Contact con1 = new Contact(
+      AccountId = acc1.Id,
+      LastName = CONTACT_NAME1,
+      Email = CONTACT_EMAIL1
+    );
+    Contact con2 = new Contact(
+      AccountId = acc1.Id,
+      LastName = CONTACT_NAME2,
+      Email = CONTACT_EMAIL2
+    );
+    Contact con3 = new Contact( //non-retrieved record
+      AccountId = acc1.Id,
+      LastName = CONTACT_NAME3,
+      Email = CONTACT_EMAIL3
+    );
+    insert new List<Contact>{ con1, con2, con3 };
+
+    //WHEN
+    ScvContactMatcher matcher = getContactMatcher();
+    Map<Id, Contact> retrievedRecords = new Map<Id, Contact>(
+      matcher.getExistingRecords(
+        new Set<String>{ CONTACT_EMAIL1, CONTACT_EMAIL2 }
+      )
+    );
+
+    //THEN
+    Assert.areEqual(
+      2,
+      retrievedRecords.size(),
+      'Expected 2 records to be retrieved'
+    );
+    Assert.isTrue(
+      retrievedRecords.containsKey(con1.Id),
+      'Expected retrieved records to contain ' + con1.Id + ''
+    );
+    Assert.isTrue(
+      retrievedRecords.containsKey(con2.Id),
+      'Expected retrieved records to contain ' + con2.Id + ''
+    );
+    Assert.isNotNull(
+      retrievedRecords.get(con1.Id).SCV_UID__c,
+      'Expected retrieved record to have SCV_UID__c'
+    );
+    Assert.isNotNull(
+      retrievedRecords.get(con2.Id).SCV_UID__c,
+      'Expected retrieved record to have SCV_UID__c'
+    );
+  }
+
+  //UTILS
+  private static ScvContactMatcher getContactMatcher() {
+    return new ScvContactMatcher();
+  }
+}
