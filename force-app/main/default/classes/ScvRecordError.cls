@@ -6,7 +6,10 @@ global class ScvRecordError {
   public static final Map<Type, String> CUSTOM_ERROR_CODE_TO_MSG = new Map<Type, String>{
     Type.DUPE_ACC_NAME => 'Duplicate Account Name supplied',
     Type.NO_ACC_NAME => 'No Account Name supplied',
-    Type.DUPE_COMP_NUM => 'Duplicate Company_Registration_Number__c/AccountNumber supplied'
+    Type.DUPE_COMP_NUM => 'Duplicate Company_Registration_Number__c/AccountNumber supplied',
+    Type.NO_CON_NAME => 'No Contact Last Name supplied',
+    Type.NO_CON_EMAIL => 'No Contact Email supplied',
+    Type.DUPE_EMAIL => 'Duplicate Email supplied'
   };
 
   public ScvRecordError(
@@ -21,8 +24,11 @@ global class ScvRecordError {
 
   public enum Type {
     NO_ACC_NAME,
+    NO_CON_NAME,
+    NO_CON_EMAIL,
     DUPE_ACC_NAME,
-    DUPE_COMP_NUM
+    DUPE_COMP_NUM,
+    DUPE_EMAIL
   }
 
   //ERROR PARSING
