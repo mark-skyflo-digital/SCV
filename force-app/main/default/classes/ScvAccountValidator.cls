@@ -41,4 +41,8 @@ public with sharing class ScvAccountValidator implements ScvRecordValidator {
   public List<ScvResolutionResult> getResolutionResults() {
     return this.resolutionResult;
   }
+
+  public SObjectType getSObjectType() {
+    return Account.SObjectType;
+  }
 }

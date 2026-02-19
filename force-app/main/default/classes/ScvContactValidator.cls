@@ -53,4 +53,8 @@ public with sharing class ScvContactValidator implements ScvRecordValidator {
   public List<ScvResolutionResult> getResolutionResults() {
     return this.resolutionResult;
   }
+
+  public SObjectType getSObjectType() {
+    return Contact.SObjectType;
+  }
 }

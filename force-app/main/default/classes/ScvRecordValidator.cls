@@ -1,4 +1,5 @@
 public interface ScvRecordValidator {
   List<ScvResolutionResult> getResolutionResults();
   List<SObject> getValidRecords(List<SObject> recordsToValidate);
+  SObjectType getSObjectType();
 }
