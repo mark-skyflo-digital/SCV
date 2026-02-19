@@ -172,4 +172,7 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
     System.debug('*** accsToCreate: ' + accsToCreate);
     return accsToCreate;
   }
+  public SObjectType getSObjectType() {
+    return Account.SObjectType;
+  }
 }
