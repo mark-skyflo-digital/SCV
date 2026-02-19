@@ -24,7 +24,7 @@ global with sharing class ScvAccountsDev {
         new ScvAccountValidator(),
         new ScvAccountMatcher()
       )
-      .getResolvedAccountUids(parsedAccounts);
+      .getResolvedUids_dev(parsedAccounts);
 
     //Convert canonical results to response DTO
     List<ResponseDto> results = getResult(canonicalResults);
