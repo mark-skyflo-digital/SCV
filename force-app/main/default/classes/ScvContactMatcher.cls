@@ -12,6 +12,9 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
   private List<Contact> contactsToCreate = new List<Contact>();
   @TestVisible
   private List<Contact> existingContacts;
+  private Map<String, String> sourceRecordIdToParentUid = new Map<String, String>();
+  @TestVisible
+  private List<Account> parentAccounts;
 
   //RECORD LINKAGES
   @TestVisible
@@ -21,6 +24,10 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
   @TestVisible
   private Map<String, String> emailToMasterCrmId = new Map<String, String>();
   //
+
+  public ScvContactMatcher(Map<String, String> sourceRecordIdToParentUid) {
+    this.sourceRecordIdToParentUid = sourceRecordIdToParentUid;
+  }
 
   public List<ScvResolutionResult> getResolutionResults() {
     return this.resolutionResults;
@@ -48,6 +55,10 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
     return this.emailToSourceId;
   }
 
+  public SObjectType getSObjectType() {
+    return Contact.SObjectType;
+  }
+
   //UTILS
   @TestVisible
   private List<Contact> preprocessRecords(List<Contact> passedRecords) {
@@ -68,6 +79,8 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
         preprocessedRecords.add(c);
       }
     }
+    System.debug('*** preprocessedRecords: ' + preprocessedRecords);
+    System.debug('*** emailToSourceId: ' + this.emailToSourceId);
     return preprocessedRecords;
   }
 
@@ -86,6 +99,8 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
 
   @TestVisible
   private void populateLinkages(List<Contact> retrievedRecords) {
+    System.debug('*** retrievedRecords: ' + retrievedRecords);
+    System.debug('*** pre emailToUid: ' + emailToUid);
     for (Contact c : retrievedRecords) {
       if (c.Email != null && c.Email != '' && emailToUid.containsKey(c.Email)) {
         continue; //duplicate Contact.Email in retrieved records
@@ -93,9 +108,11 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
       emailToUid.put(c.Email, c.SCV_UID__c);
       emailToMasterCrmId.put(c.Email, c.Id);
     }
+    System.debug('*** post emailToUid: ' + emailToUid);
   }
 
   private List<Contact> matchToRecords(List<Contact> validRecords) {
+    Map<String, Id> parentUidToParentId = getParentAccountUidToAccountId();
     List<Contact> recordsToCreate = new List<Contact>();
     for (Contact c : validRecords) {
       System.debug('*** c.Id:' + c.Id);
@@ -113,13 +130,63 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
           )
         );
       } else {
-        //NO MATCH => create new
+        //NO MATCH
         System.debug('*** NO MATCH');
-        c.Id = null; // nullify the Id as creating a new account
-        recordsToCreate.add(c); //unmatched accounts
+        if (
+          this.sourceRecordIdToParentUid.containsKey(c.Id) &&
+          parentUidToParentId.containsKey(
+            this.sourceRecordIdToParentUid.get(c.Id)
+          )
+        ) {
+          //Able to resolve the parent account
+          Id parentAccountId = parentUidToParentId.get(
+            this.sourceRecordIdToParentUid.get(c.Id)
+          );
+          System.debug('*** CREATE NEW CONTACT');
+          // Create new contact under resolved parent account
+          c.AccountId = parentAccountId; //set AccountId to the parent account's Id
+          c.Id = null; // nullify the Id as creating a new account
+          recordsToCreate.add(c); //unmatched accounts
+        } else {
+          //Could not resolve parent account
+          System.debug('*** NO PARENT ACCOUNT MATCH');
+          resolutionResults.add(
+            new ScvResolutionResult(
+              c.Id, // source system record id
+              '', // UID
+              '', // masterCrmId
+              ScvRecordError.parseErrors(
+                ScvRecordError.Type.NO_CON_PARENT,
+                new List<String>{ 'Account' }
+              ) // Custom error
+            )
+          );
+        }
       }
     }
     System.debug('*** recordsToCreate: ' + recordsToCreate);
     return recordsToCreate;
+  }
+
+  private Map<String, Id> getParentAccountUidToAccountId() {
+    Map<String, Id> parentAccountMap = new Map<String, Id>();
+    List<Account> parentAccounts = getParentAccounts(
+      new Set<String>(this.sourceRecordIdToParentUid.values())
+    );
+    for (Account a : parentAccounts) {
+      parentAccountMap.put(a.SCV_UID__c, a.Id);
+    }
+    return parentAccountMap;
+  }
+
+  private List<Account> getParentAccounts(Set<String> parentAccountUids) {
+    List<Account> parentAccount = this.parentAccounts ??
+      [
+        SELECT Id, SCV_UID__c
+        FROM Account
+        WHERE SCV_UID__c IN :parentAccountUids
+        WITH USER_MODE
+      ];
+    return parentAccount;
   }
 }
