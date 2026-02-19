@@ -9,7 +9,8 @@ global class ScvRecordError {
     Type.DUPE_COMP_NUM => 'Duplicate Company_Registration_Number__c/AccountNumber supplied',
     Type.NO_CON_NAME => 'No Contact Last Name supplied',
     Type.NO_CON_EMAIL => 'No Contact Email supplied',
-    Type.DUPE_EMAIL => 'Duplicate Email supplied'
+    Type.DUPE_EMAIL => 'Duplicate Email supplied',
+    Type.NO_CON_PARENT => 'No Contact Parent Account could be resolved'
   };
 
   public ScvRecordError(
@@ -26,6 +27,7 @@ global class ScvRecordError {
     NO_ACC_NAME,
     NO_CON_NAME,
     NO_CON_EMAIL,
+    NO_CON_PARENT,
     DUPE_ACC_NAME,
     DUPE_COMP_NUM,
     DUPE_EMAIL
