@@ -28,7 +28,7 @@ public with sharing class ScvUidResolutionServiceTest {
       new Account(Id = ACC_ID2, Name = 'Valid Account2')
     };
 
-    //WHEN - getCreatedAccounts is called
+    //WHEN - get created records
     ScvUidResolutionService surs = getSurs();
     surs.createdRecords = accs;
     List<Account> createdAccounts = surs.getCreatedAccounts(new Set<Id>());

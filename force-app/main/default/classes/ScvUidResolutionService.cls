@@ -1,6 +1,7 @@
 public with sharing class ScvUidResolutionService {
   ScvRecordValidator validator;
   ScvRecordMatcher matcher;
+  SObjectType sobjectType;
   @TestVisible
   private List<ScvResolutionResult> resolutionResult {
     get {
@@ -17,39 +18,74 @@ public with sharing class ScvUidResolutionService {
   @TestVisible
   private List<SObject> createdRecords;
   private static final string RECORD_IDENTIFIER_ACCOUNT = 'Name';
+  private static final string RECORD_IDENTIFIER_CONTACT = 'Email';
 
   public ScvUidResolutionService(
     ScvRecordValidator validator,
     ScvRecordMatcher matcher
   ) {
     this.validator = validator;
+    this.sobjectType = validator.getSObjectType();
     this.matcher = matcher;
   }
 
-  public List<ScvResolutionResult> getResolvedAccountUids(List<Account> accs) {
+  public List<ScvResolutionResult> getResolvedAccountUids(
+    List<Account> records
+  ) {
     //1. VALIDATION MODULE
-    List<Account> validAccs = validator.getValidRecords(accs);
+    List<Account> validRecords = validator.getValidRecords(records);
     this.resolutionResult.addAll(validator.getResolutionResults());
 
     //1. MATCHING MODULE
-    List<Account> accountsToCreate = matcher.getRecordsToCreate(validAccs); //unmatched records
+    List<Account> recordsToCreate = matcher.getRecordsToCreate(validRecords); //unmatched records
     resolutionResult.addAll(matcher.getResolutionResults()); //matched records
     this.recordIdentifierToSourceId = matcher.getRecordIdentifierToSourceId();
 
     //2. CREATE UNMATCHED RECORDS
-    List<Database.SaveResult> saveResults = insertRecords(accountsToCreate);
+    List<Database.SaveResult> saveResults = insertRecords(recordsToCreate);
 
     //3. PROCESS CREATED RECORDS
-    Set<Id> createdAccountIds = processSaveResults(
+    Set<Id> createdRecordIds = processSaveResults(
       saveResults,
-      accountsToCreate,
+      recordsToCreate,
       RECORD_IDENTIFIER_ACCOUNT
     );
 
     //4. RESOLVE UIDS FOR CREATED RECORDS
-    List<Account> createdAccounts = getCreatedAccounts(createdAccountIds); // retrieves created accounts from db
+    List<Account> createdRecords = getCreatedAccounts(createdRecordIds); // retrieves created accounts from db
     resolutionResult.addAll(
-      resolveUidsForCreatedRecords(createdAccounts, RECORD_IDENTIFIER_ACCOUNT)
+      resolveUidsForCreatedRecords(createdRecords, RECORD_IDENTIFIER_ACCOUNT)
+    );
+
+    //5. RETURN FINAL RESULTS
+    return this.resolutionResult;
+  }
+
+  public List<ScvResolutionResult> getResolvedUids_dev(List<SObject> records) {
+    //1. VALIDATION MODULE
+    List<SObject> validRecords = validator.getValidRecords(records);
+    this.resolutionResult.addAll(validator.getResolutionResults());
+
+    //1. MATCHING MODULE
+    List<SObject> recordsToCreate = matcher.getRecordsToCreate(validRecords); //unmatched records
+    resolutionResult.addAll(matcher.getResolutionResults()); //matched records
+    this.recordIdentifierToSourceId = matcher.getRecordIdentifierToSourceId();
+
+    //2. CREATE UNMATCHED RECORDS
+    List<Database.SaveResult> saveResults = insertRecords(recordsToCreate);
+
+    //3. PROCESS CREATED RECORDS
+    String recordIdentifier = getRecordIdentifier();
+    Set<Id> createdRecordIds = processSaveResults(
+      saveResults,
+      recordsToCreate,
+      recordIdentifier
+    );
+
+    //4. RESOLVE UIDS FOR CREATED RECORDS
+    List<SObject> createdRecords = getCreatedRecords(createdRecordIds); // retrieves created records from db
+    resolutionResult.addAll(
+      resolveUidsForCreatedRecords(createdRecords, recordIdentifier)
     );
 
     //5. RETURN FINAL RESULTS
@@ -57,6 +93,16 @@ public with sharing class ScvUidResolutionService {
   }
 
   //GENERIC UTILS
+  private string getRecordIdentifier() {
+    String result = '';
+    if (sobjectType == Account.SObjectType) {
+      result = RECORD_IDENTIFIER_ACCOUNT;
+    } else if (sobjectType == Contact.SObjectType) {
+      result = RECORD_IDENTIFIER_CONTACT;
+    }
+    return result;
+  }
+
   private List<ScvResolutionResult> resolveUidsForCreatedRecords(
     List<SObject> createdRecords,
     String recordIdentifierField
@@ -110,16 +156,37 @@ public with sharing class ScvUidResolutionService {
     }
     return createdRecordIds;
   }
+
+  private List<SObject> getCreatedRecords(Set<Id> createdRecordIds) {
+    List<SObject> result = new List<SObject>();
+    if (this.sobjectType == Account.SObjectType) {
+      result = getCreatedAccounts(createdRecordIds);
+    } else if (this.sobjectType == Contact.getSObjectType()) {
+      result = getCreatedContacts(createdRecordIds);
+    }
+    return result;
+  }
   //
 
   //OBJECT-SPECIFIC METHODS
   @TestVisible
-  private List<Account> getCreatedAccounts(Set<Id> createdAccountIds) {
+  private List<Contact> getCreatedContacts(Set<Id> createdRecordIds) {
+    return (List<Contact>) this.createdRecords ??
+      [
+        SELECT Id, Email, SCV_UID__c
+        FROM Contact
+        WHERE Id IN :createdRecordIds
+        WITH USER_MODE
+      ];
+  }
+
+  @TestVisible
+  private List<Account> getCreatedAccounts(Set<Id> createdRecordIds) {
     return (List<Account>) this.createdRecords ??
       [
         SELECT Id, Name, AccountNumber, SCV_UID__c
         FROM Account
-        WHERE Id IN :createdAccountIds
+        WHERE Id IN :createdRecordIds
         WITH USER_MODE
       ];
   }
@@ -128,12 +195,12 @@ public with sharing class ScvUidResolutionService {
   //DML
   @TestVisible
   private List<Database.SaveResult> insertRecords(
-    List<Account> accountsToCreate
+    List<Account> recordsToCreate
   ) {
     Database.DMLOptions dmlOptions = new Database.DMLOptions();
     dmlOptions.optAllOrNone = false;
     return this.saveResult ??
-      Database.insert(accountsToCreate, dmlOptions, AccessLevel.USER_MODE);
+      Database.insert(recordsToCreate, dmlOptions, AccessLevel.USER_MODE);
   }
   //
 }
