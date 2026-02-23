@@ -1,6 +1,7 @@
 public with sharing class ScvUidResolutionService {
   ScvRecordValidator validator;
   ScvRecordMatcher matcher;
+  ScvRecordSelector selector;
   SObjectType sobjectType;
   @TestVisible
   private List<ScvResolutionResult> resolutionResult {
@@ -22,13 +23,27 @@ public with sharing class ScvUidResolutionService {
 
   public ScvUidResolutionService(
     ScvRecordValidator validator,
+    ScvRecordMatcher matcher,
+    ScvRecordSelector selector
+  ) {
+    this.validator = validator;
+    this.sobjectType = validator.getSObjectType();
+    this.matcher = matcher;
+    this.selector = selector;
+  }
+
+  //LEGACY CONSTRUCTOR
+  public ScvUidResolutionService(
+    ScvRecordValidator validator,
     ScvRecordMatcher matcher
   ) {
     this.validator = validator;
     this.sobjectType = validator.getSObjectType();
     this.matcher = matcher;
   }
+  //
 
+  //LEGACY SERVICE
   public List<ScvResolutionResult> getResolvedAccountUids(
     List<Account> records
   ) {
@@ -61,7 +76,7 @@ public with sharing class ScvUidResolutionService {
     return this.resolutionResult;
   }
 
-  public List<ScvResolutionResult> getResolvedUids_dev(List<SObject> records) {
+  public List<ScvResolutionResult> getResolvedUids(List<SObject> records) {
     //1. VALIDATION MODULE
     List<SObject> validRecords = validator.getValidRecords(records);
     this.resolutionResult.addAll(validator.getResolutionResults());
@@ -83,7 +98,7 @@ public with sharing class ScvUidResolutionService {
     );
 
     //4. RESOLVE UIDS FOR CREATED RECORDS
-    List<SObject> createdRecords = getCreatedRecords(createdRecordIds); // retrieves created records from db
+    List<SObject> createdRecords = selector.getCreatedRecords(createdRecordIds); // retrieves created records from db
     resolutionResult.addAll(
       resolveUidsForCreatedRecords(createdRecords, recordIdentifier)
     );
