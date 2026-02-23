@@ -171,22 +171,4 @@ global with sharing class ScvContactsDev {
     }
   }
   //
-
-  //TEMP - mock response
-  /*
-  private static List<ResponseDto> getMockResult(RequestDto request) {
-    List<ResponseDto> results = new List<ResponseDto>();
-    for (RecordDto rDto : request.records) {
-      results.add(
-        new ResponseDto(
-          rDto.Id,
-          '[MOCK UID]',
-          '[MOCK masterCrmId]',
-          new List<ScvRecordError>()
-        )
-      );
-    }
-
-    return results;
-  }*/
 }
