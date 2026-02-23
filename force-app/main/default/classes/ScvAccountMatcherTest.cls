@@ -370,6 +370,15 @@ public with sharing class ScvAccountMatcherTest {
     );
   }
 
+  @IsTest
+  public static void itShouldGetSObjectType() {
+    Assert.areEqual(
+      Account.SObjectType,
+      getAccountMatcher().getSObjectType(),
+      'The expected type should be returned'
+    );
+  }
+
   //UTILS
   private static ScvAccountMatcher getAccountMatcher() {
     return new ScvAccountMatcher();
