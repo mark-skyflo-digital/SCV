@@ -32,50 +32,6 @@ public with sharing class ScvUidResolutionService {
     this.selector = selector;
   }
 
-  //LEGACY CONSTRUCTOR
-  public ScvUidResolutionService(
-    ScvRecordValidator validator,
-    ScvRecordMatcher matcher
-  ) {
-    this.validator = validator;
-    this.sobjectType = validator.getSObjectType();
-    this.matcher = matcher;
-  }
-  //
-
-  //LEGACY SERVICE
-  public List<ScvResolutionResult> getResolvedAccountUids(
-    List<Account> records
-  ) {
-    //1. VALIDATION MODULE
-    List<Account> validRecords = validator.getValidRecords(records);
-    this.resolutionResult.addAll(validator.getResolutionResults());
-
-    //1. MATCHING MODULE
-    List<Account> recordsToCreate = matcher.getRecordsToCreate(validRecords); //unmatched records
-    resolutionResult.addAll(matcher.getResolutionResults()); //matched records
-    this.recordIdentifierToSourceId = matcher.getRecordIdentifierToSourceId();
-
-    //2. CREATE UNMATCHED RECORDS
-    List<Database.SaveResult> saveResults = insertRecords(recordsToCreate);
-
-    //3. PROCESS CREATED RECORDS
-    Set<Id> createdRecordIds = processSaveResults(
-      saveResults,
-      recordsToCreate,
-      RECORD_IDENTIFIER_ACCOUNT
-    );
-
-    //4. RESOLVE UIDS FOR CREATED RECORDS
-    List<Account> createdRecords = getCreatedAccounts(createdRecordIds); // retrieves created accounts from db
-    resolutionResult.addAll(
-      resolveUidsForCreatedRecords(createdRecords, RECORD_IDENTIFIER_ACCOUNT)
-    );
-
-    //5. RETURN FINAL RESULTS
-    return this.resolutionResult;
-  }
-
   public List<ScvResolutionResult> getResolvedUids(List<SObject> records) {
     //1. VALIDATION MODULE
     List<SObject> validRecords = validator.getValidRecords(records);

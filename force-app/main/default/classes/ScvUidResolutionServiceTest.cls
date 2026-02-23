@@ -52,7 +52,7 @@ public with sharing class ScvUidResolutionServiceTest {
   }
 
   @IsTest
-  public static void itShouldRetrieveSuppliedSaveResult() {
+  public static void itShouldRetrieveSuppliedSaveResultAccounts() {
     //GIVEN - a list of mock accounts
     List<Database.SaveResult> expectedSr = new List<Database.SaveResult>{
       (Database.SaveResult) JSON.deserialize(
@@ -78,7 +78,7 @@ public with sharing class ScvUidResolutionServiceTest {
   }
 
   @IsTest
-  public static void itShouldParseStandardDatabaseErrors() {
+  public static void itShouldParseStandardDatabaseErrorsAccounts() {
     //GIVEN
     List<Account> accs = new List<Account>{
       new Account(Name = ACC_NAME1),
@@ -141,7 +141,7 @@ public with sharing class ScvUidResolutionServiceTest {
 
   @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
   @IsTest
-  public static void itShouldProcessSaveResults() {
+  public static void itShouldProcessSaveResultsAccounts() {
     //GIVEN
     List<Database.SaveResult> saveResult = (List<Database.SaveResult>) JSON.deserialize(
       MOCK_SAVE_RESULT,
@@ -219,7 +219,7 @@ public with sharing class ScvUidResolutionServiceTest {
 
   @SuppressWarnings('PMD.MethodNamingConventions') //false-positive
   @IsTest
-  public static void itShouldGetResolvedAccountUids_integration() {
+  public static void itShouldGetResolvedUidsAccounts_integration() {
     //GIVEN
     //Create some accounts in the database
     Account acc1 = new Account(Name = ACC_NAME1);
@@ -278,7 +278,7 @@ public with sharing class ScvUidResolutionServiceTest {
 
     //WHEN
     ScvUidResolutionService surs = getSurs();
-    List<ScvResolutionResult> results = surs.getResolvedAccountUids(sourceAccs);
+    List<ScvResolutionResult> results = surs.getResolvedUids(sourceAccs);
 
     //THEN
     for (ScvResolutionResult res : results) {
@@ -361,7 +361,7 @@ public with sharing class ScvUidResolutionServiceTest {
 
   @SuppressWarnings('PMD.MethodNamingConventions') //false-positive
   @IsTest
-  public static void itShouldGetResolvedAccountUids_integration2() {
+  public static void itShouldGetResolvedUidsAccounts_integration2() {
     //GIVEN - an account with both name and account number that do not match to a db record
     Account acc1 = new Account(
       Id = ACC_ID1,
@@ -386,7 +386,7 @@ public with sharing class ScvUidResolutionServiceTest {
 
     //WHEN
     ScvUidResolutionService surs = getSurs();
-    List<ScvResolutionResult> results = surs.getResolvedAccountUids(sourceAccs);
+    List<ScvResolutionResult> results = surs.getResolvedUids(sourceAccs);
 
     //THEN - the resolution result should be fully populated
     ScvResolutionResult result = results[0];
@@ -405,7 +405,7 @@ public with sharing class ScvUidResolutionServiceTest {
 
   @SuppressWarnings('PMD.MethodNamingConventions') //false-positive
   @IsTest
-  public static void itShouldGetResolvedAccountUids_integration3() {
+  public static void itShouldGetResolvedUidsAccounts_integration3() {
     //GIVEN - an account with name that does match to a db record
     //Db record
     Account acc1 = new Account(
@@ -424,7 +424,7 @@ public with sharing class ScvUidResolutionServiceTest {
 
     //WHEN
     ScvUidResolutionService surs = getSurs();
-    List<ScvResolutionResult> results = surs.getResolvedAccountUids(sourceAccs);
+    List<ScvResolutionResult> results = surs.getResolvedUids(sourceAccs);
 
     //THEN - the resolution result should be fully populated
     Assert.areEqual(1, results.size(), '1 matched record is expected');
@@ -453,7 +453,7 @@ public with sharing class ScvUidResolutionServiceTest {
 
   @SuppressWarnings('PMD.MethodNamingConventions') //false-positive
   @IsTest
-  public static void itShouldGetResolvedAccountUids_integration4() {
+  public static void itShouldGetResolvedUidsAccounts_integration4() {
     //GIVEN - an account with account number that does match to a db record
     //Db record
     Account acc1 = new Account(
@@ -478,7 +478,7 @@ public with sharing class ScvUidResolutionServiceTest {
 
     //WHEN
     ScvUidResolutionService surs = getSurs();
-    List<ScvResolutionResult> results = surs.getResolvedAccountUids(sourceAccs);
+    List<ScvResolutionResult> results = surs.getResolvedUids(sourceAccs);
 
     //THEN - the resolution result should be fully populated
     Assert.areEqual(1, results.size(), '1 matched record is expected');
@@ -507,7 +507,7 @@ public with sharing class ScvUidResolutionServiceTest {
 
   @SuppressWarnings('PMD.MethodNamingConventions') //false-positive
   @IsTest
-  public static void itShouldGetResolvedAccountUids_integration5() {
+  public static void itShouldGetResolvedUidsAccounts_integration5() {
     //GIVEN - an account with account number that does match to a db record, name mis-match
     //Db record
     Account acc1 = new Account(
@@ -532,7 +532,7 @@ public with sharing class ScvUidResolutionServiceTest {
 
     //WHEN
     ScvUidResolutionService surs = getSurs();
-    List<ScvResolutionResult> results = surs.getResolvedAccountUids(sourceAccs);
+    List<ScvResolutionResult> results = surs.getResolvedUids(sourceAccs);
 
     //THEN - the resolution result should be fully populated
     Assert.areEqual(1, results.size(), '1 matched record is expected');
@@ -561,10 +561,23 @@ public with sharing class ScvUidResolutionServiceTest {
 
   //UTIL
   private static ScvUidResolutionService getSurs() {
-    return new ScvUidResolutionService(
+    ScvUidResolutionService surs;
+
+    surs = new ScvUidResolutionService(
       new ScvAccountValidator(),
       new ScvAccountMatcher(),
       new ScvAccountSelector()
     );
+    return surs;
+  }
+  private static ScvUidResolutionService getSurs(
+    Map<String, String> sourceRecordIdToParentUid
+  ) {
+    ScvUidResolutionService surs = new ScvUidResolutionService(
+      new ScvContactValidator(),
+      new ScvContactMatcher(sourceRecordIdToParentUid),
+      new ScvContactSelector()
+    );
+    return surs;
   }
 }
