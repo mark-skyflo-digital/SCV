@@ -66,6 +66,7 @@ global with sharing class ScvContactsDev {
       con.FirstName = rDto.FirstName;
       con.LastName = rDto.LastName;
       con.Email = rDto.Email;
+      con.Salutation = rDto.Salutation;
       result.add(con);
     }
     return result;
@@ -96,11 +97,13 @@ global with sharing class ScvContactsDev {
       }
       Map<String, Object> record = (Map<String, Object>) recordObj;
       //EXPLICIT MAPPING FROM JSON TO DTO
-      //TODO - could optionally map straight into canonical record (Account.SObject)
       RecordDto rDto = new RecordDto();
       rDto.Id = (String) record.get('Id');
       rDto.LastName = (String) record.get('LastName');
-      rDto.Email = (String) record.get('Email');
+      rDto.FirstName = (String) record.get('FirstName');
+      rDto.Email = (String) record.get('Email1__c');
+      rDto.Salutation = (String) record.get('Salutation');
+      ///Parse Account.SCV_UID__c
       if (record.containsKey('Account')) {
         Map<String, Object> accRecord = (Map<String, Object>) record.get(
           'Account'
@@ -137,13 +140,14 @@ global with sharing class ScvContactsDev {
     public List<Object> records;
   }
 
-  @SuppressWarnings('PMD.FieldNamingConventions') // Fields must match JSON keys
+  @SuppressWarnings('PMD.FieldNamingConventions')
   global class RecordDto {
     public SObjectAttributesDto attributes;
-    public String Id; // match JSON key "Id"
-    public String FirstName; // match JSON key "FirstName"
-    public String LastName; // match JSON key "LastName"
-    public String Email; // match JSON key "Email"
+    public String Id;
+    public String FirstName;
+    public String LastName;
+    public String Email;
+    public String Salutation;
     public Map<String, String> Account;
   }
 
