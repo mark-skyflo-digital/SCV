@@ -56,12 +56,46 @@ public with sharing class ScvContactValidatorTest {
     List<Contact> validContacts = validator.getValidRecords(
       new List<Contact>{ contact }
     );
+    List<ScvResolutionResult> result = validator.getResolutionResults();
 
     //THEN
     Assert.areEqual(
       0,
       validContacts.size(),
       'No contacts should be returned - missing email'
+    );
+    Assert.areEqual(1, result.size(), '1 resolution result should be returned');
+    Assert.areEqual(
+      CONTACT_ID1,
+      result[0].Id,
+      'The resolution result should have the correct id'
+    );
+    Assert.areEqual(
+      '',
+      result[0].masterCrmId,
+      'The resolution result should not have a masterCrmId'
+    );
+    Assert.areEqual(
+      '',
+      result[0].resolvedRecordUid,
+      'The resolution result should not have a resolvedUid'
+    );
+    Assert.areEqual(
+      1,
+      result[0].recordErrors.size(),
+      '1 record error should be returned'
+    );
+    Assert.areEqual(
+      String.valueOf(ScvRecordError.Type.NO_CON_EMAIL),
+      result[0].recordErrors[0].errorStatusCode,
+      'The record error should have the correct error code'
+    );
+    Assert.areEqual(
+      ScvRecordError.CUSTOM_ERROR_CODE_TO_MSG.get(
+        ScvRecordError.Type.NO_CON_EMAIL
+      ),
+      result[0].recordErrors[0].errorMessage,
+      'The record error should have the correct error message'
     );
   }
 
@@ -99,7 +133,15 @@ public with sharing class ScvContactValidatorTest {
     );
   }
 
-  private ScvContactValidator getContactValidator() {
+  @IsTest
+  public static void itShouldGetSObjectType() {
+    Assert.areEqual(
+      Contact.SObjectType,
+      getContactValidator().getSObjectType()
+    );
+  }
+
+  private static ScvContactValidator getContactValidator() {
     return new ScvContactValidator();
   }
 }
