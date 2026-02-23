@@ -22,9 +22,10 @@ global with sharing class ScvAccountsDev {
     //Get canonical results
     List<ScvResolutionResult> canonicalResults = new ScvUidResolutionService(
         new ScvAccountValidator(),
-        new ScvAccountMatcher()
+        new ScvAccountMatcher(),
+        new ScvAccountSelector()
       )
-      .getResolvedUids_dev(parsedAccounts);
+      .getResolvedUids(parsedAccounts);
 
     //Convert canonical results to response DTO
     List<ResponseDto> results = getResult(canonicalResults);
