@@ -21,9 +21,10 @@ global with sharing class ScvContactsDev {
 
     List<ScvResolutionResult> canonicalResults = new ScvUidResolutionService(
         new ScvContactValidator(),
-        new ScvContactMatcher(sourceRecordIdToParentUid)
+        new ScvContactMatcher(sourceRecordIdToParentUid),
+        new ScvContactSelector()
       )
-      .getResolvedUids_dev(parsedCanonicalRecords);
+      .getResolvedUids(parsedCanonicalRecords);
     System.debug('canonicalResults: ' + canonicalResults);
     //List<ResponseDto> results = getMockResult(request);
 
@@ -36,24 +37,6 @@ global with sharing class ScvContactsDev {
       serializeResponse(results)
     );
   }
-
-  //TEMP - mock response
-  /*
-  private static List<ResponseDto> getMockResult(RequestDto request) {
-    List<ResponseDto> results = new List<ResponseDto>();
-    for (RecordDto rDto : request.records) {
-      results.add(
-        new ResponseDto(
-          rDto.Id,
-          '[MOCK UID]',
-          '[MOCK masterCrmId]',
-          new List<ScvRecordError>()
-        )
-      );
-    }
-
-    return results;
-  }*/
 
   //Utils
   private static String serializeResponse(List<ResponseDto> results) {
@@ -73,15 +56,6 @@ global with sharing class ScvContactsDev {
 
     return gen.getAsString();
   }
-
-  /*
-    private static List<ResponseDto> getResult(List<ScvUidResolutionService.ResolutionResult> canonicalResults){
-        List<ResponseDto> result = new List<ResponseDto>();
-        for(ScvUidResolutionService.ResolutionResult canonicalResult : canonicalResults){
-            result.add(new ResponseDto(canonicalResult.Id, canonicalResult.resolvedRecordUid, canonicalResult.recordErrors));
-        }
-        return result;
-    }*/
 
   private static List<Contact> parseContacts(List<RecordDto> recordDtos) {
     List<Contact> result = new List<Contact>();
@@ -197,4 +171,22 @@ global with sharing class ScvContactsDev {
     }
   }
   //
+
+  //TEMP - mock response
+  /*
+  private static List<ResponseDto> getMockResult(RequestDto request) {
+    List<ResponseDto> results = new List<ResponseDto>();
+    for (RecordDto rDto : request.records) {
+      results.add(
+        new ResponseDto(
+          rDto.Id,
+          '[MOCK UID]',
+          '[MOCK masterCrmId]',
+          new List<ScvRecordError>()
+        )
+      );
+    }
+
+    return results;
+  }*/
 }
