@@ -22,7 +22,8 @@ global with sharing class ScvAccountsV1Rest {
     //Get canonical results
     List<ScvResolutionResult> canonicalResults = new ScvUidResolutionService(
         new ScvAccountValidator(),
-        new ScvAccountMatcher()
+        new ScvAccountMatcher(),
+        new ScvAccountSelector()
       )
       .getResolvedAccountUids(parsedAccounts);
 
@@ -36,25 +37,6 @@ global with sharing class ScvAccountsV1Rest {
       serializeResponse(results)
     );
   }
-
-  //MOCK RESPONSE
-  /*
-  private static List<ResponseDto> getMockResult(RequestDto request) {
-    List<ResponseDto> results = new List<ResponseDto>();
-    for (ScvAccountRecordDto rDto : request.records) {
-      results.add(
-        new ResponseDto(
-          rDto.Id,
-          '[MOCK UID]',
-          '[MOCK masterCrmId]',
-          new List<ScvRecordError>()
-        )
-      );
-    }
-
-    return results;
-  }
-    */
 
   //Utils
   private static String serializeResponse(List<ResponseDto> results) {

@@ -104,6 +104,8 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
     for (Contact c : retrievedRecords) {
       if (c.Email != null && c.Email != '' && emailToUid.containsKey(c.Email)) {
         continue; //duplicate Contact.Email in retrieved records
+      } else if (c.SCV_UID__c == null || c.SCV_UID__c == '') {
+        continue; //No contact SCV_UID__c
       }
       emailToUid.put(c.Email, c.SCV_UID__c);
       emailToMasterCrmId.put(c.Email, c.Id);
@@ -115,8 +117,9 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
     Map<String, Id> parentUidToParentId = getParentAccountUidToAccountId();
     List<Contact> recordsToCreate = new List<Contact>();
     for (Contact c : validRecords) {
+      System.debug(' ');
       System.debug('*** c.Id:' + c.Id);
-      System.debug('*** c.Name: ' + c.Name);
+      System.debug('*** c.LastName: ' + c.LastName);
       System.debug('*** c.Email: ' + c.Email);
       if (c.Email != null && c.Email != '' && emailToUid.containsKey(c.Email)) {
         //EMAIL MATCH
@@ -176,6 +179,7 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
     for (Account a : parentAccounts) {
       parentAccountMap.put(a.SCV_UID__c, a.Id);
     }
+    System.debug('£££ parentAccountMap: ' + parentAccountMap);
     return parentAccountMap;
   }
 

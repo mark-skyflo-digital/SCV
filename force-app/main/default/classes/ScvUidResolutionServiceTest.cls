@@ -563,7 +563,8 @@ public with sharing class ScvUidResolutionServiceTest {
   private static ScvUidResolutionService getSurs() {
     return new ScvUidResolutionService(
       new ScvAccountValidator(),
-      new ScvAccountMatcher()
+      new ScvAccountMatcher(),
+      new ScvAccountSelector()
     );
   }
 }

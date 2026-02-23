@@ -3,14 +3,15 @@ public with sharing class ScvContactMatcherTest {
   private static final String CONTACT_NAME1 = 'Test Contact 1';
   private static final String CONTACT_NAME2 = 'Test Contact 2';
   private static final String CONTACT_NAME3 = 'Test Contact 3';
-  private static final String CONTACT_NAME4 = 'Test Contact 1';
-  private static final String CONTACT_NAME5 = 'Test Contact 2';
-  private static final String CONTACT_NAME6 = 'Test Contact 3';
+  private static final String CONTACT_NAME4 = 'Test Contact 4';
+  private static final String CONTACT_NAME5 = 'Test Contact 5';
+  private static final String CONTACT_NAME6 = 'Test Contact 6';
   private static final String CONTACT_EMAIL1 = 'test1@test.com';
   private static final String CONTACT_EMAIL2 = 'test2@test.com';
   private static final String CONTACT_EMAIL3 = 'test3@test.com';
   private static final String CONTACT_EMAIL4 = 'test4@test.com';
   private static final String CONTACT_EMAIL5 = 'test5@test.com';
+  private static final String CONTACT_EMAIL6 = 'test6@test.com';
   @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
   private static final String CONTACT_ID1 = '003Pt00000VyA0HIAV';
   @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
@@ -25,10 +26,15 @@ public with sharing class ScvContactMatcherTest {
   private static final String CONTACT_ID6 = '003Pt00000VyF0HIAV';
   @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
   private static final String CONTACT_ID7 = '003Pt00000VyG0HIAV';
+  @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
+  private static final String CONTACT_ID8 = '003Pt00000VyH0HIAV';
   private static final String ACC_NAME1 = 'Account1';
+  private static final String ACC_NAME2 = 'Account2';
   @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
   private static final Id ACC_ID1 = '001Pt00000ADuYyIAL';
+  private static final Id ACC_ID2 = '001Pt00000AEuYyIAL';
   private static final String ACCOUNT_UID1 = 'IUKO-000001';
+  private static final String ACCOUNT_UID2 = 'IUKO-000002';
   private static final string MOCK_ACCOUNT_STR =
     '{"attributes":{"type":"Account","url":"/services/data/v65.0/sobjects/Account/001Pt00000ADuYyIAL"},"Id":"' +
     ACC_ID1 +
@@ -36,6 +42,14 @@ public with sharing class ScvContactMatcherTest {
     ACC_NAME1 +
     '","SCV_UID__c":"' +
     ACCOUNT_UID1 +
+    '","RecordTypeId":"01258000000TcoEAAS"}';
+  private static final string MOCK_ACCOUNT_STR2 =
+    '{"attributes":{"type":"Account","url":"/services/data/v65.0/sobjects/Account/001Pt00000ADuYyIAL"},"Id":"' +
+    ACC_ID2 +
+    '","Name":"' +
+    ACC_NAME2 +
+    '","SCV_UID__c":"' +
+    ACCOUNT_UID2 +
     '","RecordTypeId":"01258000000TcoEAAS"}';
 
   @IsTest
@@ -263,54 +277,80 @@ public with sharing class ScvContactMatcherTest {
       CONTACT_ID6 => ACCOUNT_UID1,
       CONTACT_ID7 => ACCOUNT_UID1
     };
-    List<Account> parentAccounts = new List<Account>{
-      (Account) JSON.deserialize(MOCK_ACCOUNT_STR, Account.class)
-    };
+    Account parentAccount = (Account) JSON.deserialize(
+      MOCK_ACCOUNT_STR,
+      Account.class
+    );
+    Account parentAccount2 = (Account) JSON.deserialize(
+      MOCK_ACCOUNT_STR2,
+      Account.class
+    );
+    List<Account> parentAccounts = new List<Account>{ parentAccount };
     Contact con1 = new Contact(
       Id = CONTACT_ID1,
       LastName = CONTACT_NAME1,
-      Email = CONTACT_EMAIL1
+      Email = CONTACT_EMAIL1,
+      Account = parentAccount
     );
     Contact con2 = new Contact(
       Id = CONTACT_ID2,
       LastName = CONTACT_NAME2,
-      Email = CONTACT_EMAIL2
+      Email = CONTACT_EMAIL2,
+      Account = parentAccount
     );
     Contact con3 = new Contact(
       Id = CONTACT_ID3,
       LastName = CONTACT_NAME3,
-      Email = CONTACT_EMAIL3
+      Email = CONTACT_EMAIL3,
+      Account = parentAccount
+    );
+    Contact con4 = new Contact(
+      Id = CONTACT_ID8,
+      LastName = CONTACT_NAME6,
+      Email = CONTACT_EMAIL6,
+      Account = parentAccount2
     );
 
-    List<Contact> dbContacts = new List<Contact>{ con1, con2, con3 };
+    List<Contact> dbContacts = new List<Contact>{ con1, con2, con3, con4 };
 
     //Source records
     Contact con1a = new Contact( //match
       Id = CONTACT_ID4,
       LastName = CONTACT_NAME4,
-      Email = CONTACT_EMAIL1
+      Email = CONTACT_EMAIL1,
+      Account = parentAccount
     );
     Contact conZ = new Contact( //no-match
       Id = CONTACT_ID5,
       LastName = CONTACT_NAME5,
-      Email = CONTACT_EMAIL4
+      Email = CONTACT_EMAIL4,
+      Account = parentAccount
     );
     Contact con3a = new Contact( //match
       Id = CONTACT_ID6,
       LastName = CONTACT_NAME6,
-      Email = CONTACT_EMAIL3
+      Email = CONTACT_EMAIL3,
+      Account = parentAccount
     );
     Contact conZ2 = new Contact( //no-match
       Id = CONTACT_ID7,
       LastName = CONTACT_NAME6,
-      Email = CONTACT_EMAIL5
+      Email = CONTACT_EMAIL5,
+      Account = parentAccount
+    );
+    Contact conZ4 = new Contact( //match, fail account resolution
+      Id = CONTACT_ID7,
+      LastName = CONTACT_NAME6,
+      Email = CONTACT_EMAIL6,
+      Account = parentAccount2
     );
 
     List<Contact> sourceContacts = new List<Contact>{
       con1a,
       conZ,
       con3a,
-      conZ2
+      conZ2,
+      conZ4
     };
 
     //WHEN
@@ -326,7 +366,11 @@ public with sharing class ScvContactMatcherTest {
       contactsToCreate.size(),
       '2 contacts should be returned for creation'
     );
-    Assert.areEqual(2, results.size(), '2 contacts should be matched');
+    Assert.areEqual(
+      3,
+      results.size(),
+      '2 contacts should be matched, 1 should fail to resolve on account'
+    );
     //create lookups
     Map<Id, ScvResolutionResult> sourceIdToResolutionResult = new Map<Id, ScvResolutionResult>();
     for (ScvResolutionResult result : results) {
@@ -348,6 +392,10 @@ public with sharing class ScvContactMatcherTest {
       'This id should be in the match results'
     );
 
+    Assert.isTrue(
+      sourceIdToResolutionResult.containsKey(CONTACT_ID7),
+      'This id should be in the match results'
+    );
     Assert.areEqual(
       CONTACT_ID1,
       sourceIdToResolutionResult.get(CONTACT_ID4).masterCrmId,
@@ -368,6 +416,12 @@ public with sharing class ScvContactMatcherTest {
       0,
       sourceIdToResolutionResult.get(CONTACT_ID6).recordErrors.size(),
       'No record-level errors are expected'
+    );
+
+    Assert.areEqual(
+      1,
+      sourceIdToResolutionResult.get(CONTACT_ID7).recordErrors.size(),
+      'Record-level errors are expected'
     );
 
     //Per record asserts - creates
@@ -567,6 +621,15 @@ public with sharing class ScvContactMatcherTest {
     Assert.isNotNull(
       retrievedRecords.get(con2.Id).SCV_UID__c,
       'Expected retrieved record to have SCV_UID__c'
+    );
+  }
+
+  @IsTest
+  public static void itShouldGetSObjectType() {
+    Assert.areEqual(
+      Contact.SObjectType,
+      getContactMatcher().getSObjectType(),
+      'Expected SObjectType to be Contact'
     );
   }
 
