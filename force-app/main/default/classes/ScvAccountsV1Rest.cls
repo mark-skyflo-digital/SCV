@@ -132,6 +132,14 @@ global with sharing class ScvAccountsV1Rest {
     public List<Object> records;
   }
 
+  @SuppressWarnings('PMD.FieldNamingConventions')
+  global class ScvAccountRecordDto {
+    public String Id;
+    public String Name;
+    public String Company_Registration_Number_c;
+    public String SCV_UID_c;
+  }
+
   global class ResponseDto {
     String id { get; private set; }
     String uid { get; private set; }
