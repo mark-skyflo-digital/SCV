@@ -57,6 +57,7 @@ global with sharing class ScvAccountsV1Rest {
     return gen.getAsString();
   }
 
+  @TestVisible
   private static List<ResponseDto> getResult(
     List<ScvResolutionResult> canonicalResults
   ) {
@@ -144,10 +145,10 @@ global with sharing class ScvAccountsV1Rest {
   }
 
   global class ResponseDto {
-    String id { get; private set; }
-    String uid { get; private set; }
-    String masterCrmId { get; private set; }
-    List<ScvRecordError> recordErrors { get; private set; }
+    public String id { get; private set; }
+    public String uid { get; private set; }
+    public String masterCrmId { get; private set; }
+    public List<ScvRecordError> recordErrors { get; private set; }
 
     @SuppressWarnings('PMD.ExcessiveParameterList') // required for API contract
     public ResponseDto(

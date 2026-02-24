@@ -6,10 +6,14 @@ public with sharing class ScvAccountsRestTest {
   private static final String ACC_ID1 = '001RR000011KNed111';
   private static final String ACC_ID2 = '001RR000011Z6rR222';
   private static final String ACC_ID3 = '001RR000011Z6rR333';
+  private static final String ACC_ID4 = '001RR000011Z6rR444';
+  private static final String ACC_ID5 = '001RR000011Z6rR555';
   private static final String ACC_NAME1 = 'Example Account';
   private static final String ACC_NAME2 = 'Test Account 2';
   private static final String ACC_COMP_REG1 = '1234';
   private static final String ACC_COMP_REG2 = '5678';
+  private static final String ACC_UID1 = 'UID-1234';
+  private static final String ACC_UID2 = 'UID-2345';
 
   @IsTest
   public static void itShouldParseRequest() {
@@ -160,5 +164,102 @@ public with sharing class ScvAccountsRestTest {
       accs[2].AccountNumber,
       'Company_Registration_Number_c should be null'
     );
+  }
+
+  @IsTest
+  public static void itShouldGetResult() {
+    //GIVEN
+    List<ScvResolutionResult> canonicalResults = new List<ScvResolutionResult>();
+    canonicalResults.add(
+      new ScvResolutionResult(
+        ACC_ID1,
+        ACC_UID1,
+        ACC_ID2,
+        new List<ScvRecordError>()
+      )
+    );
+    canonicalResults.add(
+      new ScvResolutionResult(
+        ACC_ID3,
+        ACC_UID2,
+        ACC_ID4,
+        new List<ScvRecordError>()
+      )
+    );
+    canonicalResults.add(
+      new ScvResolutionResult(
+        ACC_ID5,
+        '',
+        '',
+        new List<ScvRecordError>{
+          new ScvRecordError(
+            ScvRecordError.CUSTOM_ERROR_CODE_TO_MSG.get(
+              ScvRecordError.Type.NO_ACC_NAME
+            ),
+            String.valueOf(ScvRecordError.Type.NO_ACC_NAME),
+            new List<String>{ 'Name' }
+          )
+        }
+      )
+    );
+
+    //WHEN
+    List<ScvAccountsV1Rest.ResponseDto> responseDtos = ScvAccountsV1Rest.getResult(
+      canonicalResults
+    );
+
+    //THEN
+    Assert.areEqual(3, responseDtos.size(), '3 results should be returned');
+    //Record 1
+    Assert.areEqual(
+      ACC_ID1,
+      responseDtos[0].id,
+      'Id should be parsed and mapped'
+    );
+    Assert.areEqual(
+      ACC_UID1,
+      responseDtos[0].uid,
+      'Uid should be parsed and mapped'
+    );
+    Assert.areEqual(
+      ACC_ID2,
+      responseDtos[0].masterCrmId,
+      'MasterCrmId should be parsed and mapped'
+    );
+
+    //Record 2
+    Assert.areEqual(
+      ACC_ID3,
+      responseDtos[1].id,
+      'Id should be parsed and mapped'
+    );
+    Assert.areEqual(
+      ACC_UID2,
+      responseDtos[1].uid,
+      'Uid should be parsed and mapped'
+    );
+    Assert.areEqual(
+      ACC_ID4,
+      responseDtos[1].masterCrmId,
+      'MasterCrmId should be parsed and mapped'
+    );
+    //Record 3
+    Assert.areEqual(
+      ACC_ID5,
+      responseDtos[2].id,
+      'Id should be parsed and mapped'
+    );
+    Assert.areEqual('', responseDtos[2].uid, 'Uid should be parsed and mapped');
+    Assert.areEqual(
+      '',
+      responseDtos[2].masterCrmId,
+      'MasterCrmId should be parsed and mapped'
+    );
+    Assert.areEqual(
+      1,
+      responseDtos[2].recordErrors.size(),
+      '1 error should be returned'
+    );
+    //TODO - assert on error
   }
 }
