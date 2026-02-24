@@ -1,0 +1,164 @@
+@IsTest
+public with sharing class ScvAccountsRestTest {
+  private static final String RAW_REQUEST1 = '{"totalSize": 6,"done": true,"records": [{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011KNedYAG"},"Id": "001RR000011KNed111","Name": "Example Account"},{"attributes": {"type": "Account", "url": "/services/data/v60.0/sobjects/Account/001RR000011Z6rRYAS"},"Id": "001RR000011Z6rR222","Name": "Test Account 2"},{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011Z6rRYAS"},"Id": "001RR000011Z6rR333","Name": "Test Account 2"},{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011Z9sRYAS"},"Id": "001RR000011Z9sR444","Name": ""},{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011Z6rRYAS"},"Id": "001RR000011Z9rR555","Name": "Acc12345","Company_Registration_Number__c": "07774205"},{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011Z6rRYAS"},"Id": "001RR000011Z9rR666","Name": "DupeAcc","Company_Registration_Number__c": "07774205"}]}';
+  private static final String RAW_REQUEST2 = '{"totalSize":0,"done":true}';
+  private static final String RAW_RECORDS1 = '[{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011KNedYAG"},"Id": "001RR000011KNed111","Name": "Example Account"},{"attributes": {"type": "Account", "url": "/services/data/v60.0/sobjects/Account/001RR000011Z6rRYAS"},"Id": "001RR000011Z6rR222","Name": "Test Account 2"},{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011Z6rRYAS"},"Id": "001RR000011Z6rR333","Name": "Test Account 2"},{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011Z9sRYAS"},"Id": "001RR000011Z9sR444","Name": ""},{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011Z6rRYAS"},"Id": "001RR000011Z9rR555","Name": "Acc12345","Company_Registration_Number__c": "07774205"},{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011Z6rRYAS"},"Id": "001RR000011Z9rR666","Name": "DupeAcc","Company_Registration_Number__c": "07774205"}]';
+  private static final String ACC_ID1 = '001RR000011KNed111';
+  private static final String ACC_ID2 = '001RR000011Z6rR222';
+  private static final String ACC_ID3 = '001RR000011Z6rR333';
+  private static final String ACC_NAME1 = 'Example Account';
+  private static final String ACC_NAME2 = 'Test Account 2';
+  private static final String ACC_COMP_REG1 = '1234';
+  private static final String ACC_COMP_REG2 = '5678';
+
+  @IsTest
+  public static void itShouldParseRequest() {
+    //GIVEN
+    Map<String, Object> wrapper = (Map<String, Object>) JSON.deserializeUntyped(
+      RAW_REQUEST1
+    );
+
+    //WHEN
+    ScvAccountsV1Rest.RequestDto request = ScvAccountsV1Rest.parseRequest(
+      wrapper
+    );
+
+    //THEN
+    Assert.areEqual(6, request.totalSize);
+    Assert.areEqual(true, request.done);
+    Assert.areEqual(6, request.records.size());
+  }
+
+  @IsTest
+  public static void itShouldParseRequestNoRecords() {
+    //GIVEN
+    Map<String, Object> wrapper = (Map<String, Object>) JSON.deserializeUntyped(
+      RAW_REQUEST2
+    );
+
+    //WHEN
+    ScvAccountsV1Rest.RequestDto request = ScvAccountsV1Rest.parseRequest(
+      wrapper
+    );
+
+    //THEN
+    Assert.areEqual(0, request.totalSize);
+    Assert.areEqual(true, request.done);
+    Assert.areEqual(0, request.records.size());
+  }
+
+  @IsTest
+  public static void itShouldParseRequestRecords() {
+    //GIVEN
+    ScvAccountsV1Rest.RequestDto request = new ScvAccountsV1Rest.RequestDto();
+    request.totalSize = 6;
+    request.done = true;
+    request.records = (List<Object>) JSON.deserializeUntyped(RAW_RECORDS1);
+
+    //WHEN
+    List<ScvAccountsV1Rest.ScvAccountRecordDto> parsedAccDtos = ScvAccountsV1Rest.parseRequestRecords(
+      request
+    );
+
+    //THEN
+    Assert.areEqual(6, parsedAccDtos.size(), '6 records should be parsed');
+    Assert.areEqual(
+      'Example Account',
+      parsedAccDtos[0].Name,
+      'Name should be parsed'
+    );
+    Assert.areEqual(
+      '001RR000011KNed111',
+      parsedAccDtos[0].Id,
+      'Id should be parsed'
+    );
+    Assert.areEqual(
+      'Test Account 2',
+      parsedAccDtos[1].Name,
+      'Name should be parsed'
+    );
+    Assert.areEqual(
+      '001RR000011Z6rR222',
+      parsedAccDtos[1].Id,
+      'Id should be parsed'
+    );
+    Assert.areEqual(
+      '001RR000011Z9rR555',
+      parsedAccDtos[4].Id,
+      'Id should be parsed'
+    );
+    Assert.areEqual('Acc12345', parsedAccDtos[4].Name, 'Name should be parsed');
+    Assert.areEqual(
+      '07774205',
+      parsedAccDtos[4].Company_Registration_Number_c,
+      'Company_Registration_Number__c should be parsed'
+    );
+    Assert.areEqual(
+      '001RR000011Z9rR666',
+      parsedAccDtos[5].Id,
+      'Id should be parsed'
+    );
+    Assert.areEqual('DupeAcc', parsedAccDtos[5].Name, 'Name should be parsed');
+    Assert.areEqual(
+      '07774205',
+      parsedAccDtos[4].Company_Registration_Number_c,
+      'Company_Registration_Number__c should be parsed'
+    );
+  }
+
+  @IsTest
+  public static void itShouldParseAccounts() {
+    //GIVEN
+    List<ScvAccountsV1Rest.ScvAccountRecordDto> recordDtos = new List<ScvAccountsV1Rest.ScvAccountRecordDto>();
+    ScvAccountsV1Rest.ScvAccountRecordDto record1 = new ScvAccountsV1Rest.ScvAccountRecordDto();
+    record1.Id = ACC_ID1;
+    record1.Name = ACC_NAME1;
+    record1.Company_Registration_Number_c = ACC_COMP_REG1;
+    recordDtos.add(record1);
+
+    ScvAccountsV1Rest.ScvAccountRecordDto record2 = new ScvAccountsV1Rest.ScvAccountRecordDto();
+    record2.Id = ACC_ID2;
+    record2.Name = ACC_NAME2;
+    record2.Company_Registration_Number_c = ACC_COMP_REG2;
+    recordDtos.add(record2);
+
+    ScvAccountsV1Rest.ScvAccountRecordDto record3 = new ScvAccountsV1Rest.ScvAccountRecordDto();
+    record3.Id = ACC_ID3;
+    recordDtos.add(record3);
+
+    //WHEN
+    List<Account> accs = ScvAccountsV1Rest.parseAccounts(recordDtos);
+
+    //THEN
+    Assert.areEqual(3, accs.size(), '2 records should be parsed and mapped');
+    Assert.areEqual(ACC_ID1, accs[0].Id, 'Id should be parsed and mapped');
+    Assert.areEqual(
+      ACC_NAME1,
+      accs[0].Name,
+      'Name should be parsed and mapped'
+    );
+    Assert.areEqual(
+      ACC_COMP_REG1,
+      accs[0].AccountNumber,
+      'Company_Registration_Number_c should be parsed and mapped'
+    );
+    Assert.areEqual(ACC_ID2, accs[1].Id, 'Id should be parsed and mapped');
+    Assert.areEqual(
+      ACC_NAME2,
+      accs[1].Name,
+      'Name should be parsed and mapped'
+    );
+    Assert.areEqual(
+      ACC_COMP_REG2,
+      accs[1].AccountNumber,
+      'Company_Registration_Number_c should be parsed and mapped'
+    );
+    Assert.areEqual(ACC_ID3, accs[2].Id, 'Id should be parsed and mapped');
+
+    Assert.isNull(accs[2].Name, 'Name should be null');
+    Assert.isNull(
+      accs[2].AccountNumber,
+      'Company_Registration_Number_c should be null'
+    );
+  }
+}

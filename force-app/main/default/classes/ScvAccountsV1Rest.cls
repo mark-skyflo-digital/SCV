@@ -74,6 +74,7 @@ global with sharing class ScvAccountsV1Rest {
     return result;
   }
 
+  @TestVisible
   private static List<Account> parseAccounts(
     List<ScvAccountRecordDto> recordDtos
   ) {
@@ -89,6 +90,7 @@ global with sharing class ScvAccountsV1Rest {
     return result;
   }
 
+  @TestVisible
   private static List<ScvAccountRecordDto> parseRequestRecords(
     RequestDto request
   ) {
@@ -112,6 +114,7 @@ global with sharing class ScvAccountsV1Rest {
     return result;
   }
 
+  @TestVisible
   private static RequestDto parseRequest(Map<String, Object> wrapper) {
     RequestDto request = new RequestDto();
     request.totalSize = (Integer) wrapper.get('totalSize');
