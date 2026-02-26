@@ -1,8 +1,9 @@
 @IsTest
-public with sharing class ScvAccountsRestTest {
+public with sharing class ScvAccountsV1RestTest {
   private static final String RAW_REQUEST1 = '{"totalSize": 6,"done": true,"records": [{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011KNedYAG"},"Id": "001RR000011KNed111","Name": "Example Account"},{"attributes": {"type": "Account", "url": "/services/data/v60.0/sobjects/Account/001RR000011Z6rRYAS"},"Id": "001RR000011Z6rR222","Name": "Test Account 2"},{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011Z6rRYAS"},"Id": "001RR000011Z6rR333","Name": "Test Account 2"},{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011Z9sRYAS"},"Id": "001RR000011Z9sR444","Name": ""},{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011Z6rRYAS"},"Id": "001RR000011Z9rR555","Name": "Acc12345","Company_Registration_Number__c": "07774205"},{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011Z6rRYAS"},"Id": "001RR000011Z9rR666","Name": "DupeAcc","Company_Registration_Number__c": "07774205"}]}';
   private static final String RAW_REQUEST2 = '{"totalSize":0,"done":true}';
   private static final String RAW_RECORDS1 = '[{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011KNedYAG"},"Id": "001RR000011KNed111","Name": "Example Account"},{"attributes": {"type": "Account", "url": "/services/data/v60.0/sobjects/Account/001RR000011Z6rRYAS"},"Id": "001RR000011Z6rR222","Name": "Test Account 2"},{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011Z6rRYAS"},"Id": "001RR000011Z6rR333","Name": "Test Account 2"},{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011Z9sRYAS"},"Id": "001RR000011Z9sR444","Name": ""},{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011Z6rRYAS"},"Id": "001RR000011Z9rR555","Name": "Acc12345","Company_Registration_Number__c": "07774205"},{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011Z6rRYAS"},"Id": "001RR000011Z9rR666","Name": "DupeAcc","Company_Registration_Number__c": "07774205"}]';
+  private static final String RAW_RECORDS2 = '["No records"]';
   private static final String ACC_ID1 = '001RR000011KNed111';
   private static final String ACC_ID2 = '001RR000011Z6rR222';
   private static final String ACC_ID3 = '001RR000011Z6rR333';
@@ -14,6 +15,7 @@ public with sharing class ScvAccountsRestTest {
   private static final String ACC_COMP_REG2 = '5678';
   private static final String ACC_UID1 = 'UID-1234';
   private static final String ACC_UID2 = 'UID-2345';
+  private static final String EXPECTED_SERIALIZED_RESPONSE = '[ {  "Id" : "001RR000011KNed111",  "SCV_UID__c" : "UID-1234",  "masterCrmId" : "001RR000011Z6rR222",  "recordErrors" : [ ]}, {  "Id" : "001RR000011Z6rR555",  "SCV_UID__c" : "",  "masterCrmId" : "",  "recordErrors" : [ {    "errorStatusCode" : "NO_CON_EMAIL",   "errorMessage" : "No Contact Email supplied",    "errorFields" : [ "Email" ]  } ]}, {  "Id" : "001RR000011Z6rR333",  "SCV_UID__c" : "UID-2345",  "masterCrmId" : "001RR000011Z6rR444",  "recordErrors" : [ ]} ]';
 
   @IsTest
   public static void itShouldParseRequest() {
@@ -108,6 +110,23 @@ public with sharing class ScvAccountsRestTest {
       parsedAccDtos[4].Company_Registration_Number_c,
       'Company_Registration_Number__c should be parsed'
     );
+  }
+
+  @IsTest
+  public static void itShouldParseRequestRecords_noRecords() {
+    //GIVEN
+    ScvAccountsV1Rest.RequestDto request = new ScvAccountsV1Rest.RequestDto();
+    request.totalSize = 6;
+    request.done = true;
+    request.records = (List<Object>) JSON.deserializeUntyped(RAW_RECORDS2);
+
+    //WHEN
+    List<ScvAccountsV1Rest.ScvAccountRecordDto> parsedAccDtos = ScvAccountsV1Rest.parseRequestRecords(
+      request
+    );
+
+    //THEN
+    Assert.areEqual(0, parsedAccDtos.size(), '0 records should be parsed');
   }
 
   @IsTest
@@ -261,5 +280,112 @@ public with sharing class ScvAccountsRestTest {
       '1 error should be returned'
     );
     //TODO - assert on error
+    Assert.areEqual(
+      String.valueOf(ScvRecordError.Type.NO_ACC_NAME),
+      responseDtos[2].recordErrors[0].errorStatusCode,
+      'Error status code should be NO_ACC_NAME'
+    );
+    Assert.areEqual(
+      ScvRecordError.CUSTOM_ERROR_CODE_TO_MSG.get(
+        ScvRecordError.Type.NO_ACC_NAME
+      ),
+      responseDtos[2].recordErrors[0].errorMessage,
+      'Error message should match expected'
+    );
+    Assert.areEqual(
+      1,
+      responseDtos[2].recordErrors[0].errorFields.size(),
+      'Error fields should have 1 entry'
+    );
+    Assert.areEqual(
+      'Name',
+      responseDtos[2].recordErrors[0].errorFields[0],
+      'Error field should be Name'
+    );
+  }
+
+  @IsTest
+  public static void itShouldSerializeResponse() {
+    //GIVEN a list of ResponseDtos
+    ScvAccountsV1Rest.ResponseDto responseDto1 = new ScvAccountsV1Rest.ResponseDto(
+      ACC_ID1,
+      ACC_UID1,
+      ACC_ID2,
+      new List<ScvRecordError>()
+    );
+
+    ScvAccountsV1Rest.ResponseDto responseDto2 = new ScvAccountsV1Rest.ResponseDto(
+      ACC_ID5,
+      '',
+      '',
+      new List<ScvRecordError>{
+        new ScvRecordError(
+          ScvRecordError.CUSTOM_ERROR_CODE_TO_MSG.get(
+            ScvRecordError.Type.NO_CON_EMAIL
+          ),
+          String.valueOf(ScvRecordError.Type.NO_CON_EMAIL),
+          new List<String>{ 'Email' }
+        )
+      }
+    );
+
+    ScvAccountsV1Rest.ResponseDto responseDto3 = new ScvAccountsV1Rest.ResponseDto(
+      ACC_ID3,
+      ACC_UID2,
+      ACC_ID4,
+      new List<ScvRecordError>()
+    );
+
+    //WHEN
+    String serializedResponse = ScvAccountsV1Rest.serializeResponse(
+      new List<ScvAccountsV1Rest.ResponseDto>{
+        responseDto1,
+        responseDto2,
+        responseDto3
+      }
+    );
+
+    //THEN
+    Assert.areEqual(
+      EXPECTED_SERIALIZED_RESPONSE.normalizeSpace().replace(' ', ''),
+      serializedResponse.normalizeSpace().replace(' ', ''),
+      'Serialized response should match expected'
+    );
+  }
+
+  @IsTest
+  public static void itShouldDoPost() {
+    //GIVEN - a request
+    RestRequest req = new RestRequest();
+    req.requestBody = Blob.valueOf(RAW_REQUEST1);
+    req.httpMethod = 'POST';
+    req.requestURI = '/services/apexrest/v1/bg/scv-accounts';
+
+    RestResponse res = new RestResponse();
+
+    RestContext.request = req;
+    RestContext.response = res;
+
+    //WHEN - the endpoint is called
+    Test.startTest();
+    ScvAccountsV1Rest.doPost();
+    String result = res.responseBody.toString();
+    Test.stopTest();
+
+    //THEN
+    List<ScvAccountsV1Rest.ResponseDto> responseDtos = (List<ScvAccountsV1Rest.ResponseDto>) JSON.deserialize(
+      result,
+      List<ScvAccountsV1Rest.ResponseDto>.class
+    );
+    Assert.areEqual(6, responseDtos.size(), '6 results should be returned');
+    Assert.isTrue(
+      res.headers.containsKey('Content-Type'),
+      'Content-Type header should be present'
+    );
+    Assert.areEqual(
+      'application/json',
+      res.headers.get('Content-Type'),
+      'Content-Type should be application/json'
+    );
   }
 }
