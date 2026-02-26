@@ -39,6 +39,7 @@ global with sharing class ScvAccountsV1Rest {
   }
 
   //Utils
+  @TestVisible
   private static String serializeResponse(List<ResponseDto> results) {
     JSONGenerator gen = JSON.createGenerator(true);
     gen.writeStartArray();
