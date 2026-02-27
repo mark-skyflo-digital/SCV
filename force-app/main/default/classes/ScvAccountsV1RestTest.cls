@@ -153,7 +153,7 @@ public with sharing class ScvAccountsV1RestTest {
     List<Account> accs = ScvAccountsV1Rest.parseAccounts(recordDtos);
 
     //THEN
-    Assert.areEqual(3, accs.size(), '2 records should be parsed and mapped');
+    Assert.areEqual(3, accs.size(), '3 records should be parsed and mapped');
     Assert.areEqual(ACC_ID1, accs[0].Id, 'Id should be parsed and mapped');
     Assert.areEqual(
       ACC_NAME1,
