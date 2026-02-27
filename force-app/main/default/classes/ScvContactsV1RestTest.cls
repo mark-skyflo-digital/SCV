@@ -1,0 +1,507 @@
+@IsTest
+public with sharing class ScvContactsV1RestTest {
+  private static final String RAW_REQUEST1 = '{"totalSize": 2,"done": true,"records": [{"attributes": {"type": "Contact","url": "/services/data/v60.0/sobjects/Contact/003RR000010fBlhYAE"},"Id": "003RR000010fBlhYAE","LastName": "Test Contact","FirstName": "Test","Email1__c": "test1@test.com","Salutation": "Rev","Account": {"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011KNedYAG"},"SCV_UID__c": "IUKO-000014"}},{"attributes": {"type": "Contact","url": "/services/data/v60.0/sobjects/Contact/003RR000010poSqYAI"},"Id": "003RR000010poSqYAI","LastName": "Test Contact 2","FirstName": null,"Email1__c": "test.account2@test.com","Salutation": null,"Account": {"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011Z6rRYAS"},"SCV_UID__c": "123456"}}]}';
+  private static final String RAW_REQUEST2 = '{"totalSize":0,"done":true}';
+  private static final String RAW_RECORDS1 = '[{"attributes": {"type": "Contact","url": "/services/data/v60.0/sobjects/Contact/003RR000010fBlhYAE"},"Id": "003RR000010fBlhYAE","LastName": "Test Contact","FirstName": "Test","Email1__c": "test1@test.com","Salutation": "Rev","Account": {"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011KNedYAG"},"SCV_UID__c": "IUKO-000014"}},{"attributes": {"type": "Contact","url": "/services/data/v60.0/sobjects/Contact/003RR000010poSqYAI"},"Id": "003RR000010poSqYAI","LastName": "Test Contact 2","FirstName": null,"Email1__c": "test.account2@test.com","Salutation": null,"Account": {"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011Z6rRYAS"},"SCV_UID__c": "123456"}}]';
+  private static final String RAW_RECORDS2 = '["No records"]';
+  @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
+  private static final String CONTACT_ID1 = '003Pt00000VyA0HIAV';
+  @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
+  private static final String CONTACT_ID2 = '003Pt00000VyB0HIAV';
+  @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
+  private static final String CONTACT_ID3 = '003Pt00000VyC0HIAV';
+  @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
+  private static final String CONTACT_ID4 = '003Pt00000VyD0HIAV';
+  @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
+  private static final String CONTACT_ID5 = '003Pt00000VyE0HIAV';
+  private static final String CONTACT_NAME1 = 'Test Contact 1';
+  private static final String CONTACT_NAME2 = 'Test Contact 2';
+  private static final String CONTACT_NAME3 = 'Test Contact 3';
+  private static final String CONTACT_NAME4 = 'Test Contact 4';
+  private static final String CONTACT_NAME5 = 'Test Contact 5';
+  private static final String CONTACT_NAME6 = 'Test Contact 6';
+  private static final String CONTACT_EMAIL1 = 'test1@test.com';
+  private static final String CONTACT_EMAIL2 = 'test2@test.com';
+  private static final String CONTACT_EMAIL3 = 'test3@test.com';
+  private static final String CONTACT_EMAIL4 = 'test4@test.com';
+  private static final String CONTACT_EMAIL5 = 'test5@test.com';
+  private static final String CONTACT_EMAIL6 = 'test6@test.com';
+  private static final String CONTACT_FIRSTNAME1 = 'Test1';
+  private static final String CONTACT_FIRSTNAME2 = 'Test2';
+  private static final String CONTACT_SAL1 = 'Mr';
+  private static final String CONTACT_SAL2 = 'Rev';
+  private static final String CONTACT_UID1 = 'IUKP-000075';
+  private static final String CONTACT_UID2 = 'IUKP-000010';
+  private static final String EXPECTED_SERIALIZED_RESPONSE =
+    '[ {  "Id" : "' +
+    CONTACT_ID1 +
+    '",  "SCV_UID__c" : "' +
+    CONTACT_UID1 +
+    '",  "masterCrmId" : "' +
+    CONTACT_ID2 +
+    '",  "recordErrors" : [ ]}, {  "Id" : "' +
+    CONTACT_ID3 +
+    '",  "SCV_UID__c" : "",  "masterCrmId" : "",  "recordErrors" : [ {    "errorStatusCode" : "NO_CON_EMAIL",   "errorMessage" : "No Contact Email supplied",    "errorFields" : [ "Email" ]  } ]}, {  "Id" : "' +
+    CONTACT_ID4 +
+    '",  "SCV_UID__c" : "' +
+    CONTACT_UID2 +
+    '",  "masterCrmId" : "' +
+    CONTACT_ID5 +
+    '",  "recordErrors" : [ ]} ]';
+
+  @IsTest
+  public static void itShouldParseRequest() {
+    //GIVEN
+    Map<String, Object> wrapper = (Map<String, Object>) JSON.deserializeUntyped(
+      RAW_REQUEST1
+    );
+
+    //WHEN
+    ScvContactsV1Rest.RequestDto request = ScvContactsV1Rest.parseRequest(
+      wrapper
+    );
+
+    //THEN
+    Assert.areEqual(2, request.totalSize);
+    Assert.areEqual(true, request.done);
+    Assert.areEqual(2, request.records.size());
+  }
+
+  @IsTest
+  public static void itShouldParseRequestNoRecords() {
+    //GIVEN
+    Map<String, Object> wrapper = (Map<String, Object>) JSON.deserializeUntyped(
+      RAW_REQUEST2
+    );
+
+    //WHEN
+    ScvContactsV1Rest.RequestDto request = ScvContactsV1Rest.parseRequest(
+      wrapper
+    );
+
+    //THEN
+    Assert.areEqual(0, request.totalSize);
+    Assert.areEqual(true, request.done);
+    Assert.areEqual(0, request.records.size());
+  }
+
+  @IsTest
+  public static void itShouldParseRequestRecords() {
+    //GIVEN
+    ScvContactsV1Rest.RequestDto request = new ScvContactsV1Rest.RequestDto();
+    request.totalSize = 2;
+    request.done = true;
+    request.records = (List<Object>) JSON.deserializeUntyped(RAW_RECORDS1);
+
+    //WHEN
+    List<ScvContactsV1Rest.RecordDto> parsedRecDtos = ScvContactsV1Rest.parseRequestRecords(
+      request
+    );
+
+    //THEN
+    Assert.areEqual(2, parsedRecDtos.size(), '2 records should be parsed');
+    //Rec 1
+    Assert.areEqual(
+      'Test Contact',
+      parsedRecDtos[0].LastName,
+      'LastName should be parsed'
+    );
+    Assert.areEqual(
+      '003RR000010fBlhYAE',
+      parsedRecDtos[0].Id,
+      'Id should be parsed'
+    );
+
+    Assert.areEqual(
+      'Test',
+      parsedRecDtos[0].FirstName,
+      'FirstName should be parsed'
+    );
+
+    Assert.areEqual(
+      'test1@test.com',
+      parsedRecDtos[0].Email1_c,
+      'Email1_c should be parsed'
+    );
+
+    Assert.areEqual(
+      'Rev',
+      parsedRecDtos[0].Salutation,
+      'Salutation should be parsed'
+    );
+    Assert.isTrue(
+      ScvContactsV1Rest.sourceRecordIdToParentUid.containsKey(
+        '003RR000010fBlhYAE'
+      ),
+      'sourceRecordIdToParentUid should contain the key'
+    );
+    Assert.areEqual(
+      'IUKO-000014',
+      ScvContactsV1Rest.sourceRecordIdToParentUid.get('003RR000010fBlhYAE'),
+      'sourceRecordIdToParentUid should contain the value'
+    );
+
+    //Rec 2
+    Assert.areEqual(
+      'Test Contact 2',
+      parsedRecDtos[1].LastName,
+      'LastName should be parsed'
+    );
+    Assert.areEqual(
+      '003RR000010poSqYAI',
+      parsedRecDtos[1].Id,
+      'Id should be parsed'
+    );
+
+    Assert.isNull(
+      parsedRecDtos[1].FirstName,
+      'FirstName should be parsed as null'
+    );
+
+    Assert.areEqual(
+      'test.account2@test.com',
+      parsedRecDtos[1].Email1_c,
+      'Email1_c should be parsed'
+    );
+
+    Assert.isNull(
+      parsedRecDtos[1].Salutation,
+      'Salutation should be parsed as null'
+    );
+    Assert.isTrue(
+      ScvContactsV1Rest.sourceRecordIdToParentUid.containsKey(
+        '003RR000010poSqYAI'
+      ),
+      'sourceRecordIdToParentUid should contain the key'
+    );
+    Assert.areEqual(
+      '123456',
+      ScvContactsV1Rest.sourceRecordIdToParentUid.get('003RR000010poSqYAI'),
+      'sourceRecordIdToParentUid should contain the value'
+    );
+  }
+
+  @IsTest
+  public static void itShouldParseRequestRecords_noRecords() {
+    //GIVEN
+    ScvContactsV1Rest.RequestDto request = new ScvContactsV1Rest.RequestDto();
+    request.totalSize = 6;
+    request.done = true;
+    request.records = (List<Object>) JSON.deserializeUntyped(RAW_RECORDS2);
+
+    //WHEN
+    List<ScvContactsV1Rest.RecordDto> parsedRecDtos = ScvContactsV1Rest.parseRequestRecords(
+      request
+    );
+
+    //THEN
+    Assert.areEqual(0, parsedRecDtos.size(), '0 records should be parsed');
+  }
+
+  @IsTest
+  public static void itShouldParseContacts() {
+    //GIVEN
+    List<ScvContactsV1Rest.RecordDto> recordDtos = new List<ScvContactsV1Rest.RecordDto>();
+    ScvContactsV1Rest.RecordDto record1 = new ScvContactsV1Rest.RecordDto();
+    record1.Id = CONTACT_ID1;
+    record1.LastName = CONTACT_NAME1;
+    record1.Email1_c = CONTACT_EMAIL1;
+    record1.FirstName = CONTACT_FIRSTNAME1;
+    record1.Salutation = CONTACT_SAL1;
+    recordDtos.add(record1);
+
+    ScvContactsV1Rest.RecordDto record2 = new ScvContactsV1Rest.RecordDto();
+    record2.Id = CONTACT_ID2;
+    record2.LastName = CONTACT_NAME2;
+    record2.Email1_c = CONTACT_EMAIL2;
+    record2.FirstName = CONTACT_FIRSTNAME2;
+    record2.Salutation = CONTACT_SAL2;
+    recordDtos.add(record2);
+
+    ScvContactsV1Rest.RecordDto record3 = new ScvContactsV1Rest.RecordDto();
+    record3.Id = CONTACT_ID3;
+    recordDtos.add(record3);
+
+    //WHEN
+    List<Contact> recs = ScvContactsV1Rest.parseContacts(recordDtos);
+
+    //THEN
+    Assert.areEqual(3, recs.size(), '3 records should be parsed and mapped');
+    //rec1
+    Assert.areEqual(CONTACT_ID1, recs[0].Id, 'Id should be parsed and mapped');
+    Assert.areEqual(
+      CONTACT_NAME1,
+      recs[0].LastName,
+      'Name should be parsed and mapped'
+    );
+    Assert.areEqual(
+      CONTACT_EMAIL1,
+      recs[0].Email,
+      'Email should be parsed and mapped'
+    );
+    Assert.areEqual(
+      CONTACT_EMAIL1,
+      recs[0].Email__c,
+      'Email__c should be parsed and mapped'
+    );
+    Assert.areEqual(
+      CONTACT_FIRSTNAME1,
+      recs[0].FirstName,
+      'FirstName should be parsed and mapped'
+    );
+    Assert.areEqual(
+      CONTACT_SAL1,
+      recs[0].Salutation,
+      'Salutation should be parsed and mapped'
+    );
+
+    //rec2
+    Assert.areEqual(CONTACT_ID2, recs[1].Id, 'Id should be parsed and mapped');
+    Assert.areEqual(
+      CONTACT_NAME2,
+      recs[1].LastName,
+      'Name should be parsed and mapped'
+    );
+    Assert.areEqual(
+      CONTACT_EMAIL2,
+      recs[1].Email,
+      'Email should be parsed and mapped'
+    );
+    Assert.areEqual(
+      CONTACT_EMAIL2,
+      recs[1].Email__c,
+      'Email__c should be parsed and mapped'
+    );
+    Assert.areEqual(
+      CONTACT_FIRSTNAME2,
+      recs[1].FirstName,
+      'FirstName should be parsed and mapped'
+    );
+    Assert.areEqual(
+      CONTACT_SAL2,
+      recs[1].Salutation,
+      'Salutation should be parsed and mapped'
+    );
+
+    //rec3
+    Assert.areEqual(CONTACT_ID3, recs[2].Id, 'Id should be parsed and mapped');
+    Assert.isNull(recs[2].LastName, 'Name should be parsed and mapped as null');
+    Assert.isNull(recs[2].Email, 'Email should be parsed and mapped as null');
+    Assert.isNull(
+      recs[2].Email__c,
+      'Email__c should be parsed and mapped as null'
+    );
+    Assert.isNull(
+      recs[2].FirstName,
+      'FirstName should be parsed and mapped as null'
+    );
+    Assert.isNull(
+      recs[2].Salutation,
+      'Salutation should be parsed and mapped as null'
+    );
+  }
+
+  @IsTest
+  public static void itShouldGetResult() {
+    //GIVEN
+    List<ScvResolutionResult> canonicalResults = new List<ScvResolutionResult>();
+    canonicalResults.add(
+      new ScvResolutionResult(
+        CONTACT_ID1,
+        CONTACT_UID1,
+        CONTACT_ID4,
+        new List<ScvRecordError>()
+      )
+    );
+    canonicalResults.add(
+      new ScvResolutionResult(
+        CONTACT_ID2,
+        CONTACT_UID2,
+        CONTACT_ID5,
+        new List<ScvRecordError>()
+      )
+    );
+    canonicalResults.add(
+      new ScvResolutionResult(
+        CONTACT_ID3,
+        '',
+        '',
+        new List<ScvRecordError>{
+          new ScvRecordError(
+            ScvRecordError.CUSTOM_ERROR_CODE_TO_MSG.get(
+              ScvRecordError.Type.NO_CON_NAME
+            ),
+            String.valueOf(ScvRecordError.Type.NO_CON_NAME),
+            new List<String>{ 'LastName' }
+          )
+        }
+      )
+    );
+
+    //WHEN
+    List<ScvContactsV1Rest.ResponseDto> responseDtos = ScvContactsV1Rest.getResult(
+      canonicalResults
+    );
+
+    //THEN
+    Assert.areEqual(3, responseDtos.size(), '3 results should be returned');
+    //Record 1
+    Assert.areEqual(
+      CONTACT_ID1,
+      responseDtos[0].id,
+      'Id should be parsed and mapped'
+    );
+    Assert.areEqual(
+      CONTACT_UID1,
+      responseDtos[0].uid,
+      'Uid should be parsed and mapped'
+    );
+    Assert.areEqual(
+      CONTACT_ID4,
+      responseDtos[0].masterCrmId,
+      'MasterCrmId should be parsed and mapped'
+    );
+
+    //Record 2
+    Assert.areEqual(
+      CONTACT_ID2,
+      responseDtos[1].id,
+      'Id should be parsed and mapped'
+    );
+    Assert.areEqual(
+      CONTACT_UID2,
+      responseDtos[1].uid,
+      'Uid should be parsed and mapped'
+    );
+    Assert.areEqual(
+      CONTACT_ID5,
+      responseDtos[1].masterCrmId,
+      'MasterCrmId should be parsed and mapped'
+    );
+    //Record 3
+    Assert.areEqual(
+      CONTACT_ID3,
+      responseDtos[2].id,
+      'Id should be parsed and mapped'
+    );
+    Assert.areEqual('', responseDtos[2].uid, 'Uid should be parsed and mapped');
+    Assert.areEqual(
+      '',
+      responseDtos[2].masterCrmId,
+      'MasterCrmId should be parsed and mapped'
+    );
+    Assert.areEqual(
+      1,
+      responseDtos[2].recordErrors.size(),
+      '1 error should be returned'
+    );
+    //TODO - assert on error
+    Assert.areEqual(
+      String.valueOf(ScvRecordError.Type.NO_CON_NAME),
+      responseDtos[2].recordErrors[0].errorStatusCode,
+      'Error status code should be NO_CON_NAME'
+    );
+    Assert.areEqual(
+      ScvRecordError.CUSTOM_ERROR_CODE_TO_MSG.get(
+        ScvRecordError.Type.NO_CON_NAME
+      ),
+      responseDtos[2].recordErrors[0].errorMessage,
+      'Error message should match expected'
+    );
+    Assert.areEqual(
+      1,
+      responseDtos[2].recordErrors[0].errorFields.size(),
+      'Error fields should have 1 entry'
+    );
+    Assert.areEqual(
+      'LastName',
+      responseDtos[2].recordErrors[0].errorFields[0],
+      'Error field should be Name'
+    );
+  }
+
+  @IsTest
+  public static void itShouldSerializeResponse() {
+    //GIVEN a list of ResponseDtos
+    ScvContactsV1Rest.ResponseDto responseDto1 = new ScvContactsV1Rest.ResponseDto(
+      CONTACT_ID1,
+      CONTACT_UID1,
+      CONTACT_ID2,
+      new List<ScvRecordError>()
+    );
+
+    ScvContactsV1Rest.ResponseDto responseDto2 = new ScvContactsV1Rest.ResponseDto(
+      CONTACT_ID3,
+      '',
+      '',
+      new List<ScvRecordError>{
+        new ScvRecordError(
+          ScvRecordError.CUSTOM_ERROR_CODE_TO_MSG.get(
+            ScvRecordError.Type.NO_CON_EMAIL
+          ),
+          String.valueOf(ScvRecordError.Type.NO_CON_EMAIL),
+          new List<String>{ 'Email' }
+        )
+      }
+    );
+
+    ScvContactsV1Rest.ResponseDto responseDto3 = new ScvContactsV1Rest.ResponseDto(
+      CONTACT_ID4,
+      CONTACT_UID2,
+      CONTACT_ID5,
+      new List<ScvRecordError>()
+    );
+
+    //WHEN
+    String serializedResponse = ScvContactsV1Rest.serializeResponse(
+      new List<ScvContactsV1Rest.ResponseDto>{
+        responseDto1,
+        responseDto2,
+        responseDto3
+      }
+    );
+
+    //THEN
+    Assert.areEqual(
+      EXPECTED_SERIALIZED_RESPONSE.normalizeSpace().replace(' ', ''),
+      serializedResponse.normalizeSpace().replace(' ', ''),
+      'Serialized response should match expected'
+    );
+  }
+
+  @IsTest
+  public static void itShouldDoPost() {
+    //GIVEN - a request
+    RestRequest req = new RestRequest();
+    req.requestBody = Blob.valueOf(RAW_REQUEST1);
+    req.httpMethod = 'POST';
+    req.requestURI = '/services/apexrest/v1/bg/scv-contacts';
+
+    RestResponse res = new RestResponse();
+
+    RestContext.request = req;
+    RestContext.response = res;
+
+    //WHEN - the endpoint is called
+    Test.startTest();
+    ScvContactsV1Rest.doPost();
+    String result = res.responseBody.toString();
+    Test.stopTest();
+
+    //THEN
+    List<ScvContactsV1Rest.ResponseDto> responseDtos = (List<ScvContactsV1Rest.ResponseDto>) JSON.deserialize(
+      result,
+      List<ScvContactsV1Rest.ResponseDto>.class
+    );
+    Assert.areEqual(2, responseDtos.size(), '2 results should be returned');
+    Assert.isTrue(
+      res.headers.containsKey('Content-Type'),
+      'Content-Type header should be present'
+    );
+    Assert.areEqual(
+      'application/json',
+      res.headers.get('Content-Type'),
+      'Content-Type should be application/json'
+    );
+  }
+}
