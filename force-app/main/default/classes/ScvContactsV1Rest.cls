@@ -1,5 +1,6 @@
 @RestResource(urlMapping='/v1/bg/scv-contacts')
 global with sharing class ScvContactsV1Rest {
+  @TestVisible
   private static Map<String, String> sourceRecordIdToParentUid = new Map<String, String>();
 
   @HttpPost
@@ -39,6 +40,7 @@ global with sharing class ScvContactsV1Rest {
   }
 
   //Utils
+  @TestVisible
   private static String serializeResponse(List<ResponseDto> results) {
     JSONGenerator gen = JSON.createGenerator(true);
     gen.writeStartArray();
@@ -57,6 +59,7 @@ global with sharing class ScvContactsV1Rest {
     return gen.getAsString();
   }
 
+  @TestVisible
   private static List<Contact> parseContacts(List<RecordDto> recordDtos) {
     List<Contact> result = new List<Contact>();
     //System.debug('recordDtos: ' + recordDtos);
@@ -73,6 +76,7 @@ global with sharing class ScvContactsV1Rest {
     return result;
   }
 
+  @TestVisible
   private static List<ResponseDto> getResult(
     List<ScvResolutionResult> canonicalResults
   ) {
@@ -90,6 +94,7 @@ global with sharing class ScvContactsV1Rest {
     return result;
   }
 
+  @TestVisible
   private static List<RecordDto> parseRequestRecords(RequestDto request) {
     List<RecordDto> result = new List<RecordDto>();
     for (Object recordObj : request.records) {
@@ -122,6 +127,7 @@ global with sharing class ScvContactsV1Rest {
     return result;
   }
 
+  @TestVisible
   private static RequestDto parseRequest(Map<String, Object> wrapper) {
     RequestDto request = new RequestDto();
     request.totalSize = (Integer) wrapper.get('totalSize');
@@ -158,10 +164,10 @@ global with sharing class ScvContactsV1Rest {
   }
 
   global class ResponseDto {
-    String id { get; private set; }
-    String uid { get; private set; }
-    String masterCrmId { get; private set; }
-    List<ScvRecordError> recordErrors { get; private set; }
+    public String id { get; private set; }
+    public String uid { get; private set; }
+    public String masterCrmId { get; private set; }
+    public List<ScvRecordError> recordErrors { get; private set; }
 
     public ResponseDto(
       String id,
