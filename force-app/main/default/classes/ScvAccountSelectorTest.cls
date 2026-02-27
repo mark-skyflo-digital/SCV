@@ -36,13 +36,17 @@ public with sharing class ScvAccountSelectorTest {
 
     //THEN
     List<Account> accounts = getSelector().getCreatedRecords(createdRecordIds);
-    Assert.areEqual(1, accounts.size());
-    Assert.areEqual(acc2.Id, accounts[0].Id);
+    Assert.areEqual(1, accounts.size(), 'Only 1 account should be returned');
+    Assert.areEqual(acc2.Id, accounts[0].Id, 'Account 2 should be returned');
   }
 
   @IsTest
   public static void itShouldGetSObjectType() {
-    Assert.areEqual(Account.SObjectType, getSelector().getSObjectType());
+    Assert.areEqual(
+      Account.SObjectType,
+      getSelector().getSObjectType(),
+      'Account should be returned'
+    );
   }
 
   private static ScvAccountSelector getSelector() {

@@ -30,9 +30,9 @@ public with sharing class ScvAccountsV1RestTest {
     );
 
     //THEN
-    Assert.areEqual(6, request.totalSize);
-    Assert.areEqual(true, request.done);
-    Assert.areEqual(6, request.records.size());
+    Assert.areEqual(6, request.totalSize, 'totalSize should be 6');
+    Assert.areEqual(true, request.done, 'done should be true');
+    Assert.areEqual(6, request.records.size(), '6 records should be parsed');
   }
 
   @IsTest
@@ -48,9 +48,9 @@ public with sharing class ScvAccountsV1RestTest {
     );
 
     //THEN
-    Assert.areEqual(0, request.totalSize);
-    Assert.areEqual(true, request.done);
-    Assert.areEqual(0, request.records.size());
+    Assert.areEqual(0, request.totalSize, '0 records should be parsed');
+    Assert.areEqual(true, request.done, '  done should be true');
+    Assert.areEqual(0, request.records.size(), '0 records should be parsed');
   }
 
   @IsTest
@@ -112,6 +112,7 @@ public with sharing class ScvAccountsV1RestTest {
     );
   }
 
+  @SuppressWarnings('PMD.MethodNamingConventions') //False-positive
   @IsTest
   public static void itShouldParseRequestRecords_noRecords() {
     //GIVEN

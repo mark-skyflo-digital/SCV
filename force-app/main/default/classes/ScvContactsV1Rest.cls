@@ -169,6 +169,7 @@ global with sharing class ScvContactsV1Rest {
     public String masterCrmId { get; private set; }
     public List<ScvRecordError> recordErrors { get; private set; }
 
+    @SuppressWarnings('PMD.ExcessiveParameterList') //Required in this case
     public ResponseDto(
       String id,
       String uid,

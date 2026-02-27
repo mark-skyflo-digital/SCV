@@ -57,7 +57,11 @@ public with sharing class ScvContactSelectorTest {
 
   @IsTest
   public static void itShouldGetSObjectType() {
-    Assert.areEqual(Contact.SObjectType, getSelector().getSObjectType());
+    Assert.areEqual(
+      Contact.SObjectType,
+      getSelector().getSObjectType(),
+      'Contact should be returned'
+    );
   }
 
   private static ScvContactSelector getSelector() {

@@ -138,7 +138,8 @@ public with sharing class ScvContactValidatorTest {
   public static void itShouldGetSObjectType() {
     Assert.areEqual(
       Contact.SObjectType,
-      getContactValidator().getSObjectType()
+      getContactValidator().getSObjectType(),
+      'Contact should be returned'
     );
   }
 

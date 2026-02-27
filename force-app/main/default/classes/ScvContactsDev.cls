@@ -163,6 +163,7 @@ global with sharing class ScvContactsDev {
     String masterCrmId { get; private set; }
     List<ScvRecordError> recordErrors { get; private set; }
 
+    @SuppressWarnings('PMD.ExcessiveParameterList') //Required in this case
     public ResponseDto(
       String id,
       String uid,

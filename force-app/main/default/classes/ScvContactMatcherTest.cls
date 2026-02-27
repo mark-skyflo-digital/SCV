@@ -520,22 +520,53 @@ public with sharing class ScvContactMatcherTest {
     List<ScvResolutionResult> results = matcher.getResolutionResults();
 
     //THEN
-    Assert.isTrue(preprocessedContacts.size() == 1);
-    Assert.isTrue(preprocessedContacts.contains(con1));
-    Assert.areEqual(1, results.size());
-    Assert.areEqual(CONTACT_ID2, results[0].Id);
-    Assert.areEqual('', results[0].masterCrmId);
-    Assert.areEqual('', results[0].resolvedRecordUid);
-    Assert.areEqual(1, results[0].recordErrors.size());
+    Assert.areEqual(
+      1,
+      preprocessedContacts.size(),
+      'Only 1 contact should be returned'
+    );
+    Assert.isTrue(
+      preprocessedContacts.contains(con1),
+      'The expected contact should be returned'
+    );
+    Assert.areEqual(1, results.size(), '1 resolution result is expected');
+    Assert.areEqual(
+      CONTACT_ID2,
+      results[0].Id,
+      'The expected source record id should be returned'
+    );
+    Assert.areEqual(
+      CONTACT_ID2,
+      results[0].Id,
+      'The expected source record id should be returned'
+    );
+    Assert.areEqual(
+      '',
+      results[0].masterCrmId,
+      'The resolution result should not have a masterCrmId'
+    );
+    Assert.areEqual(
+      '',
+      results[0].resolvedRecordUid,
+      'The resolution result should not have a resolvedUid'
+    );
+    Assert.areEqual(
+      1,
+      results[0].recordErrors.size(),
+      '1 record error should be returned'
+    );
+
     Assert.areEqual(
       String.valueOf(ScvRecordError.Type.DUPE_EMAIL),
-      results[0].recordErrors[0].errorStatusCode
+      results[0].recordErrors[0].errorStatusCode,
+      'The record error should have the correct error code'
     );
     Assert.areEqual(
       ScvRecordError.CUSTOM_ERROR_CODE_TO_MSG.get(
         ScvRecordError.Type.DUPE_EMAIL
       ),
-      results[0].recordErrors[0].errorMessage
+      results[0].recordErrors[0].errorMessage,
+      'The record error should have the correct error message'
     );
   }
 
@@ -676,6 +707,7 @@ public with sharing class ScvContactMatcherTest {
     );
   }
 
+  @SuppressWarnings('PMD.MethodNamingConventions') //False-positive
   @IsTest
   public static void itShouldMatchToRecords_caseInsensitive() {
     //GIVEN

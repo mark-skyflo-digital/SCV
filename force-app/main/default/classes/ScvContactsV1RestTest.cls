@@ -62,9 +62,9 @@ public with sharing class ScvContactsV1RestTest {
     );
 
     //THEN
-    Assert.areEqual(2, request.totalSize);
-    Assert.areEqual(true, request.done);
-    Assert.areEqual(2, request.records.size());
+    Assert.areEqual(2, request.totalSize, 'totalSize should be 2');
+    Assert.areEqual(true, request.done, 'done should be true');
+    Assert.areEqual(2, request.records.size(), '2 records should be parsed');
   }
 
   @IsTest
@@ -80,11 +80,12 @@ public with sharing class ScvContactsV1RestTest {
     );
 
     //THEN
-    Assert.areEqual(0, request.totalSize);
-    Assert.areEqual(true, request.done);
-    Assert.areEqual(0, request.records.size());
+    Assert.areEqual(0, request.totalSize, '0 records should be parsed');
+    Assert.areEqual(true, request.done, 'done should be true');
+    Assert.areEqual(0, request.records.size(), '0 records should be parsed');
   }
 
+  @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
   @IsTest
   public static void itShouldParseRequestRecords() {
     //GIVEN
@@ -106,6 +107,7 @@ public with sharing class ScvContactsV1RestTest {
       parsedRecDtos[0].LastName,
       'LastName should be parsed'
     );
+
     Assert.areEqual(
       '003RR000010fBlhYAE',
       parsedRecDtos[0].Id,
@@ -181,6 +183,7 @@ public with sharing class ScvContactsV1RestTest {
     );
   }
 
+  @SuppressWarnings('PMD.MethodNamingConventions') //False-positive
   @IsTest
   public static void itShouldParseRequestRecords_noRecords() {
     //GIVEN
