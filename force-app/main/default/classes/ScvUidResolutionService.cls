@@ -128,41 +128,6 @@ public with sharing class ScvUidResolutionService {
     return createdRecordIds;
   }
 
-  private List<SObject> getCreatedRecords(Set<Id> createdRecordIds) {
-    List<SObject> result = new List<SObject>();
-    if (this.sobjectType == Account.SObjectType) {
-      result = getCreatedAccounts(createdRecordIds);
-    } else if (this.sobjectType == Contact.getSObjectType()) {
-      result = getCreatedContacts(createdRecordIds);
-    }
-    return result;
-  }
-  //
-
-  //OBJECT-SPECIFIC METHODS
-  @TestVisible
-  private List<Contact> getCreatedContacts(Set<Id> createdRecordIds) {
-    return (List<Contact>) this.createdRecords ??
-      [
-        SELECT Id, Email, SCV_UID__c
-        FROM Contact
-        WHERE Id IN :createdRecordIds
-        WITH USER_MODE
-      ];
-  }
-
-  @TestVisible
-  private List<Account> getCreatedAccounts(Set<Id> createdRecordIds) {
-    return (List<Account>) this.createdRecords ??
-      [
-        SELECT Id, Name, AccountNumber, SCV_UID__c
-        FROM Account
-        WHERE Id IN :createdRecordIds
-        WITH USER_MODE
-      ];
-  }
-  //
-
   //DML
   @TestVisible
   private List<Database.SaveResult> insertRecords(
