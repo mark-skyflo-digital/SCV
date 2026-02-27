@@ -105,7 +105,8 @@ public with sharing class ScvContactValidatorTest {
     Contact contact = new Contact(
       Id = CONTACT_ID1,
       LastName = CONTACT_NAME1,
-      Email = CONTACT_EMAIL1
+      Email = CONTACT_EMAIL1,
+      Email__c = CONTACT_EMAIL1
     );
 
     //WHEN
