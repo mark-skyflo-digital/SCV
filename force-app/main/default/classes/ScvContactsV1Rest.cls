@@ -65,7 +65,7 @@ global with sharing class ScvContactsV1Rest {
       con.Id = rDto.Id;
       con.FirstName = rDto.FirstName;
       con.LastName = rDto.LastName;
-      con.Email = rDto.Email;
+      con.Email__c = rDto.Email1_c;
       con.Salutation = rDto.Salutation;
       result.add(con);
     }
@@ -101,7 +101,7 @@ global with sharing class ScvContactsV1Rest {
       rDto.Id = (String) record.get('Id');
       rDto.LastName = (String) record.get('LastName');
       rDto.FirstName = (String) record.get('FirstName');
-      rDto.Email = (String) record.get('Email1__c');
+      rDto.Email1_c = (String) record.get('Email1__c');
       rDto.Salutation = (String) record.get('Salutation');
       ///Parse Account.SCV_UID__c
       if (record.containsKey('Account')) {
@@ -146,7 +146,7 @@ global with sharing class ScvContactsV1Rest {
     public String Id;
     public String FirstName;
     public String LastName;
-    public String Email;
+    public String Email1_c;
     public String Salutation;
     public Map<String, String> Account;
   }

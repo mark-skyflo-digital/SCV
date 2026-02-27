@@ -164,7 +164,7 @@ public with sharing class ScvContactMatcherTest {
     );
     Assert.areEqual(
       CONTACT_EMAIL2,
-      contactsToCreate[0].Email,
+      contactsToCreate[0].Email__c,
       'The correct Email should be returned'
     );
     Assert.areEqual(0, results.size(), '0 matched record is expected');
@@ -186,7 +186,7 @@ public with sharing class ScvContactMatcherTest {
     );
     con1.Id = CONTACT_ID1;
     con1.LastName = CONTACT_NAME1;
-    con1.Email = CONTACT_EMAIL1;
+    con1.Email__c = CONTACT_EMAIL1;
 
     Contact con2 = getMockContact(
       parentAccount.Id,
@@ -195,7 +195,7 @@ public with sharing class ScvContactMatcherTest {
     );
     con2.Id = CONTACT_ID2;
     con2.LastName = CONTACT_NAME2;
-    con2.Email = CONTACT_EMAIL2;
+    con2.Email__c = CONTACT_EMAIL2;
 
     Contact con3 = getMockContact(
       parentAccount.Id,
@@ -204,7 +204,7 @@ public with sharing class ScvContactMatcherTest {
     );
     con3.Id = CONTACT_ID3;
     con3.LastName = CONTACT_NAME3;
-    con3.Email = CONTACT_EMAIL3;
+    con3.Email__c = CONTACT_EMAIL3;
 
     List<Contact> dbContacts = new List<Contact>{ con1, con2, con3 };
 
@@ -212,17 +212,17 @@ public with sharing class ScvContactMatcherTest {
     Contact con1a = new Contact(
       Id = CONTACT_ID4,
       LastName = CONTACT_NAME4,
-      Email = CONTACT_EMAIL1
+      Email__c = CONTACT_EMAIL1
     );
     Contact con2a = new Contact(
       Id = CONTACT_ID5,
       LastName = CONTACT_NAME5,
-      Email = CONTACT_EMAIL2
+      Email__c = CONTACT_EMAIL2
     );
     Contact con3a = new Contact(
       Id = CONTACT_ID6,
       LastName = CONTACT_NAME6,
-      Email = CONTACT_EMAIL3
+      Email__c = CONTACT_EMAIL3
     );
 
     List<Contact> sourceContacts = new List<Contact>{ con1a, con2a, con3a };
@@ -331,7 +331,7 @@ public with sharing class ScvContactMatcherTest {
     );
     con1.Id = CONTACT_ID1;
     con1.LastName = CONTACT_NAME1;
-    con1.Email = CONTACT_EMAIL1;
+    con1.Email__c = CONTACT_EMAIL1;
 
     Contact con2 = getMockContact(
       parentAccount.Id,
@@ -340,7 +340,7 @@ public with sharing class ScvContactMatcherTest {
     );
     con2.Id = CONTACT_ID2;
     con2.LastName = CONTACT_NAME2;
-    con2.Email = CONTACT_EMAIL2;
+    con2.Email__c = CONTACT_EMAIL2;
 
     Contact con3 = getMockContact(
       parentAccount.Id,
@@ -349,7 +349,7 @@ public with sharing class ScvContactMatcherTest {
     );
     con3.Id = CONTACT_ID3;
     con3.LastName = CONTACT_NAME3;
-    con3.Email = CONTACT_EMAIL3;
+    con3.Email__c = CONTACT_EMAIL3;
 
     Contact con4 = getMockContact(
       parentAccount2.Id,
@@ -358,7 +358,7 @@ public with sharing class ScvContactMatcherTest {
     );
     con4.Id = CONTACT_ID8;
     con4.LastName = CONTACT_NAME6;
-    con4.Email = CONTACT_EMAIL6;
+    con4.Email__c = CONTACT_EMAIL6;
 
     List<Contact> dbContacts = new List<Contact>{ con1, con2, con3, con4 };
 
@@ -427,7 +427,7 @@ public with sharing class ScvContactMatcherTest {
     }
     Map<String, Contact> emailToContact = new Map<String, Contact>();
     for (Contact con : contactsToCreate) {
-      emailToContact.put(con.email, con);
+      emailToContact.put(con.Email__c, con);
     }
     //
 

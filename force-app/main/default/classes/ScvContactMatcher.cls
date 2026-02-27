@@ -64,7 +64,7 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
   private List<Contact> preprocessRecords(List<Contact> passedRecords) {
     List<Contact> preprocessedRecords = new List<Contact>();
     for (Contact c : passedRecords) {
-      if (emailToSourceId.containsKey(c.Email)) {
+      if (emailToSourceId.containsKey(c.Email__c)) {
         //Duplicate emails are not permitted in a single request
         this.resolutionResults.add(
           new ScvResolutionResult(
@@ -75,7 +75,7 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
           )
         );
       } else {
-        this.emailToSourceId.put(c.Email, c.Id);
+        this.emailToSourceId.put(c.Email__c, c.Id);
         preprocessedRecords.add(c);
       }
     }
@@ -89,9 +89,9 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
     //TODO - ORDER BY LastModifiedDate DESC needs to be confirmed as the method for sorting multiple matches
     return this.existingContacts ??
       [
-        SELECT Id, LastName, Email, SCV_UID__c
+        SELECT Id, LastName, Email__c, SCV_UID__c
         FROM Contact
-        WHERE SCV_UID__c != NULL AND Email IN :emailsToSearch
+        WHERE SCV_UID__c != NULL AND Email__c IN :emailsToSearch
         WITH USER_MODE
         ORDER BY LastModifiedDate DESC
       ];
@@ -102,13 +102,17 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
     System.debug('*** retrievedRecords: ' + retrievedRecords);
     System.debug('*** pre emailToUid: ' + emailToUid);
     for (Contact c : retrievedRecords) {
-      if (c.Email != null && c.Email != '' && emailToUid.containsKey(c.Email)) {
-        continue; //duplicate Contact.Email in retrieved records
+      if (
+        c.Email__c != null &&
+        c.Email__c != '' &&
+        emailToUid.containsKey(c.Email__c)
+      ) {
+        continue; //duplicate Contact.Email__c in retrieved records
       } else if (c.SCV_UID__c == null || c.SCV_UID__c == '') {
         continue; //No contact SCV_UID__c
       }
-      emailToUid.put(c.Email, c.SCV_UID__c);
-      emailToMasterCrmId.put(c.Email, c.Id);
+      emailToUid.put(c.Email__c, c.SCV_UID__c);
+      emailToMasterCrmId.put(c.Email__c, c.Id);
     }
     System.debug('*** post emailToUid: ' + emailToUid);
   }
@@ -120,15 +124,19 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
       System.debug(' ');
       System.debug('*** c.Id:' + c.Id);
       System.debug('*** c.LastName: ' + c.LastName);
-      System.debug('*** c.Email: ' + c.Email);
-      if (c.Email != null && c.Email != '' && emailToUid.containsKey(c.Email)) {
+      System.debug('*** c.Email__c: ' + c.Email__c);
+      if (
+        c.Email__c != null &&
+        c.Email__c != '' &&
+        emailToUid.containsKey(c.Email__c)
+      ) {
         //EMAIL MATCH
         System.debug('*** MATCH: Email');
         resolutionResults.add(
           new ScvResolutionResult(
             c.Id, // source system record id
-            emailToUid.get(c.Email), // UID
-            emailToMasterCrmId.get(c.Email), // masterCrmId
+            emailToUid.get(c.Email__c), // UID
+            emailToMasterCrmId.get(c.Email__c), // masterCrmId
             new List<ScvRecordError>()
           )
         );

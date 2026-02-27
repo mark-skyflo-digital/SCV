@@ -27,7 +27,7 @@ public with sharing class ScvContactValidator implements ScvRecordValidator {
             ) // Custom error
           )
         );
-      } else if (c.Email == null || c.Email == '') {
+      } else if (c.Email__c == null || c.Email__c == '') {
         this.resolutionResult.add(
           new ScvResolutionResult(
             c.Id, // source system record id

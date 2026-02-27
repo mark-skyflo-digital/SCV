@@ -128,7 +128,7 @@ public with sharing class ScvContactValidatorTest {
     );
     Assert.areEqual(
       CONTACT_EMAIL1,
-      validContacts[0].Email,
+      validContacts[0].Email__c,
       'The valid record should have the correct email'
     );
   }
