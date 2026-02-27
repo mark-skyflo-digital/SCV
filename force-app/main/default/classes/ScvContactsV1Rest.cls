@@ -65,6 +65,7 @@ global with sharing class ScvContactsV1Rest {
       con.Id = rDto.Id;
       con.FirstName = rDto.FirstName;
       con.LastName = rDto.LastName;
+      con.Email = rDto.Email1_c;
       con.Email__c = rDto.Email1_c;
       con.Salutation = rDto.Salutation;
       result.add(con);

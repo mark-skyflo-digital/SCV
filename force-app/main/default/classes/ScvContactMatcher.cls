@@ -64,6 +64,9 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
   private List<Contact> preprocessRecords(List<Contact> passedRecords) {
     List<Contact> preprocessedRecords = new List<Contact>();
     for (Contact c : passedRecords) {
+      //normalise email case
+      c.Email = c.Email?.toLowerCase();
+      c.Email__c = c.Email__c?.toLowerCase();
       if (emailToSourceId.containsKey(c.Email__c)) {
         //Duplicate emails are not permitted in a single request
         this.resolutionResults.add(
@@ -86,6 +89,7 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
 
   @TestVisible
   private List<Contact> getExistingRecords(Set<String> emailsToSearch) {
+    System.debug('emailsToSearch: ' + emailsToSearch);
     //TODO - ORDER BY LastModifiedDate DESC needs to be confirmed as the method for sorting multiple matches
     return this.existingContacts ??
       [
@@ -109,7 +113,11 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
       ) {
         continue; //duplicate Contact.Email__c in retrieved records
       } else if (c.SCV_UID__c == null || c.SCV_UID__c == '') {
-        continue; //No contact SCV_UID__c
+        System.debug(
+          LoggingLevel.INFO,
+          'No contact SCV_UID__c for Id:  ' + c.Id
+        );
+        continue;
       }
       emailToUid.put(c.Email__c, c.SCV_UID__c);
       emailToMasterCrmId.put(c.Email__c, c.Id);
@@ -117,6 +125,7 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
     System.debug('*** post emailToUid: ' + emailToUid);
   }
 
+  @TestVisible
   private List<Contact> matchToRecords(List<Contact> validRecords) {
     Map<String, Id> parentUidToParentId = getParentAccountUidToAccountId();
     List<Contact> recordsToCreate = new List<Contact>();
@@ -125,6 +134,7 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
       System.debug('*** c.Id:' + c.Id);
       System.debug('*** c.LastName: ' + c.LastName);
       System.debug('*** c.Email__c: ' + c.Email__c);
+      System.debug('*** emailToUid: ' + this.emailToUid);
       if (
         c.Email__c != null &&
         c.Email__c != '' &&
