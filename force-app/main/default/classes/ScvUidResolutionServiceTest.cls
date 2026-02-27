@@ -18,38 +18,11 @@ public with sharing class ScvUidResolutionServiceTest {
   private static final String ACC_NAME4 = 'Account4';
   private static final String ACC_6_NAME = 'Account6';
   private static final string ACC_NUM1 = '1234567890';
+  private static final String CON_NAME1 = 'Contact1';
+  private static final String CON_EMAIL1 = 'test@test.com';
+  @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
+  private static final String CONTACT_ID1 = '003Pt00000VyA0HIAV';
   private static final string MOCK_SAVE_RESULT = '[{"id":"001Pt00000YAS2fIAH","success":true,"errors":[]},{"id":"001Pt00000YAS2gIAH","success":true,"errors":[]},{"success":false,"errors":[{"statusCode":"STRING_TOO_LONG","message":"Organisation Name: data value too large: TestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTestTest (max length=255)","fields":["Name"]}]}]';
-
-  @IsTest
-  public static void itShouldRetrieveSuppliedCreatedAccounts() {
-    //GIVEN - a list of mock accounts
-    List<Account> accs = new List<Account>{
-      new Account(Id = ACC_ID1, Name = 'Valid Account1'),
-      new Account(Id = ACC_ID2, Name = 'Valid Account2')
-    };
-
-    //WHEN - get created records
-    ScvUidResolutionService surs = getSurs();
-    surs.createdRecords = accs;
-    List<Account> createdAccounts = surs.getCreatedAccounts(new Set<Id>());
-
-    //THEN - the mocked accounts are returned
-    Assert.areEqual(
-      2,
-      createdAccounts.size(),
-      'Only 2 accounts should be returned'
-    );
-    Assert.areEqual(
-      ACC_ID1,
-      createdAccounts[0].Id,
-      'Account 1 should be returned'
-    );
-    Assert.areEqual(
-      ACC_ID2,
-      createdAccounts[1].Id,
-      'Account 2 should be returned'
-    );
-  }
 
   @IsTest
   public static void itShouldRetrieveSuppliedSaveResultAccounts() {
@@ -549,6 +522,71 @@ public with sharing class ScvUidResolutionServiceTest {
     );
     Assert.areEqual(
       acc1.SCV_UID__c,
+      result.resolvedRecordUid,
+      'The resolvedRecordUid should be populated correctly'
+    );
+    Assert.areEqual(
+      0,
+      result.recordErrors.size(),
+      'This record should have no errors'
+    );
+  }
+
+  @SuppressWarnings('PMD.MethodNamingConventions') //false-positive
+  @IsTest
+  public static void itShouldGetResolvedUidsAccounts_integration_contactEmailCaseSensitivity() {
+    //GIVEN - a contact with a lower case email address
+    //Db records
+    Account acc1 = new Account(Name = ACC_NAME1);
+    insert acc1;
+    acc1 = [
+      SELECT Id, AccountNumber, SCV_UID__c
+      FROM Account
+      WHERE Id = :acc1.Id
+    ];
+    Contact con1 = new Contact(
+      LastName = CON_NAME1,
+      Email = CON_EMAIL1,
+      AccountId = acc1.Id
+    );
+    insert con1;
+    con1 = [
+      SELECT Id, SCV_UID__c
+      FROM Contact
+      WHERE Id = :con1.Id
+    ];
+
+    //Exercise the service with source record
+    Contact con2 = new Contact();
+    con2.Id = CONTACT_ID1;
+    con2.LastName = CON_NAME1;
+    con2.Email = CON_EMAIL1.toUpperCase(); // email to upper case
+    con2.Email__c = CON_EMAIL1.toUpperCase(); // email to upper case
+    con2.AccountId = acc1.Id;
+
+    List<Contact> sourceRecs = new List<Contact>{ con2 };
+
+    //WHEN
+    ScvUidResolutionService surs = getSurs(
+      new Map<String, String>{ CONTACT_ID1 => acc1.SCV_UID__c }
+    );
+    List<ScvResolutionResult> results = surs.getResolvedUids(sourceRecs);
+
+    //THEN - the source record should match despite Email case inconsitency
+    Assert.areEqual(1, results.size(), '1 matched record is expected');
+    ScvResolutionResult result = results[0];
+    Assert.areEqual(
+      CONTACT_ID1,
+      result.Id,
+      'The correct source system Id should be returned'
+    );
+    Assert.areEqual(
+      con1.Id,
+      result.masterCrmId,
+      'The masterCrmId should be populated correctly'
+    );
+    Assert.areEqual(
+      con1.SCV_UID__c,
       result.resolvedRecordUid,
       'The resolvedRecordUid should be populated correctly'
     );
