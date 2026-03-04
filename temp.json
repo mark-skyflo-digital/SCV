@@ -1,0 +1,32 @@
+[
+  {
+    "Id": "003Pt00000VyA0HIAV",
+    "SCV_UID__c": "IUKP-000075",
+    "SCV_UID_Resolution_Retry__c": false,
+    "SCV_UID_Resolution_Attempts__c": 1.0,
+    "masterCrmId": "003Pt00000VyB0HIAV",
+    "recordErrors": []
+  },
+  {
+    "Id": "003Pt00000VyC0HIAV",
+    "SCV_UID__c": "",
+    "SCV_UID_Resolution_Retry__c": false,
+    "SCV_UID_Resolution_Attempts__c": 1.0,
+    "masterCrmId": "",
+    "recordErrors": [
+      {
+        "errorStatusCode": "NO_CON_EMAIL",
+        "errorMessage": "NoContactEmailsupplied",
+        "errorFields": ["Email"]
+      }
+    ]
+  },
+  {
+    "Id": "003Pt00000VyD0HIAV",
+    "SCV_UID__c": "IUKP-000010",
+    "SCV_UID_Resolution_Retry__c": false,
+    "SCV_UID_Resolution_Attempts__c": 1.0,
+    "masterCrmId": "003Pt00000VyE0HIAV",
+    "recordErrors": []
+  }
+]
