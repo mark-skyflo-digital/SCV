@@ -1,6 +1,9 @@
 @RestResource(urlMapping='/v1/bg/scv-contacts-dev')
 global with sharing class ScvContactsDev {
+  @TestVisible
   private static Map<String, String> sourceRecordIdToParentUid = new Map<String, String>();
+  @TestVisible
+  private static Map<Id, Decimal> sourceRecordIdToRetryAttempts = new Map<Id, Decimal>();
 
   @HttpPost
   global static void doPost() {
@@ -39,6 +42,7 @@ global with sharing class ScvContactsDev {
   }
 
   //Utils
+  @TestVisible
   private static String serializeResponse(List<ResponseDto> results) {
     JSONGenerator gen = JSON.createGenerator(true);
     gen.writeStartArray();
@@ -47,6 +51,14 @@ global with sharing class ScvContactsDev {
       gen.writeStartObject();
       gen.writeStringField('Id', rDto?.id ?? '');
       gen.writeStringField('SCV_UID__c', rDto?.uid ?? '');
+      gen.writeBooleanField(
+        'SCV_UID_Resolution_Retry__c',
+        rDto?.retryFlag ?? false
+      );
+      gen.writeNumberField(
+        'SCV_UID_Resolution_Attempts__c',
+        rDto?.attemptCounter ?? 1.0
+      );
       gen.writeStringField('masterCrmId', rDto?.masterCrmId ?? '');
       gen.writeFieldName('recordErrors');
       gen.writeObject(rDto?.recordErrors);
@@ -57,6 +69,7 @@ global with sharing class ScvContactsDev {
     return gen.getAsString();
   }
 
+  @TestVisible
   private static List<Contact> parseContacts(List<RecordDto> recordDtos) {
     List<Contact> result = new List<Contact>();
     //System.debug('recordDtos: ' + recordDtos);
@@ -73,6 +86,7 @@ global with sharing class ScvContactsDev {
     return result;
   }
 
+  @TestVisible
   private static List<ResponseDto> getResult(
     List<ScvResolutionResult> canonicalResults
   ) {
@@ -82,6 +96,8 @@ global with sharing class ScvContactsDev {
         new ResponseDto(
           canonicalResult.Id,
           canonicalResult.resolvedRecordUid,
+          sourceRecordIdToRetryAttempts.get(canonicalResult.Id) +
+          1, //increment attempts
           canonicalResult.masterCrmId,
           canonicalResult.recordErrors
         )
@@ -90,6 +106,7 @@ global with sharing class ScvContactsDev {
     return result;
   }
 
+  @TestVisible
   private static List<RecordDto> parseRequestRecords(RequestDto request) {
     List<RecordDto> result = new List<RecordDto>();
     for (Object recordObj : request.records) {
@@ -116,12 +133,17 @@ global with sharing class ScvContactsDev {
           );
         }
       }
+      //Error handling field
+      rDto.SCV_UID_Resolution_Attempts_c = Integer.valueOf(
+        (Decimal) record.get('SCV_UID_Resolution_Attempts__c')
+      ) ?? 0;
 
       result.add(rDto);
     }
     return result;
   }
 
+  @TestVisible
   private static RequestDto parseRequest(Map<String, Object> wrapper) {
     RequestDto request = new RequestDto();
     request.totalSize = (Integer) wrapper.get('totalSize');
@@ -135,6 +157,7 @@ global with sharing class ScvContactsDev {
   //
 
   //DTOs
+  ///Request
   global class RequestDto {
     public Integer totalSize;
     public Boolean done;
@@ -149,6 +172,18 @@ global with sharing class ScvContactsDev {
     public String LastName;
     public String Email1_c;
     public String Salutation;
+    public Boolean SCV_UID_Resolution_Retry_c;
+    public Integer SCV_UID_Resolution_Attempts_c {
+      get {
+        return SCV_UID_Resolution_Attempts_c;
+      }
+      set {
+        if (value != null) {
+          SCV_UID_Resolution_Attempts_c = value;
+          sourceRecordIdToRetryAttempts.put(Id, value);
+        }
+      }
+    }
     public Map<String, String> Account;
   }
 
@@ -157,21 +192,26 @@ global with sharing class ScvContactsDev {
     public String url;
   }
 
+  ///Response
   global class ResponseDto {
-    String id { get; private set; }
-    String uid { get; private set; }
-    String masterCrmId { get; private set; }
-    List<ScvRecordError> recordErrors { get; private set; }
+    public String id { get; private set; }
+    public String uid { get; private set; }
+    public Boolean retryFlag = false;
+    public Decimal attemptCounter { get; private set; }
+    public String masterCrmId { get; private set; }
+    public List<ScvRecordError> recordErrors { get; private set; }
 
     @SuppressWarnings('PMD.ExcessiveParameterList') //Required in this case
     public ResponseDto(
       String id,
       String uid,
+      Decimal attemptCounter,
       String masterCrmId,
       List<ScvRecordError> recordErrors
     ) {
       this.id = id;
       this.uid = uid;
+      this.attemptCounter = attemptCounter;
       this.masterCrmId = masterCrmId;
       this.recordErrors = recordErrors;
     }
