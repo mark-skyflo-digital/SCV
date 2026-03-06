@@ -18,8 +18,7 @@ public with sharing class ScvUidResolutionService {
   private List<Database.SaveResult> saveResult;
   @TestVisible
   private List<SObject> createdRecords;
-  private static final string RECORD_IDENTIFIER_ACCOUNT = 'Name';
-  private static final string RECORD_IDENTIFIER_CONTACT = 'Email';
+  private String recordIdentifierField;
 
   public ScvUidResolutionService(
     ScvRecordValidator validator,
@@ -28,6 +27,7 @@ public with sharing class ScvUidResolutionService {
   ) {
     this.validator = validator;
     this.sobjectType = validator.getSObjectType();
+    this.recordIdentifierField = validator.getRecordIdentifierField();
     this.matcher = matcher;
     this.selector = selector;
   }
@@ -46,17 +46,16 @@ public with sharing class ScvUidResolutionService {
     List<Database.SaveResult> saveResults = insertRecords(recordsToCreate);
 
     //3. PROCESS CREATED RECORDS
-    String recordIdentifierFieldName = getRecordIdentifierFieldName();
     Set<Id> createdRecordIds = processSaveResults(
       saveResults,
       recordsToCreate,
-      recordIdentifierFieldName
+      this.recordIdentifierField
     );
 
     //4. RESOLVE UIDS FOR CREATED RECORDS
     List<SObject> createdRecords = selector.getCreatedRecords(createdRecordIds); // retrieves created records from db
     resolutionResult.addAll(
-      resolveUidsForCreatedRecords(createdRecords, recordIdentifierFieldName)
+      resolveUidsForCreatedRecords(createdRecords, this.recordIdentifierField)
     );
 
     //5. RETURN FINAL RESULTS
@@ -64,16 +63,6 @@ public with sharing class ScvUidResolutionService {
   }
 
   //GENERIC UTILS
-  private string getRecordIdentifierFieldName() {
-    String result = '';
-    if (sobjectType == Account.SObjectType) {
-      result = RECORD_IDENTIFIER_ACCOUNT;
-    } else if (sobjectType == Contact.SObjectType) {
-      result = RECORD_IDENTIFIER_CONTACT;
-    }
-    return result;
-  }
-
   private List<ScvResolutionResult> resolveUidsForCreatedRecords(
     List<SObject> createdRecords,
     String recordIdentifierField
@@ -82,7 +71,7 @@ public with sharing class ScvUidResolutionService {
     for (SObject d : createdRecords) {
       String recordIdentifierValue = getRecordIdentifierValue(
         d,
-        recordIdentifierField
+        this.recordIdentifierField
       );
       String sourceId = recordIdentifierToSourceId.get(recordIdentifierValue);
       System.debug('*** recordIdentifierValue:' + recordIdentifierValue);
@@ -121,7 +110,7 @@ public with sharing class ScvUidResolutionService {
             recordIdentifierToSourceId.get(
               getRecordIdentifierValue(
                 recordsToCreate[i],
-                recordIdentifierField
+                this.recordIdentifierField
               )
             ), // source system record id
             '', // No UID as failure
