@@ -2,7 +2,7 @@
   "xml.preferences.showSchemaDocumentationType": "none",
   "salesforce.einsteinForDevelopers.enable": true,
   "salesforce.einsteinForDevelopers.enableAutocompletionsByFileType": {
-    "apex": false,
+    "apex": true,
     "javascript": true,
     "css": true,
     "html": true
