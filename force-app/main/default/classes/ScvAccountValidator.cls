@@ -8,13 +8,17 @@ public with sharing class ScvAccountValidator implements ScvRecordValidator {
     }
     private set;
   }
+  private SObjectField recordIdentifierField = Account.Name;
 
   @SuppressWarnings('PMD.EmptyIfStmt,PMD.EmptyStatementBlock')
   public List<Account> getValidRecords(List<Account> recordsToValidate) {
     List<Account> validAccs = new List<Account>();
 
     for (Account a : recordsToValidate) {
-      if (a.Name == null || a.Name == '') {
+      if (
+        a.get(getRecordIdentifierField()) == null ||
+        a.get(getRecordIdentifierField()) == ''
+      ) {
         //If no name is supplied, then we can't resolve the UID
         this.resolutionResult.add(
           new ScvResolutionResult(
@@ -44,5 +48,9 @@ public with sharing class ScvAccountValidator implements ScvRecordValidator {
 
   public SObjectType getSObjectType() {
     return Account.SObjectType;
+  }
+
+  public String getRecordIdentifierField() {
+    return recordIdentifierField.toString();
   }
 }
