@@ -46,17 +46,17 @@ public with sharing class ScvUidResolutionService {
     List<Database.SaveResult> saveResults = insertRecords(recordsToCreate);
 
     //3. PROCESS CREATED RECORDS
-    String recordIdentifier = getRecordIdentifier();
+    String recordIdentifierFieldName = getRecordIdentifierFieldName();
     Set<Id> createdRecordIds = processSaveResults(
       saveResults,
       recordsToCreate,
-      recordIdentifier
+      recordIdentifierFieldName
     );
 
     //4. RESOLVE UIDS FOR CREATED RECORDS
     List<SObject> createdRecords = selector.getCreatedRecords(createdRecordIds); // retrieves created records from db
     resolutionResult.addAll(
-      resolveUidsForCreatedRecords(createdRecords, recordIdentifier)
+      resolveUidsForCreatedRecords(createdRecords, recordIdentifierFieldName)
     );
 
     //5. RETURN FINAL RESULTS
@@ -64,7 +64,7 @@ public with sharing class ScvUidResolutionService {
   }
 
   //GENERIC UTILS
-  private string getRecordIdentifier() {
+  private string getRecordIdentifierFieldName() {
     String result = '';
     if (sobjectType == Account.SObjectType) {
       result = RECORD_IDENTIFIER_ACCOUNT;
@@ -80,14 +80,17 @@ public with sharing class ScvUidResolutionService {
   ) {
     List<ScvResolutionResult> results = new List<ScvResolutionResult>();
     for (SObject d : createdRecords) {
-      String identfierValue = (String) d.get(recordIdentifierField);
-      String sourceId = recordIdentifierToSourceId.get(identfierValue);
-      System.debug('*** identfierValue:' + identfierValue);
+      String recordIdentifierValue = getRecordIdentifierValue(
+        d,
+        recordIdentifierField
+      );
+      String sourceId = recordIdentifierToSourceId.get(recordIdentifierValue);
+      System.debug('*** recordIdentifierValue:' + recordIdentifierValue);
       System.debug('*** sourceId:' + sourceId);
 
       resolutionResult.add(
         new ScvResolutionResult(
-          recordIdentifierToSourceId.get((String) d.get(recordIdentifierField)), // source system record id
+          recordIdentifierToSourceId.get(recordIdentifierValue), // source system record id
           (String) d.get('SCV_UID__c'), // UID
           d.Id, // masterCrmId
           new List<ScvRecordError>()
@@ -116,7 +119,10 @@ public with sharing class ScvUidResolutionService {
         resolutionResult.add(
           new ScvResolutionResult(
             recordIdentifierToSourceId.get(
-              (String) recordsToCreate[i].get(recordIdentifierField)
+              getRecordIdentifierValue(
+                recordsToCreate[i],
+                recordIdentifierField
+              )
             ), // source system record id
             '', // No UID as failure
             '', // No masterCrmId as failure
@@ -126,6 +132,13 @@ public with sharing class ScvUidResolutionService {
       }
     }
     return createdRecordIds;
+  }
+
+  private static String getRecordIdentifierValue(
+    SObject record,
+    String recordIdentifier
+  ) {
+    return ((String) record.get(recordIdentifier)).toLowerCase() ?? '';
   }
 
   //DML

@@ -5,6 +5,11 @@ public with sharing class ScvAccountMatcherTest {
   private static final String ACC_NAME3 = 'Account3';
   private static final String ACC_NAME4 = 'Account4';
   private static final String ACC_NAME5 = 'Account5';
+  private static final String ACC_NAME_CASE_MIXED = 'tEsT aCcOuNt 1';
+  private static final String ACC_NAME_CASE_LOWER = 'test account 1';
+  private static final String ACC_NAME_CASE_UPPER = 'TEST ACCOUNT 1';
+  private static final String ACC_NAME_CASE_HYBRID = 'TEST account 1';
+
   @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
   private static final Id ACC_ID1 = '001Pt00000ADuYyIAL';
   @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
@@ -148,49 +153,52 @@ public with sharing class ScvAccountMatcherTest {
     //THEN
     //ACC1
     Assert.isTrue(
-      matcher.accountNameToUid.containsKey(ACC_NAME1),
+      matcher.accountNameToUid.containsKey(ACC_NAME1.toLowerCase()),
       'Account 1 should be in the map'
     );
     Assert.isTrue(
-      matcher.accountNameToMasterCrmId.containsKey(ACC_NAME1),
+      matcher.accountNameToMasterCrmId.containsKey(ACC_NAME1.toLowerCase()),
       'Account 1 should be in the map'
     );
     Assert.areEqual(
       ACC_ID1,
-      matcher.accountNameToMasterCrmId.get(ACC_NAME1),
+      matcher.accountNameToMasterCrmId.get(ACC_NAME1.toLowerCase()),
       'Account 1 should be in the map'
     );
     //ACC2
     Assert.isTrue(
-      matcher.accountNameToUid.containsKey(ACC_NAME2),
+      matcher.accountNameToUid.containsKey(ACC_NAME2.toLowerCase()),
       'Account 2 should be in the map'
     );
     Assert.areEqual(
       ACC_ID2,
-      matcher.accountNameToMasterCrmId.get(ACC_NAME2),
+      matcher.accountNameToMasterCrmId.get(ACC_NAME2.toLowerCase()),
       'Account 2 should be in the map'
     );
     //ACC3 - dupe Name
     Assert.isFalse(
-      matcher.accountNameToUid.containsKey(ACC_NAME3),
+      matcher.accountNameToUid.containsKey(ACC_NAME3.toLowerCase()),
       'Account 3 should not be in the map'
     );
     //ACC4
     Assert.isTrue(
-      matcher.accountNameToUid.containsKey(ACC_NAME4),
+      matcher.accountNameToUid.containsKey(ACC_NAME4.toLowerCase()),
       'Account 4 should be in the map'
     );
     Assert.isTrue(
-      matcher.companyNumberToUid.containsKey(ACC_NUM1),
+      matcher.companyNumberToUid.containsKey(ACC_NUM1.toLowerCase()),
       'Account 4 should be in the map'
     );
     Assert.areEqual(
       ACC_ID4,
-      matcher.accountNameToMasterCrmId.get(ACC_NAME4),
+      matcher.accountNameToMasterCrmId.get(ACC_NAME4.toLowerCase()),
       'Account 4 should be in the map'
     );
     //ACC5 - dupe AccountNumber
-    Assert.isFalse(matcher.accountNameToUid.containsKey(ACC_NAME5), '');
+    Assert.isFalse(
+      matcher.accountNameToUid.containsKey(ACC_NAME5.toLowerCase()),
+      ''
+    );
   }
 
   @IsTest
@@ -376,6 +384,729 @@ public with sharing class ScvAccountMatcherTest {
       Account.SObjectType,
       getAccountMatcher().getSObjectType(),
       'The expected type should be returned'
+    );
+  }
+
+  @IsTest
+  public static void itShouldMatchAccountNameCaseInsenstive1() {
+    //GIVEN - an existing account
+    Account existingAccount = new Account(
+      Id = ACC_ID1,
+      Name = ACC_NAME_CASE_LOWER
+    );
+    Account serviceAccount = new Account(
+      Id = ACC_ID2,
+      Name = ACC_NAME_CASE_MIXED
+    );
+
+    //WHEN - an account is sent to the service
+    ScvAccountMatcher accountMatcher = getAccountMatcher();
+    accountMatcher.existingAccounts = new List<Account>{ existingAccount };
+    List<Account> accountsToCreate = accountMatcher.getRecordsToCreate(
+      new List<Account>{ serviceAccount }
+    );
+    List<ScvResolutionResult> resolutionResults = accountMatcher.getResolutionResults();
+
+    //THEN - the account is matched
+    Assert.areEqual(
+      0,
+      accountsToCreate.size(),
+      'No accounts should be created'
+    );
+    Assert.areEqual(1, resolutionResults.size(), '1 account should be matched');
+    Assert.areEqual(
+      existingAccount.Id,
+      resolutionResults[0].masterCrmId,
+      'The masterCrmId should match the existing account'
+    );
+    Assert.areEqual(
+      serviceAccount.Id,
+      resolutionResults[0].Id,
+      'The Id should match the service account'
+    );
+    Assert.areEqual(
+      0,
+      resolutionResults[0].recordErrors.size(),
+      'No record errors should be returned'
+    );
+  }
+
+  @IsTest
+  public static void itShouldMatchAccountNameCaseInsenstive2() {
+    //GIVEN - an existing account
+    Account existingAccount = new Account(
+      Id = ACC_ID1,
+      Name = ACC_NAME_CASE_UPPER
+    );
+    Account serviceAccount = new Account(
+      Id = ACC_ID2,
+      Name = ACC_NAME_CASE_MIXED
+    );
+
+    //WHEN - an account is sent to the service
+    ScvAccountMatcher accountMatcher = getAccountMatcher();
+    accountMatcher.existingAccounts = new List<Account>{ existingAccount };
+    List<Account> accountsToCreate = accountMatcher.getRecordsToCreate(
+      new List<Account>{ serviceAccount }
+    );
+    List<ScvResolutionResult> resolutionResults = accountMatcher.getResolutionResults();
+
+    //THEN - the account is matched
+    Assert.areEqual(
+      0,
+      accountsToCreate.size(),
+      'No accounts should be created'
+    );
+    Assert.areEqual(1, resolutionResults.size(), '1 account should be matched');
+    Assert.areEqual(
+      existingAccount.Id,
+      resolutionResults[0].masterCrmId,
+      'The masterCrmId should match the existing account'
+    );
+    Assert.areEqual(
+      serviceAccount.Id,
+      resolutionResults[0].Id,
+      'The Id should match the service account'
+    );
+    Assert.areEqual(
+      0,
+      resolutionResults[0].recordErrors.size(),
+      'No record errors should be returned'
+    );
+  }
+
+  @IsTest
+  public static void itShouldMatchAccountNameCaseInsenstive3() {
+    //GIVEN - an existing account
+    Account existingAccount = new Account(
+      Id = ACC_ID1,
+      Name = ACC_NAME_CASE_HYBRID
+    );
+    Account serviceAccount = new Account(
+      Id = ACC_ID2,
+      Name = ACC_NAME_CASE_MIXED
+    );
+
+    //WHEN - an account is sent to the service
+    ScvAccountMatcher accountMatcher = getAccountMatcher();
+    accountMatcher.existingAccounts = new List<Account>{ existingAccount };
+    List<Account> accountsToCreate = accountMatcher.getRecordsToCreate(
+      new List<Account>{ serviceAccount }
+    );
+    List<ScvResolutionResult> resolutionResults = accountMatcher.getResolutionResults();
+
+    //THEN - the account is matched
+    Assert.areEqual(
+      0,
+      accountsToCreate.size(),
+      'No accounts should be created'
+    );
+    Assert.areEqual(1, resolutionResults.size(), '1 account should be matched');
+    Assert.areEqual(
+      existingAccount.Id,
+      resolutionResults[0].masterCrmId,
+      'The masterCrmId should match the existing account'
+    );
+    Assert.areEqual(
+      serviceAccount.Id,
+      resolutionResults[0].Id,
+      'The Id should match the service account'
+    );
+    Assert.areEqual(
+      0,
+      resolutionResults[0].recordErrors.size(),
+      'No record errors should be returned'
+    );
+  }
+
+  @IsTest
+  public static void itShouldMatchAccountNameCaseInsenstive4() {
+    //GIVEN - an existing account
+    Account existingAccount = new Account(
+      Id = ACC_ID1,
+      Name = ACC_NAME_CASE_MIXED
+    );
+    Account serviceAccount = new Account(
+      Id = ACC_ID2,
+      Name = ACC_NAME_CASE_MIXED
+    );
+
+    //WHEN - an account is sent to the service
+    ScvAccountMatcher accountMatcher = getAccountMatcher();
+    accountMatcher.existingAccounts = new List<Account>{ existingAccount };
+    List<Account> accountsToCreate = accountMatcher.getRecordsToCreate(
+      new List<Account>{ serviceAccount }
+    );
+    List<ScvResolutionResult> resolutionResults = accountMatcher.getResolutionResults();
+
+    //THEN - the account is matched
+    Assert.areEqual(
+      0,
+      accountsToCreate.size(),
+      'No accounts should be created'
+    );
+    Assert.areEqual(1, resolutionResults.size(), '1 account should be matched');
+    Assert.areEqual(
+      existingAccount.Id,
+      resolutionResults[0].masterCrmId,
+      'The masterCrmId should match the existing account'
+    );
+    Assert.areEqual(
+      serviceAccount.Id,
+      resolutionResults[0].Id,
+      'The Id should match the service account'
+    );
+    Assert.areEqual(
+      0,
+      resolutionResults[0].recordErrors.size(),
+      'No record errors should be returned'
+    );
+  }
+
+  @IsTest
+  public static void itShouldMatchAccountNameCaseInsenstive5() {
+    //GIVEN - an existing account
+    Account existingAccount = new Account(
+      Id = ACC_ID1,
+      Name = ACC_NAME_CASE_MIXED
+    );
+    Account serviceAccount = new Account(
+      Id = ACC_ID2,
+      Name = ACC_NAME_CASE_LOWER
+    );
+
+    //WHEN - an account is sent to the service
+    ScvAccountMatcher accountMatcher = getAccountMatcher();
+    accountMatcher.existingAccounts = new List<Account>{ existingAccount };
+    List<Account> accountsToCreate = accountMatcher.getRecordsToCreate(
+      new List<Account>{ serviceAccount }
+    );
+    List<ScvResolutionResult> resolutionResults = accountMatcher.getResolutionResults();
+
+    //THEN - the account is matched
+    Assert.areEqual(
+      0,
+      accountsToCreate.size(),
+      'No accounts should be created'
+    );
+    Assert.areEqual(1, resolutionResults.size(), '1 account should be matched');
+    Assert.areEqual(
+      existingAccount.Id,
+      resolutionResults[0].masterCrmId,
+      'The masterCrmId should match the existing account'
+    );
+    Assert.areEqual(
+      serviceAccount.Id,
+      resolutionResults[0].Id,
+      'The Id should match the service account'
+    );
+    Assert.areEqual(
+      0,
+      resolutionResults[0].recordErrors.size(),
+      'No record errors should be returned'
+    );
+  }
+
+  @IsTest
+  public static void itShouldMatchAccountNameCaseInsenstive6() {
+    //GIVEN - an existing account
+    Account existingAccount = new Account(
+      Id = ACC_ID1,
+      Name = ACC_NAME_CASE_LOWER
+    );
+    Account serviceAccount = new Account(
+      Id = ACC_ID2,
+      Name = ACC_NAME_CASE_LOWER
+    );
+
+    //WHEN - an account is sent to the service
+    ScvAccountMatcher accountMatcher = getAccountMatcher();
+    accountMatcher.existingAccounts = new List<Account>{ existingAccount };
+    List<Account> accountsToCreate = accountMatcher.getRecordsToCreate(
+      new List<Account>{ serviceAccount }
+    );
+    List<ScvResolutionResult> resolutionResults = accountMatcher.getResolutionResults();
+
+    //THEN - the account is matched
+    Assert.areEqual(
+      0,
+      accountsToCreate.size(),
+      'No accounts should be created'
+    );
+    Assert.areEqual(1, resolutionResults.size(), '1 account should be matched');
+    Assert.areEqual(
+      existingAccount.Id,
+      resolutionResults[0].masterCrmId,
+      'The masterCrmId should match the existing account'
+    );
+    Assert.areEqual(
+      serviceAccount.Id,
+      resolutionResults[0].Id,
+      'The Id should match the service account'
+    );
+    Assert.areEqual(
+      0,
+      resolutionResults[0].recordErrors.size(),
+      'No record errors should be returned'
+    );
+  }
+  @IsTest
+  public static void itShouldMatchAccountNameCaseInsenstive7() {
+    //GIVEN - an existing account
+    Account existingAccount = new Account(
+      Id = ACC_ID1,
+      Name = ACC_NAME_CASE_UPPER
+    );
+    Account serviceAccount = new Account(
+      Id = ACC_ID2,
+      Name = ACC_NAME_CASE_LOWER
+    );
+
+    //WHEN - an account is sent to the service
+    ScvAccountMatcher accountMatcher = getAccountMatcher();
+    accountMatcher.existingAccounts = new List<Account>{ existingAccount };
+    List<Account> accountsToCreate = accountMatcher.getRecordsToCreate(
+      new List<Account>{ serviceAccount }
+    );
+    List<ScvResolutionResult> resolutionResults = accountMatcher.getResolutionResults();
+
+    //THEN - the account is matched
+    Assert.areEqual(
+      0,
+      accountsToCreate.size(),
+      'No accounts should be created'
+    );
+    Assert.areEqual(1, resolutionResults.size(), '1 account should be matched');
+    Assert.areEqual(
+      existingAccount.Id,
+      resolutionResults[0].masterCrmId,
+      'The masterCrmId should match the existing account'
+    );
+    Assert.areEqual(
+      serviceAccount.Id,
+      resolutionResults[0].Id,
+      'The Id should match the service account'
+    );
+    Assert.areEqual(
+      0,
+      resolutionResults[0].recordErrors.size(),
+      'No record errors should be returned'
+    );
+  }
+  @IsTest
+  public static void itShouldMatchAccountNameCaseInsenstive8() {
+    //GIVEN - an existing account
+    Account existingAccount = new Account(
+      Id = ACC_ID1,
+      Name = ACC_NAME_CASE_HYBRID
+    );
+    Account serviceAccount = new Account(
+      Id = ACC_ID2,
+      Name = ACC_NAME_CASE_LOWER
+    );
+
+    //WHEN - an account is sent to the service
+    ScvAccountMatcher accountMatcher = getAccountMatcher();
+    accountMatcher.existingAccounts = new List<Account>{ existingAccount };
+    List<Account> accountsToCreate = accountMatcher.getRecordsToCreate(
+      new List<Account>{ serviceAccount }
+    );
+    List<ScvResolutionResult> resolutionResults = accountMatcher.getResolutionResults();
+
+    //THEN - the account is matched
+    Assert.areEqual(
+      0,
+      accountsToCreate.size(),
+      'No accounts should be created'
+    );
+    Assert.areEqual(1, resolutionResults.size(), '1 account should be matched');
+    Assert.areEqual(
+      existingAccount.Id,
+      resolutionResults[0].masterCrmId,
+      'The masterCrmId should match the existing account'
+    );
+    Assert.areEqual(
+      serviceAccount.Id,
+      resolutionResults[0].Id,
+      'The Id should match the service account'
+    );
+    Assert.areEqual(
+      0,
+      resolutionResults[0].recordErrors.size(),
+      'No record errors should be returned'
+    );
+  }
+  @IsTest
+  public static void itShouldMatchAccountNameCaseInsenstive9() {
+    //GIVEN - an existing account
+    Account existingAccount = new Account(
+      Id = ACC_ID1,
+      Name = ACC_NAME_CASE_MIXED
+    );
+    Account serviceAccount = new Account(
+      Id = ACC_ID2,
+      Name = ACC_NAME_CASE_UPPER
+    );
+
+    //WHEN - an account is sent to the service
+    ScvAccountMatcher accountMatcher = getAccountMatcher();
+    accountMatcher.existingAccounts = new List<Account>{ existingAccount };
+    List<Account> accountsToCreate = accountMatcher.getRecordsToCreate(
+      new List<Account>{ serviceAccount }
+    );
+    List<ScvResolutionResult> resolutionResults = accountMatcher.getResolutionResults();
+
+    //THEN - the account is matched
+    Assert.areEqual(
+      0,
+      accountsToCreate.size(),
+      'No accounts should be created'
+    );
+    Assert.areEqual(1, resolutionResults.size(), '1 account should be matched');
+    Assert.areEqual(
+      existingAccount.Id,
+      resolutionResults[0].masterCrmId,
+      'The masterCrmId should match the existing account'
+    );
+    Assert.areEqual(
+      serviceAccount.Id,
+      resolutionResults[0].Id,
+      'The Id should match the service account'
+    );
+    Assert.areEqual(
+      0,
+      resolutionResults[0].recordErrors.size(),
+      'No record errors should be returned'
+    );
+  }
+  @IsTest
+  public static void itShouldMatchAccountNameCaseInsenstive10() {
+    //GIVEN - an existing account
+    Account existingAccount = new Account(
+      Id = ACC_ID1,
+      Name = ACC_NAME_CASE_LOWER
+    );
+    Account serviceAccount = new Account(
+      Id = ACC_ID2,
+      Name = ACC_NAME_CASE_UPPER
+    );
+
+    //WHEN - an account is sent to the service
+    ScvAccountMatcher accountMatcher = getAccountMatcher();
+    accountMatcher.existingAccounts = new List<Account>{ existingAccount };
+    List<Account> accountsToCreate = accountMatcher.getRecordsToCreate(
+      new List<Account>{ serviceAccount }
+    );
+    List<ScvResolutionResult> resolutionResults = accountMatcher.getResolutionResults();
+
+    //THEN - the account is matched
+    Assert.areEqual(
+      0,
+      accountsToCreate.size(),
+      'No accounts should be created'
+    );
+    Assert.areEqual(1, resolutionResults.size(), '1 account should be matched');
+    Assert.areEqual(
+      existingAccount.Id,
+      resolutionResults[0].masterCrmId,
+      'The masterCrmId should match the existing account'
+    );
+    Assert.areEqual(
+      serviceAccount.Id,
+      resolutionResults[0].Id,
+      'The Id should match the service account'
+    );
+    Assert.areEqual(
+      0,
+      resolutionResults[0].recordErrors.size(),
+      'No record errors should be returned'
+    );
+  }
+  @IsTest
+  public static void itShouldMatchAccountNameCaseInsenstive11() {
+    //GIVEN - an existing account
+    Account existingAccount = new Account(
+      Id = ACC_ID1,
+      Name = ACC_NAME_CASE_UPPER
+    );
+    Account serviceAccount = new Account(
+      Id = ACC_ID2,
+      Name = ACC_NAME_CASE_UPPER
+    );
+
+    //WHEN - an account is sent to the service
+    ScvAccountMatcher accountMatcher = getAccountMatcher();
+    accountMatcher.existingAccounts = new List<Account>{ existingAccount };
+    List<Account> accountsToCreate = accountMatcher.getRecordsToCreate(
+      new List<Account>{ serviceAccount }
+    );
+    List<ScvResolutionResult> resolutionResults = accountMatcher.getResolutionResults();
+
+    //THEN - the account is matched
+    Assert.areEqual(
+      0,
+      accountsToCreate.size(),
+      'No accounts should be created'
+    );
+    Assert.areEqual(1, resolutionResults.size(), '1 account should be matched');
+    Assert.areEqual(
+      existingAccount.Id,
+      resolutionResults[0].masterCrmId,
+      'The masterCrmId should match the existing account'
+    );
+    Assert.areEqual(
+      serviceAccount.Id,
+      resolutionResults[0].Id,
+      'The Id should match the service account'
+    );
+    Assert.areEqual(
+      0,
+      resolutionResults[0].recordErrors.size(),
+      'No record errors should be returned'
+    );
+  }
+  @IsTest
+  public static void itShouldMatchAccountNameCaseInsenstive12() {
+    //GIVEN - an existing account
+    Account existingAccount = new Account(
+      Id = ACC_ID1,
+      Name = ACC_NAME_CASE_HYBRID
+    );
+    Account serviceAccount = new Account(
+      Id = ACC_ID2,
+      Name = ACC_NAME_CASE_UPPER
+    );
+
+    //WHEN - an account is sent to the service
+    ScvAccountMatcher accountMatcher = getAccountMatcher();
+    accountMatcher.existingAccounts = new List<Account>{ existingAccount };
+    List<Account> accountsToCreate = accountMatcher.getRecordsToCreate(
+      new List<Account>{ serviceAccount }
+    );
+    List<ScvResolutionResult> resolutionResults = accountMatcher.getResolutionResults();
+
+    //THEN - the account is matched
+    Assert.areEqual(
+      0,
+      accountsToCreate.size(),
+      'No accounts should be created'
+    );
+    Assert.areEqual(1, resolutionResults.size(), '1 account should be matched');
+    Assert.areEqual(
+      existingAccount.Id,
+      resolutionResults[0].masterCrmId,
+      'The masterCrmId should match the existing account'
+    );
+    Assert.areEqual(
+      serviceAccount.Id,
+      resolutionResults[0].Id,
+      'The Id should match the service account'
+    );
+    Assert.areEqual(
+      0,
+      resolutionResults[0].recordErrors.size(),
+      'No record errors should be returned'
+    );
+  }
+  @IsTest
+  public static void itShouldMatchAccountNameCaseInsenstive13() {
+    //GIVEN - an existing account
+    Account existingAccount = new Account(
+      Id = ACC_ID1,
+      Name = ACC_NAME_CASE_MIXED
+    );
+    Account serviceAccount = new Account(
+      Id = ACC_ID2,
+      Name = ACC_NAME_CASE_HYBRID
+    );
+
+    //WHEN - an account is sent to the service
+    ScvAccountMatcher accountMatcher = getAccountMatcher();
+    accountMatcher.existingAccounts = new List<Account>{ existingAccount };
+    List<Account> accountsToCreate = accountMatcher.getRecordsToCreate(
+      new List<Account>{ serviceAccount }
+    );
+    List<ScvResolutionResult> resolutionResults = accountMatcher.getResolutionResults();
+
+    //THEN - the account is matched
+    Assert.areEqual(
+      0,
+      accountsToCreate.size(),
+      'No accounts should be created'
+    );
+    Assert.areEqual(1, resolutionResults.size(), '1 account should be matched');
+    Assert.areEqual(
+      existingAccount.Id,
+      resolutionResults[0].masterCrmId,
+      'The masterCrmId should match the existing account'
+    );
+    Assert.areEqual(
+      serviceAccount.Id,
+      resolutionResults[0].Id,
+      'The Id should match the service account'
+    );
+    Assert.areEqual(
+      0,
+      resolutionResults[0].recordErrors.size(),
+      'No record errors should be returned'
+    );
+  }
+  @IsTest
+  public static void itShouldMatchAccountNameCaseInsenstive14() {
+    //GIVEN - an existing account
+    Account existingAccount = new Account(
+      Id = ACC_ID1,
+      Name = ACC_NAME_CASE_LOWER
+    );
+    Account serviceAccount = new Account(
+      Id = ACC_ID2,
+      Name = ACC_NAME_CASE_HYBRID
+    );
+
+    //WHEN - an account is sent to the service
+    ScvAccountMatcher accountMatcher = getAccountMatcher();
+    accountMatcher.existingAccounts = new List<Account>{ existingAccount };
+    List<Account> accountsToCreate = accountMatcher.getRecordsToCreate(
+      new List<Account>{ serviceAccount }
+    );
+    List<ScvResolutionResult> resolutionResults = accountMatcher.getResolutionResults();
+
+    //THEN - the account is matched
+    Assert.areEqual(
+      0,
+      accountsToCreate.size(),
+      'No accounts should be created'
+    );
+    Assert.areEqual(1, resolutionResults.size(), '1 account should be matched');
+    Assert.areEqual(
+      existingAccount.Id,
+      resolutionResults[0].masterCrmId,
+      'The masterCrmId should match the existing account'
+    );
+    Assert.areEqual(
+      serviceAccount.Id,
+      resolutionResults[0].Id,
+      'The Id should match the service account'
+    );
+    Assert.areEqual(
+      0,
+      resolutionResults[0].recordErrors.size(),
+      'No record errors should be returned'
+    );
+  }
+  @IsTest
+  public static void itShouldMatchAccountNameCaseInsenstive15() {
+    //GIVEN - an existing account
+    Account existingAccount = new Account(
+      Id = ACC_ID1,
+      Name = ACC_NAME_CASE_UPPER
+    );
+    Account serviceAccount = new Account(
+      Id = ACC_ID2,
+      Name = ACC_NAME_CASE_HYBRID
+    );
+
+    //WHEN - an account is sent to the service
+    ScvAccountMatcher accountMatcher = getAccountMatcher();
+    accountMatcher.existingAccounts = new List<Account>{ existingAccount };
+    List<Account> accountsToCreate = accountMatcher.getRecordsToCreate(
+      new List<Account>{ serviceAccount }
+    );
+    List<ScvResolutionResult> resolutionResults = accountMatcher.getResolutionResults();
+
+    //THEN - the account is matched
+    Assert.areEqual(
+      0,
+      accountsToCreate.size(),
+      'No accounts should be created'
+    );
+    Assert.areEqual(1, resolutionResults.size(), '1 account should be matched');
+    Assert.areEqual(
+      existingAccount.Id,
+      resolutionResults[0].masterCrmId,
+      'The masterCrmId should match the existing account'
+    );
+    Assert.areEqual(
+      serviceAccount.Id,
+      resolutionResults[0].Id,
+      'The Id should match the service account'
+    );
+    Assert.areEqual(
+      0,
+      resolutionResults[0].recordErrors.size(),
+      'No record errors should be returned'
+    );
+  }
+  @IsTest
+  public static void itShouldMatchAccountNameCaseInsenstive16() {
+    //GIVEN - an existing account
+    Account existingAccount = new Account(
+      Id = ACC_ID1,
+      Name = ACC_NAME_CASE_HYBRID
+    );
+    Account serviceAccount = new Account(
+      Id = ACC_ID2,
+      Name = ACC_NAME_CASE_HYBRID
+    );
+
+    //WHEN - an account is sent to the service
+    ScvAccountMatcher accountMatcher = getAccountMatcher();
+    accountMatcher.existingAccounts = new List<Account>{ existingAccount };
+    List<Account> accountsToCreate = accountMatcher.getRecordsToCreate(
+      new List<Account>{ serviceAccount }
+    );
+    List<ScvResolutionResult> resolutionResults = accountMatcher.getResolutionResults();
+
+    //THEN - the account is matched
+    Assert.areEqual(
+      0,
+      accountsToCreate.size(),
+      'No accounts should be created'
+    );
+    Assert.areEqual(1, resolutionResults.size(), '1 account should be matched');
+    Assert.areEqual(
+      existingAccount.Id,
+      resolutionResults[0].masterCrmId,
+      'The masterCrmId should match the existing account'
+    );
+    Assert.areEqual(
+      serviceAccount.Id,
+      resolutionResults[0].Id,
+      'The Id should match the service account'
+    );
+    Assert.areEqual(
+      0,
+      resolutionResults[0].recordErrors.size(),
+      'No record errors should be returned'
+    );
+  }
+
+  @IsTest
+  public static void itShouldPreserveAccountNameCase() {
+    //GIVEN - a service account
+    Account serviceAccount = new Account(
+      Id = ACC_ID2,
+      Name = ACC_NAME_CASE_HYBRID
+    );
+
+    //WHEN - an account is sent to the service
+    ScvAccountMatcher accountMatcher = getAccountMatcher();
+    List<Account> accountsToCreate = accountMatcher.getRecordsToCreate(
+      new List<Account>{ serviceAccount }
+    );
+    List<ScvResolutionResult> resolutionResults = accountMatcher.getResolutionResults();
+
+    //THEN - the account is matched
+    Assert.areEqual(1, accountsToCreate.size(), '1 account should be created');
+    Assert.areEqual(
+      0,
+      resolutionResults.size(),
+      '0 accounts should be matched'
+    );
+    Assert.areEqual(
+      ACC_NAME_CASE_HYBRID,
+      accountsToCreate[0].Name,
+      'The original account name capitalisation should be preserved throughout the matching process'
     );
   }
 

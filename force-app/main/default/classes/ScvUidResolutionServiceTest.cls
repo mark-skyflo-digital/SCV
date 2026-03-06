@@ -362,6 +362,7 @@ public with sharing class ScvUidResolutionServiceTest {
     List<ScvResolutionResult> results = surs.getResolvedUids(sourceAccs);
 
     //THEN - the resolution result should be fully populated
+    Assert.areEqual(1, results.size(), '1 result is expected');
     ScvResolutionResult result = results[0];
     Assert.areEqual(ACC_ID1, result.Id, 'The correct Id should be returned');
     Assert.isNotNull(result.masterCrmId, 'The masterCrmId should be populated');
