@@ -10,7 +10,9 @@ global class ScvRecordError {
     Type.NO_CON_NAME => 'No Contact Last Name supplied',
     Type.NO_CON_EMAIL => 'No Contact Email supplied',
     Type.DUPE_EMAIL => 'Duplicate Email supplied',
-    Type.NO_CON_PARENT => 'No Contact Parent Account could be resolved'
+    Type.NO_CON_PARENT => 'No Contact Parent Account could be resolved',
+    Type.REC_VAL_MULTI => 'Multiple required record fields missing',
+    Type.REC_GEN_ERROR => 'General record validation error, see error fields for details of missing required fields'
   };
 
   public ScvRecordError(
@@ -30,7 +32,9 @@ global class ScvRecordError {
     NO_CON_PARENT,
     DUPE_ACC_NAME,
     DUPE_COMP_NUM,
-    DUPE_EMAIL
+    DUPE_EMAIL,
+    REC_VAL_MULTI,
+    REC_GEN_ERROR
   }
 
   //ERROR PARSING
@@ -70,6 +74,23 @@ global class ScvRecordError {
         ScvRecordError.CUSTOM_ERROR_CODE_TO_MSG.get(customErrorCode),
         String.valueOf(customErrorCode),
         errorFields
+      )
+    };
+  }
+
+  public static List<ScvRecordError> parseErrors(
+    ScvRecordError.Type customErrorCode,
+    List<SObjectField> errorFields
+  ) {
+    List<String> errorFieldsStr = new List<String>();
+    for (SObjectField field : errorFields) {
+      errorFieldsStr.add(field.toString());
+    }
+    return new List<ScvRecordError>{
+      new ScvRecordError(
+        ScvRecordError.CUSTOM_ERROR_CODE_TO_MSG.get(customErrorCode),
+        String.valueOf(customErrorCode),
+        errorFieldsStr
       )
     };
   }
