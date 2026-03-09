@@ -1,4 +1,4 @@
-public with sharing class ScvAccountValidator implements ScvRecordValidator {
+public with sharing class ScvAccountValidatorV1 implements ScvRecordValidator {
   private List<ScvResolutionResult> resolutionResult {
     get {
       if (this.resolutionResult == null) {

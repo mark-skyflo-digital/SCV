@@ -24,7 +24,7 @@ global with sharing class ScvAccountsDev {
 
     //Get canonical results
     List<ScvResolutionResult> canonicalResults = new ScvUidResolutionService(
-        new ScvAccountValidator(),
+        getScvRecordValidator(),
         new ScvAccountMatcher(),
         new ScvAccountSelector()
       )
@@ -79,7 +79,7 @@ global with sharing class ScvAccountsDev {
         new ResponseDto(
           canonicalResult.Id,
           canonicalResult.resolvedRecordUid,
-          sourceRecordIdToRetryAttempts.get(canonicalResult.Id) +
+          (sourceRecordIdToRetryAttempts.get(canonicalResult.Id) ?? 0.0) +
           1.0, //increment attempts
           canonicalResult.masterCrmId,
           canonicalResult.recordErrors
@@ -119,10 +119,13 @@ global with sharing class ScvAccountsDev {
       rDto.Company_Registration_Number_c = (String) record.get(
         'Company_Registration_Number__c'
       );
-      //Error handling field
+      //Error handling fields
       rDto.SCV_UID_Resolution_Attempts_c = Integer.valueOf(
         (Decimal) record.get('SCV_UID_Resolution_Attempts__c')
       ) ?? 0;
+      rDto.SCV_UID_Resolution_Retry_c = (Boolean) record.get(
+        'SCV_UID_Resolution_Retry__c'
+      ) ?? false;
       result.add(rDto);
     }
 
@@ -141,6 +144,16 @@ global with sharing class ScvAccountsDev {
     return request;
   }
 
+  private static ScvRecordValidator getScvRecordValidator() {
+    return new ScvGenericValidator(
+      Account.SObjectType,
+      Account.Name,
+      new Set<SObjectField>{ Account.Name },
+      new Map<SObjectField, ScvRecordError.Type>{
+        Account.Name => ScvRecordError.Type.NO_ACC_NAME
+      }
+    );
+  }
   //
 
   //DTOs

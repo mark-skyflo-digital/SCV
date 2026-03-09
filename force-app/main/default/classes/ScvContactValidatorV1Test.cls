@@ -1,5 +1,5 @@
 @IsTest
-public with sharing class ScvContactValidatorTest {
+public with sharing class ScvContactValidatorV1Test {
   @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
   private static final string CONTACT_ID1 = '003Pt00000VyG0HIAV';
   @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
@@ -22,7 +22,7 @@ public with sharing class ScvContactValidatorTest {
     );
 
     //WHEN
-    ScvContactValidator validator = new ScvContactValidator();
+    ScvContactValidatorV1 validator = new ScvContactValidatorV1();
     List<Contact> validContacts = validator.getValidRecords(
       new List<Contact>{ contact }
     );
@@ -41,7 +41,7 @@ public with sharing class ScvContactValidatorTest {
     Contact contact = new Contact(Id = CONTACT_ID1);
 
     //WHEN
-    ScvContactValidator validator = new ScvContactValidator();
+    ScvContactValidatorV1 validator = new ScvContactValidatorV1();
     List<Contact> validContacts = validator.getValidRecords(
       new List<Contact>{ contact }
     );
@@ -60,7 +60,7 @@ public with sharing class ScvContactValidatorTest {
     Contact contact = new Contact(Id = CONTACT_ID1, LastName = CONTACT_NAME1);
 
     //WHEN
-    ScvContactValidator validator = new ScvContactValidator();
+    ScvContactValidatorV1 validator = new ScvContactValidatorV1();
     List<Contact> validContacts = validator.getValidRecords(
       new List<Contact>{ contact }
     );
@@ -118,7 +118,7 @@ public with sharing class ScvContactValidatorTest {
     );
 
     //WHEN
-    ScvContactValidator validator = new ScvContactValidator();
+    ScvContactValidatorV1 validator = new ScvContactValidatorV1();
     List<Contact> validContacts = validator.getValidRecords(
       new List<Contact>{ contact }
     );
@@ -219,7 +219,7 @@ public with sharing class ScvContactValidatorTest {
     Set<String> expectedValidationFailures2 = new Set<String>{ 'Email__c' };
 
     //WHEN
-    ScvContactValidator validator = new ScvContactValidator();
+    ScvContactValidatorV1 validator = new ScvContactValidatorV1();
     List<Contact> validContacts = validator.getValidRecords(
       new List<Contact>{ con1, con2 }
     );
@@ -357,7 +357,9 @@ public with sharing class ScvContactValidatorTest {
     };
 
     //WHEN
-    ScvContactValidator validator = new ScvContactValidator(customValidation);
+    ScvContactValidatorV1 validator = new ScvContactValidatorV1(
+      customValidation
+    );
     List<Contact> validContacts = validator.getValidRecords(
       new List<Contact>{ con1, con2, con3, con4 }
     );
@@ -513,13 +515,13 @@ public with sharing class ScvContactValidatorTest {
   }
 
   //UTILS
-  private static ScvContactValidator getContactValidator() {
-    return new ScvContactValidator();
+  private static ScvContactValidatorV1 getContactValidator() {
+    return new ScvContactValidatorV1();
   }
 
-  private static ScvContactValidator getContactValidator(
+  private static ScvContactValidatorV1 getContactValidator(
     Set<SObjectField> fieldsToValidate
   ) {
-    return new ScvContactValidator(fieldsToValidate);
+    return new ScvContactValidatorV1(fieldsToValidate);
   }
 }

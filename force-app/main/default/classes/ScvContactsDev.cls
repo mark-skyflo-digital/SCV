@@ -23,7 +23,7 @@ global with sharing class ScvContactsDev {
     System.debug('parsedCanonicalRecords: ' + parsedCanonicalRecords);
 
     List<ScvResolutionResult> canonicalResults = new ScvUidResolutionService(
-        new ScvContactValidator(),
+        getScvRecordValidator(),
         new ScvContactMatcher(sourceRecordIdToParentUid),
         new ScvContactSelector()
       )
@@ -96,8 +96,8 @@ global with sharing class ScvContactsDev {
         new ResponseDto(
           canonicalResult.Id,
           canonicalResult.resolvedRecordUid,
-          sourceRecordIdToRetryAttempts.get(canonicalResult.Id) +
-          1, //increment attempts
+          (sourceRecordIdToRetryAttempts.get(canonicalResult.Id) ?? 0.0) +
+          1.0, //increment attempts
           canonicalResult.masterCrmId,
           canonicalResult.recordErrors
         )
@@ -133,10 +133,13 @@ global with sharing class ScvContactsDev {
           );
         }
       }
-      //Error handling field
+      ///Error-handling fields
       rDto.SCV_UID_Resolution_Attempts_c = Integer.valueOf(
         (Decimal) record.get('SCV_UID_Resolution_Attempts__c')
       ) ?? 0;
+      rDto.SCV_UID_Resolution_Retry_c = (Boolean) record.get(
+        'SCV_UID_Resolution_Retry__c'
+      ) ?? false;
 
       result.add(rDto);
     }
@@ -153,6 +156,18 @@ global with sharing class ScvContactsDev {
       request.records = new List<Object>();
     }
     return request;
+  }
+
+  private static ScvRecordValidator getScvRecordValidator() {
+    return new ScvGenericValidator(
+      Contact.SObjectType,
+      Contact.Email__c,
+      new Set<SObjectField>{ Contact.LastName, Contact.Email__c },
+      new Map<SObjectField, ScvRecordError.Type>{
+        Contact.Email__c => ScvRecordError.Type.NO_CON_EMAIL,
+        Contact.LastName => ScvRecordError.Type.NO_CON_NAME
+      }
+    );
   }
   //
 
@@ -172,6 +187,7 @@ global with sharing class ScvContactsDev {
     public String LastName;
     public String Email1_c;
     public String Salutation;
+    public Map<String, String> Account;
     public Boolean SCV_UID_Resolution_Retry_c;
     public Integer SCV_UID_Resolution_Attempts_c {
       get {
@@ -184,7 +200,6 @@ global with sharing class ScvContactsDev {
         }
       }
     }
-    public Map<String, String> Account;
   }
 
   global class SObjectAttributesDto {

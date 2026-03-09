@@ -21,7 +21,7 @@ global with sharing class ScvContactsV1Rest {
     System.debug('parsedCanonicalRecords: ' + parsedCanonicalRecords);
 
     List<ScvResolutionResult> canonicalResults = new ScvUidResolutionService(
-        new ScvContactValidator(),
+        getScvRecordValidator(),
         new ScvContactMatcher(sourceRecordIdToParentUid),
         new ScvContactSelector()
       )
@@ -137,6 +137,18 @@ global with sharing class ScvContactsV1Rest {
       request.records = new List<Object>();
     }
     return request;
+  }
+
+  private static ScvRecordValidator getScvRecordValidator() {
+    return new ScvGenericValidator(
+      Contact.SObjectType,
+      Contact.Email__c,
+      new Set<SObjectField>{ Contact.LastName, Contact.Email__c },
+      new Map<SObjectField, ScvRecordError.Type>{
+        Contact.Email__c => ScvRecordError.Type.NO_CON_EMAIL,
+        Contact.LastName => ScvRecordError.Type.NO_CON_NAME
+      }
+    );
   }
   //
 

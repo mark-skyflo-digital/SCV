@@ -603,7 +603,7 @@ public with sharing class ScvUidResolutionServiceTest {
     ScvUidResolutionService surs;
 
     surs = new ScvUidResolutionService(
-      new ScvAccountValidator(),
+      getScvRecordValidatorAccount(),
       new ScvAccountMatcher(),
       new ScvAccountSelector()
     );
@@ -613,10 +613,33 @@ public with sharing class ScvUidResolutionServiceTest {
     Map<String, String> sourceRecordIdToParentUid
   ) {
     ScvUidResolutionService surs = new ScvUidResolutionService(
-      new ScvContactValidator(),
+      getScvRecordValidatorContact(),
       new ScvContactMatcher(sourceRecordIdToParentUid),
       new ScvContactSelector()
     );
     return surs;
+  }
+
+  private static ScvRecordValidator getScvRecordValidatorAccount() {
+    return new ScvGenericValidator(
+      Account.SObjectType,
+      Account.Name,
+      new Set<SObjectField>{ Account.Name },
+      new Map<SObjectField, ScvRecordError.Type>{
+        Account.Name => ScvRecordError.Type.NO_ACC_NAME
+      }
+    );
+  }
+
+  private static ScvRecordValidator getScvRecordValidatorContact() {
+    return new ScvGenericValidator(
+      Contact.SObjectType,
+      Contact.Email__c,
+      new Set<SObjectField>{ Contact.LastName, Contact.Email__c },
+      new Map<SObjectField, ScvRecordError.Type>{
+        Contact.Email__c => ScvRecordError.Type.NO_CON_EMAIL,
+        Contact.LastName => ScvRecordError.Type.NO_CON_NAME
+      }
+    );
   }
 }

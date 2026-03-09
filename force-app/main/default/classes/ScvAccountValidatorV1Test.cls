@@ -1,5 +1,5 @@
 @IsTest
-public with sharing class ScvAccountValidatorTest {
+public with sharing class ScvAccountValidatorV1Test {
   @SuppressWarnings('PMD.AvoidHardcodingId')
   private static final Id ACC_ID1 = '001Pt00000ADuYyIAL';
   @SuppressWarnings('PMD.AvoidHardcodingId')
@@ -15,7 +15,7 @@ public with sharing class ScvAccountValidatorTest {
     };
 
     //WHEN - getValidAccounts is called
-    ScvAccountValidator validator = new ScvAccountValidator();
+    ScvAccountValidatorV1 validator = new ScvAccountValidatorV1();
     List<Account> validAccs = validator.getValidRecords(accs);
 
     //THEN - the valid account should be returned
@@ -33,7 +33,7 @@ public with sharing class ScvAccountValidatorTest {
     };
 
     //WHEN - getValidAccounts is called
-    ScvAccountValidator validator = new ScvAccountValidator();
+    ScvAccountValidatorV1 validator = new ScvAccountValidatorV1();
     List<Account> validAccs = validator.getValidRecords(accs);
 
     //THEN - the invalid account should not be returned
@@ -51,7 +51,7 @@ public with sharing class ScvAccountValidatorTest {
     List<Account> accs = new List<Account>{ new Account(Id = ACC_ID1) };
 
     //WHEN - getValidAccounts is called
-    ScvAccountValidator validator = new ScvAccountValidator();
+    ScvAccountValidatorV1 validator = new ScvAccountValidatorV1();
     List<Account> validAccs = validator.getValidRecords(accs);
 
     //THEN

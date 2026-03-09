@@ -1,12 +1,8 @@
-public with sharing class ScvContactValidator implements ScvRecordValidator {
-  private static final SObjectField RECORD_IDENTIFIER_FIELD = Contact.Email__c;
-  private static final Set<SObjectField> MANDATORY_FIELDS = new Set<SObjectField>{
-    Contact.LastName
-  };
-  private static final Map<SObjectField, ScvRecordError.Type> FIELD_TO_ERROR_TYPE = new Map<SObjectField, ScvRecordError.Type>{
-    Contact.Email__c => ScvRecordError.Type.NO_CON_EMAIL,
-    Contact.LastName => ScvRecordError.Type.NO_CON_NAME
-  };
+public with sharing class ScvGenericValidator implements ScvRecordValidator {
+  private SObjectType sObjectType;
+  private SObjectField recordIdentifierField;
+  private Map<SObjectField, ScvRecordError.Type> fieldToErrorType;
+
   private List<ScvResolutionResult> resolutionResult {
     get {
       if (this.resolutionResult == null) {
@@ -17,40 +13,41 @@ public with sharing class ScvContactValidator implements ScvRecordValidator {
     private set;
   }
   @TestVisible
-  private Set<SObjectField> fieldsToValidate;
+  private Set<SObjectField> fieldsToValidate = new Set<SObjectField>();
 
-  public ScvContactValidator() {
-    this.fieldsToValidate = new Set<SObjectField>();
-    this.fieldsToValidate.add(RECORD_IDENTIFIER_FIELD);
-    this.fieldsToValidate.addAll(MANDATORY_FIELDS);
-  }
-
-  public ScvContactValidator(Set<SObjectField> fieldsToValidate) {
-    this.fieldsToValidate = fieldsToValidate;
-    this.fieldsToValidate.add(RECORD_IDENTIFIER_FIELD);
-    this.fieldsToValidate.addAll(MANDATORY_FIELDS);
+  public ScvGenericValidator(
+    SObjectType sobjectType,
+    SObjectField recordIdentifierField,
+    Set<SObjectField> mandatoryFields,
+    Map<SObjectField, ScvRecordError.Type> fieldToErrorType
+  ) {
+    this.sObjectType = sobjectType;
+    this.recordIdentifierField = recordIdentifierField;
+    this.fieldsToValidate.add(recordIdentifierField);
+    this.fieldsToValidate.addAll(mandatoryFields);
+    this.fieldToErrorType = fieldToErrorType;
   }
 
   @SuppressWarnings('PMD.EmptyIfStmt,PMD.EmptyStatementBlock')
-  public List<Contact> getValidRecords(List<Contact> recordsToValidate) {
-    List<Contact> validContacts = new List<Contact>();
+  public List<SObject> getValidRecords(List<SObject> recordsToValidate) {
+    List<SObject> validRecords = new List<SObject>();
 
-    for (Contact c : recordsToValidate) {
-      if (c.Id == null) {
+    for (SObject rec : recordsToValidate) {
+      if (rec.Id == null) {
         //we can't tie this failure back to a specific record
         //TODO - decide if a generic error should be created
         continue;
       }
       Set<SObjectField> fieldErrors = new Set<SObjectField>();
       for (SObjectField field : this.fieldsToValidate) {
-        if (c?.get(field) == null || c?.get(field) == '') {
+        if (rec?.get(field) == null || rec?.get(field) == '') {
           //validation failure - a validation field has not been supplied
           fieldErrors.add(field);
         }
       }
       if (fieldErrors.isEmpty()) {
         //A valid record for further processing
-        validContacts.add(c);
+        validRecords.add(rec);
         continue;
       } else {
         //Create an error resolution result
@@ -60,7 +57,7 @@ public with sharing class ScvContactValidator implements ScvRecordValidator {
         ScvRecordError.Type errorType = getErrorType(fieldErrorsList);
         this.resolutionResult.add(
           new ScvResolutionResult(
-            c.Id, // source system record id
+            rec.Id, // source system record id
             '', // No UID as failure
             '', // No masterCrmId as failure
             ScvRecordError.parseErrors(errorType, fieldErrorsList)
@@ -68,7 +65,7 @@ public with sharing class ScvContactValidator implements ScvRecordValidator {
         );
       }
     }
-    return validContacts;
+    return validRecords;
   }
 
   public List<ScvResolutionResult> getResolutionResults() {
@@ -76,20 +73,21 @@ public with sharing class ScvContactValidator implements ScvRecordValidator {
   }
 
   public SObjectType getSObjectType() {
-    return Contact.SObjectType;
+    return this.sObjectType;
   }
 
   public String getRecordIdentifierField() {
-    return RECORD_IDENTIFIER_FIELD.toString();
+    return this.recordIdentifierField.toString();
   }
 
   @TestVisible
   private ScvRecordError.Type getErrorType(List<SObjectField> fieldErrors) {
     ScvRecordError.Type result = ScvRecordError.Type.REC_GEN_ERROR;
     if (
-      fieldErrors.size() == 1 && FIELD_TO_ERROR_TYPE.containsKey(fieldErrors[0])
+      fieldErrors.size() == 1 &&
+      this.fieldToErrorType.containsKey(fieldErrors[0])
     ) {
-      result = FIELD_TO_ERROR_TYPE.get(fieldErrors[0]);
+      result = this.fieldToErrorType.get(fieldErrors[0]);
     } else if (fieldErrors.size() > 1) {
       result = ScvRecordError.Type.REC_VAL_MULTI;
     }

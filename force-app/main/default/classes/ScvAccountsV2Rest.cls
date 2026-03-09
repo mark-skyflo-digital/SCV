@@ -24,7 +24,7 @@ global with sharing class ScvAccountsV2Rest {
 
     //Get canonical results
     List<ScvResolutionResult> canonicalResults = new ScvUidResolutionService(
-        new ScvAccountValidator(),
+        getScvRecordValidator(),
         new ScvAccountMatcher(),
         new ScvAccountSelector()
       )
@@ -144,6 +144,16 @@ global with sharing class ScvAccountsV2Rest {
     return request;
   }
 
+  private static ScvRecordValidator getScvRecordValidator() {
+    return new ScvGenericValidator(
+      Account.SObjectType,
+      Account.Name,
+      new Set<SObjectField>{ Account.Name },
+      new Map<SObjectField, ScvRecordError.Type>{
+        Account.Name => ScvRecordError.Type.NO_ACC_NAME
+      }
+    );
+  }
   //
 
   //DTOs
