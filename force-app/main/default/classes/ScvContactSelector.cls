@@ -5,7 +5,7 @@ public with sharing class ScvContactSelector implements ScvRecordSelector {
   public List<Contact> getCreatedRecords(Set<Id> createdRecordIds) {
     return this.createdRecords ??
       [
-        SELECT Id, Email, SCV_UID__c
+        SELECT Id, Email, Email__c, SCV_UID__c
         FROM Contact
         WHERE Id IN :createdRecordIds
         WITH USER_MODE
