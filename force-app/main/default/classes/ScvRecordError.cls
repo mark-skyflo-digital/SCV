@@ -8,7 +8,7 @@ global class ScvRecordError {
     Type.NO_ACC_NAME => 'No Account Name supplied',
     Type.DUPE_COMP_NUM => 'Duplicate Company_Registration_Number__c/AccountNumber supplied',
     Type.NO_CON_NAME => 'No Contact Last Name supplied',
-    Type.NO_CON_EMAIL => 'No Contact Email supplied',
+    Type.NO_CON_EMAIL => 'Email is required',
     Type.DUPE_EMAIL => 'Duplicate Email supplied',
     Type.NO_CON_PARENT => 'No Contact Parent Account could be resolved',
     Type.REC_VAL_MULTI => 'Multiple required record fields missing',
