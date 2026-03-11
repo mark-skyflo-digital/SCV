@@ -41,7 +41,11 @@ public with sharing class ScvContactsV2RestTest {
     CONTACT_ID2 +
     '",  "recordErrors" : [ ]}, {  "Id" : "' +
     CONTACT_ID3 +
-    '",  "SCV_UID__c" : "","SCV_UID_Resolution_Retry__c": false, "SCV_UID_Resolution_Attempts__c": 0.0,  "masterCrmId" : "",  "recordErrors" : [ {    "errorStatusCode" : "NO_CON_EMAIL",   "errorMessage" : "No Contact Email supplied",    "errorFields" : [ "Email" ]  } ]}, {  "Id" : "' +
+    '",  "SCV_UID__c" : "","SCV_UID_Resolution_Retry__c": false, "SCV_UID_Resolution_Attempts__c": 0.0,  "masterCrmId" : "",  "recordErrors" : [ {    "errorStatusCode" : "NO_CON_EMAIL",   "errorMessage" : "' +
+    ScvRecordError.CUSTOM_ERROR_CODE_TO_MSG.get(
+      ScvRecordError.Type.NO_CON_EMAIL
+    ) +
+    '",    "errorFields" : [ "Email" ]  } ]}, {  "Id" : "' +
     CONTACT_ID4 +
     '",  "SCV_UID__c" : "' +
     CONTACT_UID2 +

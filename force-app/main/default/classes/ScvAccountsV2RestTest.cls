@@ -62,7 +62,12 @@ public with sharing class ScvAccountsV2RestTest {
     '","Name": "' +
     ACC_NAME5 +
     '"  }]';
-  private static final String EXPECTED_SERIALIZED_RESPONSE = '[{"Id":"001RR000011KNed111","SCV_UID__c":"UID-1234","SCV_UID_Resolution_Retry__c":false,"SCV_UID_Resolution_Attempts__c":1.0,"masterCrmId":"001RR000011Z6rR222","recordErrors":[]},{"Id":"001RR000011Z6rR555","SCV_UID__c":"","SCV_UID_Resolution_Retry__c":false,"SCV_UID_Resolution_Attempts__c":1.0,"masterCrmId":"","recordErrors":[{"errorStatusCode":"NO_CON_EMAIL","errorMessage":"NoContactEmailsupplied","errorFields":["Email"]}]},{"Id":"001RR000011Z6rR333","SCV_UID__c":"UID-2345","SCV_UID_Resolution_Retry__c":false,"SCV_UID_Resolution_Attempts__c":1.0,"masterCrmId":"001RR000011Z6rR444","recordErrors":[]}]';
+  private static final String EXPECTED_SERIALIZED_RESPONSE =
+    '[{"Id":"001RR000011KNed111","SCV_UID__c":"UID-1234","SCV_UID_Resolution_Retry__c":false,"SCV_UID_Resolution_Attempts__c":1.0,"masterCrmId":"001RR000011Z6rR222","recordErrors":[]},{"Id":"001RR000011Z6rR555","SCV_UID__c":"","SCV_UID_Resolution_Retry__c":false,"SCV_UID_Resolution_Attempts__c":1.0,"masterCrmId":"","recordErrors":[{"errorStatusCode":"NO_CON_EMAIL","errorMessage":"' +
+    ScvRecordError.CUSTOM_ERROR_CODE_TO_MSG.get(
+      ScvRecordError.Type.NO_CON_EMAIL
+    ) +
+    '","errorFields":["Email"]}]},{"Id":"001RR000011Z6rR333","SCV_UID__c":"UID-2345","SCV_UID_Resolution_Retry__c":false,"SCV_UID_Resolution_Attempts__c":1.0,"masterCrmId":"001RR000011Z6rR444","recordErrors":[]}]';
 
   @IsTest
   public static void itShouldParseRequest() {
