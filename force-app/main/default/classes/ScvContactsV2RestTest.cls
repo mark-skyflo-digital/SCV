@@ -61,9 +61,7 @@ public with sharing class ScvContactsV2RestTest {
     );
 
     //WHEN
-    ScvContactsV2Rest.RequestDto request = ScvContactsV2Rest.parseRequest(
-      wrapper
-    );
+    ScvCommonRest.RequestDto request = ScvContactsV2Rest.parseRequest(wrapper);
 
     //THEN
     Assert.areEqual(2, request.totalSize, 'totalSize should be 2');
@@ -79,9 +77,7 @@ public with sharing class ScvContactsV2RestTest {
     );
 
     //WHEN
-    ScvContactsV2Rest.RequestDto request = ScvContactsV2Rest.parseRequest(
-      wrapper
-    );
+    ScvCommonRest.RequestDto request = ScvContactsV2Rest.parseRequest(wrapper);
 
     //THEN
     Assert.areEqual(0, request.totalSize, '0 records should be parsed');
@@ -93,7 +89,7 @@ public with sharing class ScvContactsV2RestTest {
   @IsTest
   public static void itShouldParseRequestRecords() {
     //GIVEN
-    ScvContactsV2Rest.RequestDto request = new ScvContactsV2Rest.RequestDto();
+    ScvCommonRest.RequestDto request = new ScvCommonRest.RequestDto();
     request.totalSize = 2;
     request.done = true;
     request.records = (List<Object>) JSON.deserializeUntyped(RAW_RECORDS1);
@@ -260,7 +256,7 @@ public with sharing class ScvContactsV2RestTest {
   @IsTest
   public static void itShouldParseRequestRecords_noRecords() {
     //GIVEN
-    ScvContactsV2Rest.RequestDto request = new ScvContactsV2Rest.RequestDto();
+    ScvCommonRest.RequestDto request = new ScvCommonRest.RequestDto();
     request.totalSize = 6;
     request.done = true;
     request.records = (List<Object>) JSON.deserializeUntyped(RAW_RECORDS2);
@@ -426,8 +422,8 @@ public with sharing class ScvContactsV2RestTest {
     );
 
     //WHEN
-    ScvContactsV2Rest.sourceRecordIdToRetryAttempts = sourceRecordIdToRetryAttempts;
-    List<ScvContactsV2Rest.ResponseDto> responseDtos = ScvContactsV2Rest.getResult(
+    ScvCommonRest.sourceRecordIdToRetryAttempts = sourceRecordIdToRetryAttempts;
+    List<ScvCommonRest.ResponseDto> responseDtos = ScvContactsV2Rest.getResult(
       canonicalResults
     );
 
@@ -538,7 +534,7 @@ public with sharing class ScvContactsV2RestTest {
   @IsTest
   public static void itShouldSerializeResponse() {
     //GIVEN a list of ResponseDtos
-    ScvContactsV2Rest.ResponseDto responseDto1 = new ScvContactsV2Rest.ResponseDto(
+    ScvCommonRest.ResponseDto responseDto1 = new ScvCommonRest.ResponseDto(
       CONTACT_ID1,
       CONTACT_UID1,
       0.0,
@@ -546,7 +542,7 @@ public with sharing class ScvContactsV2RestTest {
       new List<ScvRecordError>()
     );
 
-    ScvContactsV2Rest.ResponseDto responseDto2 = new ScvContactsV2Rest.ResponseDto(
+    ScvCommonRest.ResponseDto responseDto2 = new ScvCommonRest.ResponseDto(
       CONTACT_ID3,
       '',
       0.0,
@@ -562,7 +558,7 @@ public with sharing class ScvContactsV2RestTest {
       }
     );
 
-    ScvContactsV2Rest.ResponseDto responseDto3 = new ScvContactsV2Rest.ResponseDto(
+    ScvCommonRest.ResponseDto responseDto3 = new ScvCommonRest.ResponseDto(
       CONTACT_ID4,
       CONTACT_UID2,
       0.0,
@@ -572,7 +568,7 @@ public with sharing class ScvContactsV2RestTest {
 
     //WHEN
     String serializedResponse = ScvContactsV2Rest.serializeResponse(
-      new List<ScvContactsV2Rest.ResponseDto>{
+      new List<ScvCommonRest.ResponseDto>{
         responseDto1,
         responseDto2,
         responseDto3
@@ -607,9 +603,9 @@ public with sharing class ScvContactsV2RestTest {
     Test.stopTest();
 
     //THEN
-    List<ScvContactsV2Rest.ResponseDto> responseDtos = (List<ScvContactsV2Rest.ResponseDto>) JSON.deserialize(
+    List<ScvCommonRest.ResponseDto> responseDtos = (List<ScvCommonRest.ResponseDto>) JSON.deserialize(
       result,
-      List<ScvContactsV2Rest.ResponseDto>.class
+      List<ScvCommonRest.ResponseDto>.class
     );
     Assert.areEqual(2, responseDtos.size(), '2 results should be returned');
     Assert.isTrue(
