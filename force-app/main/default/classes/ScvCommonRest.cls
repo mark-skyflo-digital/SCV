@@ -142,6 +142,16 @@ global abstract class ScvCommonRest {
           }
         );
       }
+      when 'Account' {
+        result = new ScvGenericValidator(
+          Account.SObjectType,
+          Account.Name,
+          new Set<SObjectField>{ Account.Name },
+          new Map<SObjectField, ScvRecordError.Type>{
+            Account.Name => ScvRecordError.Type.NO_ACC_NAME
+          }
+        );
+      }
     }
     return result;
   }

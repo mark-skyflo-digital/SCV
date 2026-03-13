@@ -77,9 +77,7 @@ public with sharing class ScvAccountsV2RestTest {
     );
 
     //WHEN
-    ScvAccountsV2Rest.RequestDto request = ScvAccountsV2Rest.parseRequest(
-      wrapper
-    );
+    ScvCommonRest.RequestDto request = ScvAccountsV2Rest.parseRequest(wrapper);
 
     //THEN
     Assert.areEqual(6, request.totalSize, 'totalSize should be 6');
@@ -95,9 +93,7 @@ public with sharing class ScvAccountsV2RestTest {
     );
 
     //WHEN
-    ScvAccountsV2Rest.RequestDto request = ScvAccountsV2Rest.parseRequest(
-      wrapper
-    );
+    ScvCommonRest.RequestDto request = ScvAccountsV2Rest.parseRequest(wrapper);
 
     //THEN
     Assert.areEqual(0, request.totalSize, '0 records should be parsed');
@@ -108,7 +104,7 @@ public with sharing class ScvAccountsV2RestTest {
   @IsTest
   public static void itShouldParseRequestRecords() {
     //GIVEN
-    ScvAccountsV2Rest.RequestDto request = new ScvAccountsV2Rest.RequestDto();
+    ScvCommonRest.RequestDto request = new ScvCommonRest.RequestDto();
     request.totalSize = 6;
     request.done = true;
     request.records = (List<Object>) JSON.deserializeUntyped(RAW_RECORDS1);
@@ -168,7 +164,7 @@ public with sharing class ScvAccountsV2RestTest {
   @IsTest
   public static void itShouldParseRequestRecords_noRecords() {
     //GIVEN
-    ScvAccountsV2Rest.RequestDto request = new ScvAccountsV2Rest.RequestDto();
+    ScvCommonRest.RequestDto request = new ScvCommonRest.RequestDto();
     request.totalSize = 6;
     request.done = true;
     request.records = (List<Object>) JSON.deserializeUntyped(RAW_RECORDS2);
@@ -203,7 +199,7 @@ public with sharing class ScvAccountsV2RestTest {
     recordDtos.add(record3);
 
     //WHEN
-    List<Account> accs = ScvAccountsV2Rest.parseAccounts(recordDtos);
+    List<Account> accs = ScvAccountsV2Rest.parseRecords(recordDtos);
 
     //THEN
     Assert.areEqual(3, accs.size(), '3 records should be parsed and mapped');
@@ -276,7 +272,7 @@ public with sharing class ScvAccountsV2RestTest {
     );
 
     //WHEN
-    List<ScvAccountsV2Rest.ResponseDto> responseDtos = ScvAccountsV2Rest.getResult(
+    List<ScvCommonRest.ResponseDto> responseDtos = ScvCommonRest.getResult(
       canonicalResults
     );
 
@@ -360,7 +356,7 @@ public with sharing class ScvAccountsV2RestTest {
   @IsTest
   public static void itShouldSerializeResponse() {
     //GIVEN a list of ResponseDtos
-    ScvAccountsV2Rest.ResponseDto responseDto1 = new ScvAccountsV2Rest.ResponseDto(
+    ScvCommonRest.ResponseDto responseDto1 = new ScvCommonRest.ResponseDto(
       ACC_ID1,
       ACC_UID1,
       1.0,
@@ -368,7 +364,7 @@ public with sharing class ScvAccountsV2RestTest {
       new List<ScvRecordError>()
     );
 
-    ScvAccountsV2Rest.ResponseDto responseDto2 = new ScvAccountsV2Rest.ResponseDto(
+    ScvCommonRest.ResponseDto responseDto2 = new ScvCommonRest.ResponseDto(
       ACC_ID5,
       '',
       1.0,
@@ -384,7 +380,7 @@ public with sharing class ScvAccountsV2RestTest {
       }
     );
 
-    ScvAccountsV2Rest.ResponseDto responseDto3 = new ScvAccountsV2Rest.ResponseDto(
+    ScvCommonRest.ResponseDto responseDto3 = new ScvCommonRest.ResponseDto(
       ACC_ID3,
       ACC_UID2,
       1.0,
@@ -394,7 +390,7 @@ public with sharing class ScvAccountsV2RestTest {
 
     //WHEN
     String serializedResponse = ScvAccountsV2Rest.serializeResponse(
-      new List<ScvAccountsV2Rest.ResponseDto>{
+      new List<ScvCommonRest.ResponseDto>{
         responseDto1,
         responseDto2,
         responseDto3
@@ -429,9 +425,9 @@ public with sharing class ScvAccountsV2RestTest {
     Test.stopTest();
 
     //THEN
-    List<ScvAccountsV2Rest.ResponseDto> responseDtos = (List<ScvAccountsV2Rest.ResponseDto>) JSON.deserialize(
+    List<ScvCommonRest.ResponseDto> responseDtos = (List<ScvCommonRest.ResponseDto>) JSON.deserialize(
       result,
-      List<ScvAccountsV2Rest.ResponseDto>.class
+      List<ScvCommonRest.ResponseDto>.class
     );
     Assert.areEqual(6, responseDtos.size(), '6 results should be returned');
     Assert.isTrue(
@@ -466,9 +462,9 @@ public with sharing class ScvAccountsV2RestTest {
     Test.stopTest();
 
     //THEN
-    List<ScvAccountsV2Rest.ResponseDto> responseDtos = (List<ScvAccountsV2Rest.ResponseDto>) JSON.deserialize(
+    List<ScvCommonRest.ResponseDto> responseDtos = (List<ScvCommonRest.ResponseDto>) JSON.deserialize(
       result,
-      List<ScvAccountsV2Rest.ResponseDto>.class
+      List<ScvCommonRest.ResponseDto>.class
     );
     Assert.areEqual(5, responseDtos.size(), '5 results should be returned');
     Assert.isTrue(
@@ -518,9 +514,9 @@ public with sharing class ScvAccountsV2RestTest {
     Test.stopTest();
 
     //THEN
-    List<ScvAccountsV2Rest.ResponseDto> responseDtos = (List<ScvAccountsV2Rest.ResponseDto>) JSON.deserialize(
+    List<ScvCommonRest.ResponseDto> responseDtos = (List<ScvCommonRest.ResponseDto>) JSON.deserialize(
       result,
-      List<ScvAccountsV2Rest.ResponseDto>.class
+      List<ScvCommonRest.ResponseDto>.class
     );
     Assert.areEqual(1, responseDtos.size(), '1 results should be returned');
     Assert.isTrue(
@@ -543,7 +539,7 @@ public with sharing class ScvAccountsV2RestTest {
   @IsTest
   public static void itShouldParseRequestRecords_errorHandlingFields() {
     //GIVEN
-    ScvAccountsV2Rest.RequestDto request = new ScvAccountsV2Rest.RequestDto();
+    ScvCommonRest.RequestDto request = new ScvCommonRest.RequestDto();
     request.totalSize = 5;
     request.done = true;
     request.records = (List<Object>) JSON.deserializeUntyped(RAW_RECORDS3);
