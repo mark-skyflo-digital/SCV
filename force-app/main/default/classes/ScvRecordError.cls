@@ -5,11 +5,11 @@ global class ScvRecordError {
   public List<String> errorFields { get; private set; }
   public static final Map<Type, String> CUSTOM_ERROR_CODE_TO_MSG = new Map<Type, String>{
     Type.DUPE_ACC_NAME => 'Duplicate Account Name supplied',
-    Type.NO_ACC_NAME => 'No Account Name supplied',
+    Type.NO_ACC_NAME => 'Mandatory field missing',
     Type.DUPE_COMP_NUM => 'Duplicate Company_Registration_Number__c/AccountNumber supplied',
-    Type.NO_CON_NAME => 'No Contact Last Name supplied',
-    Type.NO_CON_EMAIL => 'Email is required',
-    Type.DUPE_EMAIL => 'Duplicate Email supplied',
+    Type.NO_CON_NAME => 'Mandatory field missing',
+    Type.NO_CON_EMAIL => 'Mandatory field missing',
+    Type.DUPE_EMAIL => 'Duplicate Email1__c supplied',
     Type.NO_CON_PARENT => 'No Contact Parent Account could be resolved',
     Type.REC_VAL_MULTI => 'Multiple required record fields missing',
     Type.REC_GEN_ERROR => 'General record validation error, see error fields for details of missing required fields'
