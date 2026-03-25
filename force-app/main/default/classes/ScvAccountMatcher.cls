@@ -70,7 +70,9 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
             ScvRecordError.parseErrors(ScvRecordError.Type.DUPE_ACC_NAME) // Custom error
           )
         );
-      } else if (companyNumberToSourceId.containsKey(a.AccountNumber)) {
+      } else if (
+        companyNumberToSourceId.containsKey(a?.AccountNumber?.toLowerCase())
+      ) {
         //Duplicate company registration numbers are not permitted in a single request
         this.resolutionResults.add(
           new ScvResolutionResult(
@@ -80,8 +82,8 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
             ScvRecordError.parseErrors(ScvRecordError.Type.DUPE_COMP_NUM) // Custom error
           )
         );
-      } else if (a?.AccountNumber != null) {
-        this.companyNumberToSourceId.put(a.AccountNumber, a.Id);
+      } else if (a?.AccountNumber != null && a?.AccountNumber != '') {
+        this.companyNumberToSourceId.put(a.AccountNumber.toLowerCase(), a.Id);
         this.accountNameToSourceId.put(a.Name.toLowerCase(), a.Id);
         preprocessedAccounts.add(a);
       } else {
@@ -116,14 +118,14 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
     for (Account b : retrievedAccounts) {
       if (
         b.AccountNumber != null &&
-        companyNumberToUid.containsKey(b.AccountNumber)
+        companyNumberToUid.containsKey(b.AccountNumber.toLowerCase())
       ) {
         continue; //duplicate Account.AccountNumber in retrieved accounts
       } else if (accountNameToUid.containsKey(b.Name.toLowerCase())) {
         continue; //dupicate Account.Name in retrieved accounts
       } else if (b.AccountNumber != null) {
-        companyNumberToUid.put(b.AccountNumber, b.SCV_UID__c);
-        companyNumberToMasterCrmId.put(b.AccountNumber, b.Id);
+        companyNumberToUid.put(b.AccountNumber.toLowerCase(), b.SCV_UID__c);
+        companyNumberToMasterCrmId.put(b.AccountNumber.toLowerCase(), b.Id);
       }
       accountNameToUid.put(b.Name.toLowerCase(), b.SCV_UID__c);
       accountNameToMasterCrmId.put(b.Name.toLowerCase(), b.Id);
@@ -139,15 +141,15 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
       if (
         c.AccountNumber != null &&
         c.AccountNumber != '' &&
-        companyNumberToUid.containsKey(c.AccountNumber)
+        companyNumberToUid.containsKey(c.AccountNumber.toLowerCase())
       ) {
         //COMPANY REG NUMBER MATCH
         System.debug('*** MATCH: AccountNumber');
         resolutionResults.add(
           new ScvResolutionResult(
             c.Id, // source system record id
-            companyNumberToUid.get(c.AccountNumber), // UID
-            companyNumberToMasterCrmId.get(c.AccountNumber), // masterCrmId
+            companyNumberToUid.get(c.AccountNumber.toLowerCase()), // UID
+            companyNumberToMasterCrmId.get(c.AccountNumber.toLowerCase()), // masterCrmId
             new List<ScvRecordError>()
           )
         );

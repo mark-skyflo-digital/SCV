@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.ExcessivePublicCount') //Test class
 @IsTest
 public with sharing class ScvAccountMatcherTest {
   private static final String ACC_NAME1 = 'Account1';
@@ -1107,6 +1108,86 @@ public with sharing class ScvAccountMatcherTest {
       ACC_NAME_CASE_HYBRID,
       accountsToCreate[0].Name,
       'The original account name capitalisation should be preserved throughout the matching process'
+    );
+  }
+
+  @IsTest
+  public static void itShouldPreprocessAccountsEmptyStringCompanyRegNumber() {
+    //GIVEN
+    Account account1 = new Account(
+      Id = ACC_ID1,
+      Name = ACC_NAME1,
+      AccountNumber = ''
+    );
+    Account account2 = new Account(Id = ACC_ID2, Name = ACC_NAME2);
+
+    Account account3 = new Account(
+      Id = ACC_ID3,
+      Name = ACC_NAME3,
+      AccountNumber = ACC_NUM1
+    );
+    Account account4 = new Account(
+      Id = ACC_ID4,
+      Name = ACC_NAME4,
+      AccountNumber = ''
+    );
+    List<Account> accs = new List<Account>{
+      account1,
+      account2,
+      account3,
+      account4
+    };
+
+    //WHEN
+    ScvAccountMatcher matcher = getAccountMatcher();
+    List<Account> preprocessedAccounts = matcher.preprocessAccounts(accs);
+
+    //THEN
+    Assert.areEqual(
+      4,
+      preprocessedAccounts.size(),
+      '4 accounts should be returned'
+    );
+    Assert.isTrue(
+      matcher.companyNumberToSourceId.containsKey(ACC_NUM1),
+      'Company number should be in the map'
+    );
+
+    Assert.isTrue(
+      matcher.accountNameToSourceId.containsKey(ACC_NAME1.toLowerCase()),
+      'Account name should be in the map'
+    );
+    Assert.isTrue(
+      matcher.accountNameToSourceId.containsKey(ACC_NAME2.toLowerCase()),
+      'Account name should be in the map'
+    );
+    Assert.isTrue(
+      matcher.accountNameToSourceId.containsKey(ACC_NAME3.toLowerCase()),
+      'Account name should be in the map'
+    );
+
+    Assert.areEqual(
+      4,
+      matcher.accountNameToSourceId.size(),
+      '4 account name keys should be present'
+    );
+    Assert.isTrue(
+      matcher.accountNameToSourceId.containsKey(ACC_NAME4.toLowerCase()),
+      'Account name should be in the map'
+    );
+    Assert.areEqual(
+      0,
+      matcher.getResolutionResults().size(),
+      'No resolution results should be returned'
+    );
+    Assert.areEqual(
+      1,
+      matcher.companyNumberToSourceId.size(),
+      '1 company number key should be present'
+    );
+    Assert.isFalse(
+      matcher.companyNumberToSourceId.containsKey(''),
+      'Empty company number should not be in the map'
     );
   }
 
