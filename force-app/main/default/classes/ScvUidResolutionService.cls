@@ -34,26 +34,26 @@ public with sharing class ScvUidResolutionService {
 
   public List<ScvResolutionResult> getResolvedUids(List<SObject> records) {
     //1. VALIDATION MODULE
-    List<SObject> validRecords = validator.getValidRecords(records);
-    this.resolutionResult.addAll(validator.getResolutionResults());
+    List<SObject> validRecords = validator.getValidRecords(records); // gets valid request records
+    this.resolutionResult.addAll(validator.getResolutionResults()); // gets resolution results for invalid request records i.e., failure results
 
     //1. MATCHING MODULE
-    List<SObject> recordsToCreate = matcher.getRecordsToCreate(validRecords); //unmatched records
-    resolutionResult.addAll(matcher.getResolutionResults()); //matched records
-    this.recordIdentifierToSourceId = matcher.getRecordIdentifierToSourceId();
+    List<SObject> recordsToCreate = matcher.getRecordsToCreate(validRecords); //unmatched records i.e., records to create in the db
+    resolutionResult.addAll(matcher.getResolutionResults()); //matched records i.e., records that already exist in the db
+    this.recordIdentifierToSourceId = matcher.getRecordIdentifierToSourceId(); //link between source system record id and record identifier value
 
     //2. CREATE UNMATCHED RECORDS
-    List<Database.SaveResult> saveResults = insertRecords(recordsToCreate);
+    List<Database.SaveResult> saveResults = insertRecords(recordsToCreate); // dml
 
     //3. PROCESS CREATED RECORDS
     Set<Id> createdRecordIds = processSaveResults(
       saveResults,
       recordsToCreate,
       this.recordIdentifierField
-    );
+    ); //processes the save result of dml, checking for any failures
 
     //4. RESOLVE UIDS FOR CREATED RECORDS
-    List<SObject> createdRecords = selector.getCreatedRecords(createdRecordIds); // retrieves created records from db
+    List<SObject> createdRecords = selector.getCreatedRecords(createdRecordIds); // retrieves created records from db to get UIDs
     resolutionResult.addAll(
       resolveUidsForCreatedRecords(createdRecords, this.recordIdentifierField)
     );
@@ -133,7 +133,7 @@ public with sharing class ScvUidResolutionService {
   //DML
   @TestVisible
   private List<Database.SaveResult> insertRecords(
-    List<Account> recordsToCreate
+    List<SObject> recordsToCreate
   ) {
     Database.DMLOptions dmlOptions = new Database.DMLOptions();
     dmlOptions.optAllOrNone = false;
