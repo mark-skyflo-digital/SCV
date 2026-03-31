@@ -38,7 +38,8 @@ public with sharing class ScvUidResolutionService {
     this.resolutionResult.addAll(validator.getResolutionResults()); // gets resolution results for invalid request records i.e., failure results
 
     //1. MATCHING MODULE
-    List<SObject> recordsToCreate = matcher.getRecordsToCreate(validRecords); //unmatched records i.e., records to create in the db
+    matcher.processRecords(validRecords);
+    List<SObject> recordsToCreate = matcher.getRecordsToCreate(); //unmatched records i.e., records to create in the db
     resolutionResult.addAll(matcher.getResolutionResults()); //matched records i.e., records that already exist in the db
     this.recordIdentifierToSourceId = matcher.getRecordIdentifierToSourceId(); //link between source system record id and record identifier value
 

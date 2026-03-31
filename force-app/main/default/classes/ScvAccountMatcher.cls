@@ -32,7 +32,7 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
     return this.resolutionResults;
   }
 
-  public List<Account> getRecordsToCreate(List<Account> validAccs) {
+  public void processRecords(List<Account> validAccs) {
     // 1. Pre-process passed accounts for matching
     List<Account> preprocessedAccounts = preprocessAccounts(validAccs);
 
@@ -47,8 +47,6 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
 
     // 4. Perform match to existing accounts
     this.accountsToCreate = matchToAccounts(preprocessedAccounts);
-
-    return this.accountsToCreate;
   }
 
   public Map<String, Id> getRecordIdentifierToSourceId() {
@@ -176,5 +174,16 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
   }
   public SObjectType getSObjectType() {
     return Account.SObjectType;
+  }
+  public List<Account> getDuplicateRecords() {
+    return new List<Account>();
+  }
+
+  public void setExistingRecords(List<SObject> existingRecords) {
+    this.existingAccounts = existingRecords;
+  }
+
+  public List<SObject> getRecordsToCreate() {
+    return this.accountsToCreate;
   }
 }

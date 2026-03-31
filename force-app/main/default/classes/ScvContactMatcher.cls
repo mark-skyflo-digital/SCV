@@ -10,7 +10,6 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
   }
   @TestVisible
   private List<Contact> contactsToCreate = new List<Contact>();
-  @TestVisible
   private List<Contact> existingContacts;
   private Map<String, String> sourceRecordIdToParentUid = new Map<String, String>();
   @TestVisible
@@ -33,7 +32,7 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
     return this.resolutionResults;
   }
 
-  public List<Contact> getRecordsToCreate(List<Contact> validRecords) {
+  public void processRecords(List<Contact> validRecords) {
     // 1. Pre-process passed accounts for matching
     List<Contact> preprocessedRecords = preprocessRecords(validRecords);
 
@@ -47,8 +46,6 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
 
     // 4. Perform match to existing accounts
     this.contactsToCreate = matchToRecords(preprocessedRecords);
-
-    return this.contactsToCreate;
   }
 
   public Map<String, Id> getRecordIdentifierToSourceId() {
@@ -210,5 +207,17 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
         WITH USER_MODE
       ];
     return parentAccount;
+  }
+
+  public List<Contact> getDuplicateRecords() {
+    return new List<Contact>();
+  }
+
+  public void setExistingRecords(List<SObject> existingRecords) {
+    this.existingContacts = existingRecords;
+  }
+
+  public List<SObject> getRecordsToCreate() {
+    return this.contactsToCreate;
   }
 }

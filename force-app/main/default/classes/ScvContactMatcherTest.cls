@@ -91,10 +91,9 @@ public with sharing class ScvContactMatcherTest {
 
     //WHEN
     ScvContactMatcher matcher = getContactMatcher();
-    matcher.existingContacts = new List<Contact>{ con1 };
-    List<Contact> contactsToCreate = matcher.getRecordsToCreate(
-      new List<Contact>{ con1a }
-    );
+    matcher.setExistingRecords(new List<Contact>{ con1 });
+    matcher.processRecords(new List<Contact>{ con1a });
+    List<Contact> contactsToCreate = matcher.getRecordsToCreate();
     List<ScvResolutionResult> results = matcher.getResolutionResults();
 
     //THEN
@@ -145,10 +144,9 @@ public with sharing class ScvContactMatcherTest {
     //WHEN
     ScvContactMatcher matcher = getContactMatcher(sourceRecordIdToParentUid);
     matcher.parentAccounts = parentAccounts;
-    matcher.existingContacts = new List<Contact>{ con1 };
-    List<Contact> contactsToCreate = matcher.getRecordsToCreate(
-      new List<Contact>{ con1a }
-    );
+    matcher.setExistingRecords(new List<Contact>{ con1 });
+    matcher.processRecords(new List<Contact>{ con1a });
+    List<Contact> contactsToCreate = matcher.getRecordsToCreate();
     List<ScvResolutionResult> results = matcher.getResolutionResults();
 
     //THEN
@@ -229,8 +227,9 @@ public with sharing class ScvContactMatcherTest {
 
     //WHEN
     ScvContactMatcher matcher = getContactMatcher();
-    matcher.existingContacts = dbContacts;
-    List<Contact> contactsToCreate = matcher.getRecordsToCreate(sourceContacts);
+    matcher.setExistingRecords(dbContacts);
+    matcher.processRecords(sourceContacts);
+    List<Contact> contactsToCreate = matcher.getRecordsToCreate();
     List<ScvResolutionResult> results = matcher.getResolutionResults();
 
     //THEN
@@ -405,8 +404,9 @@ public with sharing class ScvContactMatcherTest {
     //WHEN
     ScvContactMatcher matcher = getContactMatcher(sourceRecordIdToParentUid);
     matcher.parentAccounts = parentAccounts;
-    matcher.existingContacts = dbContacts;
-    List<Contact> contactsToCreate = matcher.getRecordsToCreate(sourceContacts);
+    matcher.setExistingRecords(dbContacts);
+    matcher.processRecords(sourceContacts);
+    List<Contact> contactsToCreate = matcher.getRecordsToCreate();
     List<ScvResolutionResult> results = matcher.getResolutionResults();
 
     //THEN
@@ -732,11 +732,10 @@ public with sharing class ScvContactMatcherTest {
     ScvContactMatcher matcher = getContactMatcher(
       new Map<String, String>{ CONTACT_ID2 => acc1.SCV_UID__c }
     );
-    matcher.existingContacts = new List<Contact>{ con1 };
+    matcher.setExistingRecords(new List<Contact>{ con1 });
     matcher.parentAccounts = new List<Account>{ acc1 };
-    List<Contact> recordsToCreate = matcher.getRecordsToCreate(
-      new List<Contact>{ con2 }
-    );
+    matcher.processRecords(new List<Contact>{ con2 });
+    List<Contact> recordsToCreate = matcher.getRecordsToCreate();
     List<ScvResolutionResult> results = matcher.getResolutionResults();
 
     //THEN
