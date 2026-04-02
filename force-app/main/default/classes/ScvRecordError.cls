@@ -58,7 +58,7 @@ global class ScvRecordError {
   ) {
     return new List<ScvRecordError>{
       new ScvRecordError(
-        ScvRecordError.CUSTOM_ERROR_CODE_TO_MSG.get(customErrorCode),
+        CUSTOM_ERROR_CODE_TO_MSG.get(customErrorCode),
         String.valueOf(customErrorCode),
         new List<String>()
       )
@@ -69,9 +69,15 @@ global class ScvRecordError {
     ScvRecordError.Type customErrorCode,
     List<String> errorFields
   ) {
+    System.debug('customErrorCode: ' + customErrorCode);
+    String errorMessage = CUSTOM_ERROR_CODE_TO_MSG?.get(customErrorCode);
+    System.debug('errorMessage: ' + errorMessage);
+    if (errorMessage == null) {
+      errorMessage = 'Unknown error';
+    }
     return new List<ScvRecordError>{
       new ScvRecordError(
-        ScvRecordError.CUSTOM_ERROR_CODE_TO_MSG.get(customErrorCode),
+        errorMessage,
         String.valueOf(customErrorCode),
         errorFields
       )
@@ -88,7 +94,7 @@ global class ScvRecordError {
     }
     return new List<ScvRecordError>{
       new ScvRecordError(
-        ScvRecordError.CUSTOM_ERROR_CODE_TO_MSG.get(customErrorCode),
+        CUSTOM_ERROR_CODE_TO_MSG.get(customErrorCode),
         String.valueOf(customErrorCode),
         errorFieldsStr
       )
