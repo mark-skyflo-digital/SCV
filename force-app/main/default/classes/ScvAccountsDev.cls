@@ -26,13 +26,13 @@ global with sharing class ScvAccountsDev extends ScvCommonRest {
       System.debug('canonicalRecords: ' + canonicalRecords);
 
       //Get canonical results for the request
-      ScvUidResolutionService service = new ScvUidResolutionService(
+      ScvUidResolutionServiceDev service = new ScvUidResolutionServiceDev(
         getRecordValidator(Account.SObjectType),
-        new ScvAccountMatcher(),
-        new ScvAccountSelector()
+        new ScvAccountMatcherDev(),
+        new ScvAccountSelector(),
+        ScvSourceSystem.BG
       );
-      List<ScvResolutionResult> canonicalResults = getCanonicalResults(
-        service,
+      List<ScvResolutionResult> canonicalResults = service.getResolvedUids(
         canonicalRecords
       );
       System.debug('canonicalResults: ' + canonicalResults);

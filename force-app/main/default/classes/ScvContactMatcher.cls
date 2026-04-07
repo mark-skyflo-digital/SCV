@@ -11,6 +11,8 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
   @TestVisible
   private List<Contact> contactsToCreate = new List<Contact>();
   private List<Contact> existingContacts;
+  @TestVisible
+  private Map<Id, Contact> duplicateRecordIdToRecord = new Map<Id, Contact>();
   private Map<String, String> sourceRecordIdToParentUid = new Map<String, String>();
   @TestVisible
   private List<Account> parentAccounts;
@@ -45,7 +47,19 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
     populateLinkages(retrievedRecords);
 
     // 4. Perform match to existing accounts
-    this.contactsToCreate = matchToRecords(preprocessedRecords);
+    this.contactsToCreate = matchToRecords(preprocessedRecords, true);
+
+    //check duplicate records for matches to existing records
+    //NOTE: this only matches dupes to existing records, a two phase approach is needed to match dupes to newly created records
+    if (duplicateRecordIdToRecord.size() > 0) {
+      System.debug(
+        'XXX duplicateRecordIdToRecord.values(): ' +
+        duplicateRecordIdToRecord.values()
+      );
+      this.contactsToCreate.addAll(
+        matchToRecords(duplicateRecordIdToRecord.values(), false)
+      );
+    }
   }
 
   public Map<String, Id> getRecordIdentifierToSourceId() {
@@ -65,15 +79,8 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
       c.Email = c.Email?.toLowerCase();
       c.Email__c = c.Email__c?.toLowerCase();
       if (emailToSourceId.containsKey(c.Email__c)) {
-        //Duplicate emails are not permitted in a single request
-        this.resolutionResults.add(
-          new ScvResolutionResult(
-            c.Id, // source system record id
-            '', // No UID as failure
-            '', // No masterCrmId as failure
-            ScvRecordError.parseErrors(ScvRecordError.Type.DUPE_EMAIL) // Custom error
-          )
-        );
+        //Duplicate email handling
+        duplicateRecordIdToRecord.put(c.Id, c);
       } else {
         this.emailToSourceId.put(c.Email__c, c.Id);
         preprocessedRecords.add(c);
@@ -123,7 +130,10 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
   }
 
   @TestVisible
-  private List<Contact> matchToRecords(List<Contact> validRecords) {
+  private List<Contact> matchToRecords(
+    List<Contact> validRecords,
+    Boolean isCreate
+  ) {
     Map<String, Id> parentUidToParentId = getParentAccountUidToAccountId();
     List<Contact> recordsToCreate = new List<Contact>();
     for (Contact c : validRecords) {
@@ -139,6 +149,9 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
       ) {
         //EMAIL MATCH
         System.debug('*** MATCH: Email');
+        if (duplicateRecordIdToRecord.containsKey(c.Id)) {
+          duplicateRecordIdToRecord.remove(c.Id);
+        }
         resolutionResults.add(
           new ScvResolutionResult(
             c.Id, // source system record id
@@ -162,9 +175,11 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
           );
           System.debug('*** CREATE NEW CONTACT');
           // Create new contact under resolved parent account
-          c.AccountId = parentAccountId; //set AccountId to the parent account's Id
-          c.Id = null; // nullify the Id as creating a new account
-          recordsToCreate.add(c); //unmatched accounts
+          if (isCreate) {
+            c.AccountId = parentAccountId; //set AccountId to the parent account's Id
+            c.Id = null; // nullify the Id as creating a new account
+            recordsToCreate.add(c); //unmatched accounts
+          }
         } else {
           //Could not resolve parent account
           System.debug('*** NO PARENT ACCOUNT MATCH');
@@ -210,14 +225,14 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
   }
 
   public List<Contact> getDuplicateRecords() {
-    return new List<Contact>();
+    return this.duplicateRecordIdToRecord.values();
   }
 
   public void setExistingRecords(List<SObject> existingRecords) {
     this.existingContacts = existingRecords;
   }
 
-  public List<SObject> getRecordsToCreate() {
+  public List<Contact> getRecordsToCreate() {
     return this.contactsToCreate;
   }
 }

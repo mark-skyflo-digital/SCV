@@ -10,9 +10,9 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
   }
   @TestVisible
   private List<Account> accountsToCreate = new List<Account>();
-  @TestVisible
   private List<Account> existingAccounts;
-
+  @TestVisible
+  private Map<Id, Account> duplicateRecordIdToRecord = new Map<Id, Account>();
   //RECORD LINKAGES
   @TestVisible
   private Map<String, Id> accountNameToSourceId = new Map<String, Id>();
@@ -46,7 +46,19 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
     populateLinkages(retrievedAccounts);
 
     // 4. Perform match to existing accounts
-    this.accountsToCreate = matchToAccounts(preprocessedAccounts);
+    this.accountsToCreate = matchToAccounts(preprocessedAccounts, true);
+
+    //check duplicate accounts for matches to existing accounts
+    //NOTE: this only matches dupes to existing accounts, a two phase approach is needed to match dupes to newly created records
+    if (duplicateRecordIdToRecord.size() > 0) {
+      System.debug(
+        'XXX duplicateRecordIdToRecord.values(): ' +
+        duplicateRecordIdToRecord.values()
+      );
+      this.accountsToCreate.addAll(
+        matchToAccounts(duplicateRecordIdToRecord.values(), false)
+      );
+    }
   }
 
   public Map<String, Id> getRecordIdentifierToSourceId() {
@@ -59,27 +71,13 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
     List<Account> preprocessedAccounts = new List<Account>();
     for (Account a : passedAccounts) {
       if (accountNameToSourceId.containsKey(a.Name.toLowerCase())) {
-        //Duplicate names are not permitted in a single request
-        this.resolutionResults.add(
-          new ScvResolutionResult(
-            a.Id, // source system record id
-            '', // No UID as failure
-            '', // No masterCrmId as failure
-            ScvRecordError.parseErrors(ScvRecordError.Type.DUPE_ACC_NAME) // Custom error
-          )
-        );
+        //Duplicate name handling
+        duplicateRecordIdToRecord.put(a.Id, a);
       } else if (
         companyNumberToSourceId.containsKey(a?.AccountNumber?.toLowerCase())
       ) {
-        //Duplicate company registration numbers are not permitted in a single request
-        this.resolutionResults.add(
-          new ScvResolutionResult(
-            a.Id, // source system record id
-            '', // No UID as failure
-            '', // No masterCrmId as failure
-            ScvRecordError.parseErrors(ScvRecordError.Type.DUPE_COMP_NUM) // Custom error
-          )
-        );
+        //Duplicate company registration number handling
+        duplicateRecordIdToRecord.put(a.Id, a);
       } else if (a?.AccountNumber != null && a?.AccountNumber != '') {
         this.companyNumberToSourceId.put(a.AccountNumber.toLowerCase(), a.Id);
         this.accountNameToSourceId.put(a.Name.toLowerCase(), a.Id);
@@ -130,7 +128,10 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
     }
   }
 
-  private List<Account> matchToAccounts(List<Account> validAccounts) {
+  private List<Account> matchToAccounts(
+    List<Account> validAccounts,
+    Boolean isCreate
+  ) {
     List<Account> accsToCreate = new List<Account>();
     for (Account c : validAccounts) {
       System.debug('*** c.Id:' + c.Id);
@@ -143,6 +144,9 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
       ) {
         //COMPANY REG NUMBER MATCH
         System.debug('*** MATCH: AccountNumber');
+        if (duplicateRecordIdToRecord.containsKey(c.Id)) {
+          duplicateRecordIdToRecord.remove(c.Id);
+        }
         resolutionResults.add(
           new ScvResolutionResult(
             c.Id, // source system record id
@@ -154,6 +158,9 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
       } else if (accountNameToUid.containsKey(c.Name.toLowerCase())) {
         System.debug('*** MATCH: Name');
         //NAME MATCH
+        if (duplicateRecordIdToRecord.containsKey(c.Id)) {
+          duplicateRecordIdToRecord.remove(c.Id);
+        }
         resolutionResults.add(
           new ScvResolutionResult(
             c.Id, // source system record id
@@ -162,7 +169,7 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
             new List<ScvRecordError>()
           )
         );
-      } else {
+      } else if (isCreate) {
         //NO MATCH => create new
         System.debug('*** NO MATCH');
         c.Id = null; // nullify the Id as creating a new account
@@ -175,8 +182,9 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
   public SObjectType getSObjectType() {
     return Account.SObjectType;
   }
+
   public List<Account> getDuplicateRecords() {
-    return new List<Account>();
+    return duplicateRecordIdToRecord.values();
   }
 
   public void setExistingRecords(List<SObject> existingRecords) {

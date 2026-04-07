@@ -21,7 +21,7 @@ public with sharing class ScvAccountsDevTest {
   private static final String ACC_COMP_REG2 = '5678';
   private static final String ACC_UID1 = 'UID-1234';
   private static final String ACC_UID2 = 'UID-2345';
-  private static final String RAW_REQUEST1 = '{"totalSize": 6,"done": true,"records": [{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011KNedYAG"},"Id": "001RR000011KNed111","Name": "Example Account"},{"attributes": {"type": "Account", "url": "/services/data/v60.0/sobjects/Account/001RR000011Z6rRYAS"},"Id": "001RR000011Z6rR222","Name": "Test Account 2"},{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011Z6rRYAS"},"Id": "001RR000011Z6rR333","Name": "Test Account 2"},{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011Z9sRYAS"},"Id": "001RR000011Z9sR444","Name": ""},{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011Z6rRYAS"},"Id": "001RR000011Z9rR555","Name": "Acc12345","Company_Registration_Number__c": "07774205"},{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011Z6rRYAS"},"Id": "001RR000011Z9rR666","Name": "DupeAcc","Company_Registration_Number__c": "07774205"}]}';
+  private static final String RAW_REQUEST1 = '{"totalSize": 6,"done": true,"records": [{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011KNedYAG"},"Id": "001RR000011KNed111","Name": "Example Account"},{"attributes": {"type": "Account", "url": "/services/data/v60.0/sobjects/Account/001RR000011Z6rRYAS"},"Id": "001RR000011Z6rR222","Name": "Test Account 2"},{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011Z6rRYAS"},"Id": "001RR000011Z6rR333","Name": "Test Account 2"},{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011Z9sRYAS"},"Id": "001RR000011Z9sR444","Name": "1233"},{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011Z6rRYAS"},"Id": "001RR000011Z9rR555","Name": "Acc12345","Company_Registration_Number__c": "07774205"},{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011Z6rRYAS"},"Id": "001RR000011Z9rR666","Name": "DupeAcc","Company_Registration_Number__c": "07774205"}]}';
   private static final String RAW_REQUEST2 = '{"totalSize":0,"done":true}';
   private static final String RAW_REQUEST3 = '{"totalSize": 5,"done": true,"records": [{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011Z6rRYAS"},"Id": "001RR000011KNed111","Name": "Test Account 1","SCV_UID_Resolution_Retry__c": true,"SCV_UID_Resolution_Attempts__c":3.0},{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011Z6rRYAS"},"Id": "001RR000011Z6rR222","Name": "Test Account 2","SCV_UID_Resolution_Retry__c": false,"SCV_UID_Resolution_Attempts__c": 0.0},{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011Z6rRYAS"},"Id": "001RR000011Z6rR333","Name": "Test Account 3","SCV_UID_Resolution_Retry__c": true},{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011Z6rRYAS"},"Id": "001RR000011Z6rR444","Name": "Test Account 4","SCV_UID_Resolution_Attempts__c": 1.0},{"attributes": {"type": "Account","url": "/services/data/v60.0/sobjects/Account/001RR000011Z6rRYAS"},"Id": "001RR000011Z6rR555","Name": "Test Account 5"}]}';
   private static final String RAW_REQUEST4 =
@@ -411,7 +411,7 @@ public with sharing class ScvAccountsDevTest {
     RestRequest req = new RestRequest();
     req.requestBody = Blob.valueOf(RAW_REQUEST1);
     req.httpMethod = 'POST';
-    req.requestURI = '/services/apexrest/v2/bg/scv-accounts';
+    req.requestURI = '/services/apexrest/v2/bg/scv-accounts-dev';
 
     RestResponse res = new RestResponse();
 
@@ -425,11 +425,17 @@ public with sharing class ScvAccountsDevTest {
     Test.stopTest();
 
     //THEN
+    System.debug('^^^ :' + result);
     List<ScvCommonRest.ResponseDto> responseDtos = (List<ScvCommonRest.ResponseDto>) JSON.deserialize(
       result,
       List<ScvCommonRest.ResponseDto>.class
     );
-    Assert.areEqual(6, responseDtos.size(), '6 results should be returned');
+    System.debug('responseDtos: ' + responseDtos);
+    Assert.areEqual(
+      6,
+      responseDtos.size(),
+      'Should be 6 results should be returned'
+    );
     Assert.isTrue(
       res.headers.containsKey('Content-Type'),
       'Content-Type header should be present'

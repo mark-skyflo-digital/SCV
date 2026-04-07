@@ -518,55 +518,29 @@ public with sharing class ScvContactMatcherTest {
       matcher.preprocessRecords(new List<Contact>{ con1, con2 })
     );
     List<ScvResolutionResult> results = matcher.getResolutionResults();
+    Set<Contact> duplicateRecords = new Set<Contact>(
+      matcher.getDuplicateRecords()
+    );
 
     //THEN
     Assert.areEqual(
       1,
       preprocessedContacts.size(),
-      'Only 1 contact should be returned'
+      'Only 1 preprocessed contact should be returned'
     );
     Assert.isTrue(
       preprocessedContacts.contains(con1),
       'The expected contact should be returned'
     );
-    Assert.areEqual(1, results.size(), '1 resolution result is expected');
-    Assert.areEqual(
-      CONTACT_ID2,
-      results[0].Id,
-      'The expected source record id should be returned'
-    );
-    Assert.areEqual(
-      CONTACT_ID2,
-      results[0].Id,
-      'The expected source record id should be returned'
-    );
-    Assert.areEqual(
-      '',
-      results[0].masterCrmId,
-      'The resolution result should not have a masterCrmId'
-    );
-    Assert.areEqual(
-      '',
-      results[0].resolvedRecordUid,
-      'The resolution result should not have a resolvedUid'
-    );
-    Assert.areEqual(
-      1,
-      results[0].recordErrors.size(),
-      '1 record error should be returned'
-    );
 
     Assert.areEqual(
-      String.valueOf(ScvRecordError.Type.DUPE_EMAIL),
-      results[0].recordErrors[0].errorStatusCode,
-      'The record error should have the correct error code'
+      1,
+      duplicateRecords.size(),
+      '1 duplicate record should be returned'
     );
-    Assert.areEqual(
-      ScvRecordError.CUSTOM_ERROR_CODE_TO_MSG.get(
-        ScvRecordError.Type.DUPE_EMAIL
-      ),
-      results[0].recordErrors[0].errorMessage,
-      'The record error should have the correct error message'
+    Assert.isTrue(
+      duplicateRecords.contains(con2),
+      'The expected duplicate contact should be returned'
     );
   }
 
@@ -768,6 +742,140 @@ public with sharing class ScvContactMatcherTest {
     );
   }
 
+  @SuppressWarnings('PMD.MethodNamingConventions') //False-positive
+  @IsTest
+  public static void itShouldProcessDuplicateRecords() {
+    //GIVEN
+    ///existing record
+    Contact con1 = (Contact) JSON.deserialize(MOCK_CONTACT_STR1, Contact.class);
+    con1.Id = CONTACT_ID1;
+    con1.LastName = CONTACT_NAME1;
+    con1.Email = CONTACT_EMAIL1;
+    con1.Email__c = CONTACT_EMAIL1;
+
+    ///service records - should match to target record
+    Account acc1 = (Account) JSON.deserialize(MOCK_ACCOUNT_STR, Account.class);
+    Contact con2 = new Contact(
+      Id = CONTACT_ID2,
+      Account = acc1,
+      LastName = CONTACT_NAME2,
+      Email = CONTACT_EMAIL1.toUpperCase(),
+      Email__c = CONTACT_EMAIL1.toUpperCase()
+    ); //2., 4. match to existing record
+    Contact con3 = new Contact(
+      Id = CONTACT_ID3,
+      Account = acc1,
+      LastName = CONTACT_NAME3,
+      Email = CONTACT_EMAIL1.toUpperCase(),
+      Email__c = CONTACT_EMAIL1.toUpperCase()
+    ); //4. dupe on email, match to existing record
+
+    Contact con4 = new Contact(
+      Id = CONTACT_ID4,
+      Account = acc1,
+      LastName = CONTACT_NAME4,
+      Email = CONTACT_EMAIL2,
+      Email__c = CONTACT_EMAIL2
+    ); //1. no match, create
+    Contact con5 = new Contact(
+      Id = CONTACT_ID5,
+      Account = acc1,
+      LastName = CONTACT_NAME5,
+      Email = CONTACT_EMAIL2,
+      Email__c = CONTACT_EMAIL2
+    ); //3. no match, create dupe
+
+    Map<Id, String> serviceRecordIdToUid = new Map<Id, String>{
+      CONTACT_ID2 => con1.SCV_UID__c,
+      CONTACT_ID3 => con1.SCV_UID__c
+    };
+    Map<Id, String> serviceRecordIdToMasterCrmId = new Map<Id, String>{
+      CONTACT_ID2 => con1.Id,
+      CONTACT_ID3 => con1.Id
+    };
+
+    Set<String> expectedCreateRecordsEmails = new Set<String>{ CONTACT_EMAIL2 };
+
+    //WHEN
+    ScvContactMatcher matcher = getContactMatcher(
+      new Map<String, String>{
+        CONTACT_ID2 => acc1.SCV_UID__c,
+        CONTACT_ID3 => acc1.SCV_UID__c,
+        CONTACT_ID4 => acc1.SCV_UID__c,
+        CONTACT_ID5 => acc1.SCV_UID__c
+      }
+    );
+    matcher.setExistingRecords(new List<Contact>{ con1 });
+    matcher.parentAccounts = new List<Account>{ acc1 };
+    matcher.processRecords(new List<Contact>{ con2, con3, con4, con5 });
+    List<Contact> recordsToCreate = matcher.getRecordsToCreate();
+    List<ScvResolutionResult> results = matcher.getResolutionResults();
+
+    //THEN
+    //process results
+    Set<String> actualCreateRecordsEmails = new Set<String>();
+    for (Contact c : recordsToCreate) {
+      actualCreateRecordsEmails.add(c.Email);
+    }
+    Set<Id> resultServiceRecordIds = new Set<Id>();
+    for (ScvResolutionResult result : results) {
+      resultServiceRecordIds.add(result.Id);
+    }
+    //
+    //Asserts
+    ///record creations
+    Assert.areEqual(
+      1,
+      recordsToCreate.size(),
+      'Expected 1 records to be created'
+    );
+    Assert.isTrue(
+      expectedCreateRecordsEmails.equals(actualCreateRecordsEmails),
+      'Expected and actual create records emails should be equal'
+    );
+    Assert.isNull(
+      recordsToCreate[0].Id,
+      'Records to create must have a null Id to insert'
+    );
+    ///duplicate create records
+    //// cannot be matched to a UID inside the matcher as record they are a dupe of is yet to be inserted to the db
+    List<Contact> detectedDuplicateRecords = matcher.getDuplicateRecords();
+    Assert.areEqual(
+      1,
+      detectedDuplicateRecords.size(),
+      'Expected 1 duplicate contact'
+    );
+    Assert.areEqual(
+      con5.Id,
+      detectedDuplicateRecords[0].Id,
+      'Expected duplicate record id to be ' + con5.Id
+    );
+
+    ///resolution results
+    Assert.areEqual(2, results.size(), 'Expected 2 results');
+    Assert.isTrue(
+      resultServiceRecordIds.contains(CONTACT_ID2),
+      'Expected result to contain ' + CONTACT_ID2 + ''
+    );
+    Assert.isTrue(
+      resultServiceRecordIds.contains(CONTACT_ID3),
+      'Expected result to contain ' + CONTACT_ID3 + ''
+    );
+    for (ScvResolutionResult res : results) {
+      Assert.areEqual(
+        serviceRecordIdToUid.get(res.Id),
+        res.resolvedRecordUid,
+        'Expected resolvedRecordUid to match'
+      );
+      Assert.areEqual(
+        serviceRecordIdToMasterCrmId.get(res.Id),
+        res.masterCrmId,
+        'Expected masterCrmId to match'
+      );
+      Assert.areEqual(0, res.recordErrors.size(), 'Expected no record errors');
+    }
+  }
+
   @IsTest
   public static void itShouldGetSObjectType() {
     Assert.areEqual(
@@ -775,6 +883,66 @@ public with sharing class ScvContactMatcherTest {
       getContactMatcher().getSObjectType(),
       'Expected SObjectType to be Contact'
     );
+  }
+
+  @IsTest
+  public static void itShouldGetRecordIdentifierToSourceId() {
+    //GIVEN
+    Account acc1 = (Account) JSON.deserialize(MOCK_ACCOUNT_STR, Account.class);
+    Contact con2 = new Contact(
+      Id = CONTACT_ID2,
+      Account = acc1,
+      LastName = CONTACT_NAME2,
+      Email = CONTACT_EMAIL1.toUpperCase(),
+      Email__c = CONTACT_EMAIL1.toUpperCase()
+    );
+
+    //WHEN
+
+    ScvContactMatcher matcher = getContactMatcher(
+      new Map<String, String>{ CONTACT_ID2 => acc1.SCV_UID__c }
+    );
+    matcher.parentAccounts = new List<Account>{ acc1 };
+    matcher.processRecords(new List<Contact>{ con2 });
+    Map<String, Id> recordIdentifierToSourceId = matcher.getRecordIdentifierToSourceId();
+
+    //THEN
+    Assert.isTrue(
+      recordIdentifierToSourceId.containsKey(CONTACT_EMAIL1),
+      'Expected recordIdentifierToSourceId to contain ' + CONTACT_EMAIL1 + ''
+    );
+    Assert.areEqual(
+      CONTACT_ID2,
+      recordIdentifierToSourceId.get(CONTACT_EMAIL1),
+      'Expected recordIdentifierToSourceId to be ' + CONTACT_ID2 + ''
+    );
+  }
+
+  @IsTest
+  public static void itShouldHandleDuplicatesWithParentAccountResolutionFailures() {
+    //GIVEN
+    Account acc1 = (Account) JSON.deserialize(MOCK_ACCOUNT_STR, Account.class);
+    Contact con2 = new Contact(
+      Id = CONTACT_ID2,
+      Account = acc1,
+      LastName = CONTACT_NAME2,
+      Email = CONTACT_EMAIL1.toUpperCase(),
+      Email__c = CONTACT_EMAIL1.toUpperCase()
+    );
+
+    //WHEN
+
+    ScvContactMatcher matcher = getContactMatcher(
+      new Map<String, String>{ CONTACT_ID2 => acc1.SCV_UID__c }
+    );
+    matcher.processRecords(new List<Contact>{ con2 });
+    List<ScvResolutionResult> results = matcher.getResolutionResults();
+
+    //THEN
+    Assert.areEqual(1, results.size(), 'Expected 1 resolution results');
+    for (ScvRecordError error : results[0].recordErrors) {
+      System.debug('error: ' + error);
+    }
   }
 
   //UTILS

@@ -43,13 +43,6 @@ global abstract class ScvCommonRest {
     return request;
   }
 
-  public static List<ScvResolutionResult> getCanonicalResults(
-    ScvUidResolutionService service,
-    List<SObject> records
-  ) {
-    return service.getResolvedUids(records);
-  }
-
   public static List<ScvCommonRest.ResponseDto> getResult(
     List<ScvResolutionResult> canonicalResults
   ) {

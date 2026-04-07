@@ -25,7 +25,9 @@ public with sharing class ScvAccountMatcherTest {
   private static final Id ACC_ID6 = '001Pt00000EDuYyIAL';
   private static final string ACC_NUM1 = '1234567890';
   private static final string ACC_NUM2 = '111213141516171819';
+  private static final string ACC_NUM3 = '42';
   private static final string UID1 = 'IUKO-000014';
+  private static final string UID2 = 'IUKO-008714';
   private static final string MOCK_ACCOUNT_STR =
     '{"attributes":{"type":"Account","url":"/services/data/v65.0/sobjects/Account/001Pt00000ADuYyIAL"},"Id":"' +
     ACC_ID1 +
@@ -33,6 +35,14 @@ public with sharing class ScvAccountMatcherTest {
     ACC_NAME1 +
     '","SCV_UID__c":"' +
     UID1 +
+    '","RecordTypeId":"01258000000TcoEAAS"}';
+  private static final string MOCK_ACCOUNT_STR2 =
+    '{"attributes":{"type":"Account","url":"/services/data/v65.0/sobjects/Account/001Pt00000ADuYyIAL"},"Id":"' +
+    ACC_ID2 +
+    '","Name":"' +
+    ACC_NAME2 +
+    '","SCV_UID__c":"' +
+    UID2 +
     '","RecordTypeId":"01258000000TcoEAAS"}';
   private static final string MOCK_ACCOUNT_STR_WITH_ACC_NUM =
     '{"attributes":{"type":"Account","url":"/services/data/v65.0/sobjects/Account/001Pt00000ADuYyIAL"},"Id":"' +
@@ -486,7 +496,6 @@ public with sharing class ScvAccountMatcherTest {
     ScvAccountMatcher matcher = getAccountMatcher();
     matcher.setExistingRecords(new List<Account>{ existingAccount });
     matcher.processRecords(new List<Account>{ serviceAccount });
-
     List<Account> accountsToCreate = matcher.getRecordsToCreate();
     List<ScvResolutionResult> resolutionResults = matcher.getResolutionResults();
 
@@ -1171,6 +1180,287 @@ public with sharing class ScvAccountMatcherTest {
     );
   }
 
+  @IsTest
+  public static void itShouldHandleDuplicateAccountNamesForExistingRecords() {
+    //GIVEN - two existing accounts
+    Account account1 = (Account) JSON.deserialize(
+      MOCK_ACCOUNT_STR,
+      Account.class
+    );
+    account1.Id = ACC_ID1;
+    account1.Name = ACC_NAME1;
+    account1.AccountNumber = ACC_NUM1;
+
+    Account account2 = (Account) JSON.deserialize(
+      MOCK_ACCOUNT_STR2,
+      Account.class
+    );
+    account2.Id = ACC_ID2;
+    account2.Name = ACC_NAME2;
+    account2.AccountNumber = ACC_NUM2;
+
+    List<Account> existingAccounts = new List<Account>{ account1, account2 };
+
+    //And two service accounts with duplicate name
+    Account account3 = new Account(Id = ACC_ID3, Name = ACC_NAME1);
+    Account account4 = new Account(Id = ACC_ID4, Name = ACC_NAME1);
+
+    //WHEN - the service is called with the service accounds
+    ScvAccountMatcher matcher = getAccountMatcher();
+    matcher.setExistingRecords(existingAccounts);
+    matcher.processRecords(new List<Account>{ account3, account4 });
+    List<Account> accountsToCreate = matcher.getRecordsToCreate();
+    List<ScvResolutionResult> resolutionResults = matcher.getResolutionResults();
+
+    //THEN - two UID resolution results are returned (no errors)
+    Assert.areEqual(0, accountsToCreate.size(), 'No records should be created');
+    Assert.areEqual(
+      2,
+      resolutionResults.size(),
+      '2 resolution results should be returned'
+    );
+    //service account 1
+    Assert.areEqual(
+      ACC_ID3,
+      resolutionResults[0].Id,
+      'Account 3 should have a result'
+    );
+    Assert.areEqual(
+      ACC_ID1,
+      resolutionResults[0].masterCrmId,
+      'Account 1 id should be the mastercrmid'
+    );
+    Assert.areEqual(
+      UID1,
+      resolutionResults[0].resolvedRecordUid,
+      'Account 1\'s  uid should be the resolvedRecordUid'
+    );
+    Assert.areEqual(
+      0,
+      resolutionResults[0].recordErrors.size(),
+      'No record errors should be returned'
+    );
+    //service account 2
+    Assert.areEqual(
+      ACC_ID4,
+      resolutionResults[1].Id,
+      'Account 4 should have a result'
+    );
+    Assert.areEqual(
+      ACC_ID1,
+      resolutionResults[1].masterCrmId,
+      'Account 1 id should be the mastercrmid'
+    );
+    Assert.areEqual(
+      UID1,
+      resolutionResults[1].resolvedRecordUid,
+      'Account 1\'s  uid should be the resolvedRecordUid'
+    );
+    Assert.areEqual(
+      0,
+      resolutionResults[1].recordErrors.size(),
+      'No record errors should be returned'
+    );
+    Assert.isTrue(
+      matcher.duplicateRecordIdToRecord.isEmpty(),
+      'No duplicate accounts should remain'
+    );
+  }
+
+  @IsTest
+  public static void itShouldHandleDuplicateAccountNumbersForExistingRecords() {
+    //GIVEN - two existing accounts
+    Account account1 = (Account) JSON.deserialize(
+      MOCK_ACCOUNT_STR,
+      Account.class
+    );
+    account1.Id = ACC_ID1;
+    account1.Name = ACC_NAME1;
+    account1.AccountNumber = ACC_NUM1;
+
+    Account account2 = (Account) JSON.deserialize(
+      MOCK_ACCOUNT_STR2,
+      Account.class
+    );
+    account2.Id = ACC_ID2;
+    account2.Name = ACC_NAME2;
+    account2.AccountNumber = ACC_NUM2;
+
+    List<Account> existingAccounts = new List<Account>{ account1, account2 };
+
+    //And two service accounts with duplicate account number
+    Account account3 = new Account(
+      Id = ACC_ID3,
+      Name = ACC_NAME3,
+      AccountNumber = ACC_NUM2
+    );
+    Account account4 = new Account(
+      Id = ACC_ID4,
+      Name = ACC_NAME4,
+      AccountNumber = ACC_NUM2
+    );
+
+    //WHEN - the service is called with the service accounds
+    ScvAccountMatcher matcher = getAccountMatcher();
+    matcher.setExistingRecords(existingAccounts);
+    matcher.processRecords(new List<Account>{ account3, account4 });
+    List<Account> recordsToCreate = matcher.getRecordsToCreate();
+    List<ScvResolutionResult> resolutionResults = matcher.getResolutionResults();
+
+    //THEN - two UID resolution results are returned (no errors)
+    Assert.areEqual(0, recordsToCreate.size(), 'No records should be created');
+    Assert.areEqual(
+      2,
+      resolutionResults.size(),
+      '2 resolution results should be returned'
+    );
+    //service account 1
+    Assert.areEqual(
+      ACC_ID3,
+      resolutionResults[0].Id,
+      'Account 3 should have a result'
+    );
+    Assert.areEqual(
+      ACC_ID2,
+      resolutionResults[0].masterCrmId,
+      'Account 1 id should be the mastercrmid'
+    );
+    Assert.areEqual(
+      UID2,
+      resolutionResults[0].resolvedRecordUid,
+      'Account 1\'s  uid should be the resolvedRecordUid'
+    );
+    Assert.areEqual(
+      0,
+      resolutionResults[0].recordErrors.size(),
+      'No record errors should be returned'
+    );
+    //service account 2
+    Assert.areEqual(
+      ACC_ID4,
+      resolutionResults[1].Id,
+      'Account 4 should have a result'
+    );
+    Assert.areEqual(
+      ACC_ID2,
+      resolutionResults[1].masterCrmId,
+      'Account 1 id should be the mastercrmid'
+    );
+    Assert.areEqual(
+      UID2,
+      resolutionResults[1].resolvedRecordUid,
+      'Account 1\'s  uid should be the resolvedRecordUid'
+    );
+    Assert.areEqual(
+      0,
+      resolutionResults[1].recordErrors.size(),
+      'No record errors should be returned'
+    );
+    Assert.isTrue(
+      matcher.duplicateRecordIdToRecord.isEmpty(),
+      'No duplicate accounts should remain'
+    );
+  }
+
+  @IsTest
+  public static void itShouldHandleDuplicateAccountNumbersFoCreatingRecords() {
+    //GIVEN - two existing accounts
+    Account account1 = (Account) JSON.deserialize(
+      MOCK_ACCOUNT_STR,
+      Account.class
+    );
+    account1.Id = ACC_ID1;
+    account1.Name = ACC_NAME1;
+    account1.AccountNumber = ACC_NUM1;
+
+    List<Account> existingAccounts = new List<Account>{ account1 };
+
+    //And two service accounts with duplicate account number
+    Account account3 = new Account(
+      Id = ACC_ID3,
+      Name = ACC_NAME3,
+      AccountNumber = ACC_NUM2
+    );
+    Account account4 = new Account(
+      Id = ACC_ID4,
+      Name = ACC_NAME4,
+      AccountNumber = ACC_NUM2
+    );
+
+    //WHEN - the service is called with the service accounds
+    ScvAccountMatcher matcher = getAccountMatcher();
+    matcher.setExistingRecords(existingAccounts);
+    matcher.processRecords(new List<Account>{ account3, account4 });
+    List<Account> recordsToCreate = matcher.getRecordsToCreate();
+    List<ScvResolutionResult> resolutionResults = matcher.getResolutionResults();
+
+    //THEN - 1 record is returned to create, 1 record is a dupe
+    Assert.areEqual(1, recordsToCreate.size(), 'One record should be created');
+    Assert.areEqual(
+      ACC_NAME3,
+      recordsToCreate[0].Name,
+      'One record should be created'
+    );
+    Assert.areEqual(
+      0,
+      resolutionResults.size(),
+      '0 resolution results should be returned'
+    );
+    Assert.isTrue(
+      matcher.duplicateRecordIdToRecord.containsKey(ACC_ID4),
+      'Duplicate account should be in the map'
+    );
+  }
+
+  @IsTest
+  public static void itShouldHandleDuplicateAccountNameFoCreatingRecords() {
+    //GIVEN - two existing accounts
+    Account account1 = (Account) JSON.deserialize(
+      MOCK_ACCOUNT_STR,
+      Account.class
+    );
+    account1.Id = ACC_ID1;
+    account1.Name = ACC_NAME1;
+    account1.AccountNumber = ACC_NUM1;
+
+    List<Account> existingAccounts = new List<Account>{ account1 };
+
+    //And two service accounts with duplicate account number
+    Account account3 = new Account(
+      Id = ACC_ID3,
+      Name = ACC_NAME3,
+      AccountNumber = ACC_NUM2
+    );
+    Account account4 = new Account(
+      Id = ACC_ID4,
+      Name = ACC_NAME3,
+      AccountNumber = ACC_NUM3
+    );
+
+    //WHEN - the service is called with the service accounds
+    ScvAccountMatcher matcher = getAccountMatcher();
+    matcher.setExistingRecords(existingAccounts);
+    matcher.processRecords(new List<Account>{ account3, account4 });
+    List<Account> recordsToCreate = matcher.getRecordsToCreate();
+    List<ScvResolutionResult> resolutionResults = matcher.getResolutionResults();
+
+    //THEN - 1 record is returned to create, 1 record is a dupe
+    Assert.areEqual(1, recordsToCreate.size(), 'One record should be created');
+    Assert.areEqual(
+      ACC_NUM2,
+      recordsToCreate[0].AccountNumber,
+      'One record should be created'
+    );
+    Assert.areEqual(
+      0,
+      resolutionResults.size(),
+      '0 resolution results should be returned'
+    );
+    Assert.isTrue(
+      matcher.duplicateRecordIdToRecord.containsKey(ACC_ID4),
+      'Duplicate account should be in the map'
+    );
+  }
   //UTILS
   private static ScvAccountMatcher getAccountMatcher() {
     return new ScvAccountMatcher();

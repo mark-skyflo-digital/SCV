@@ -30,10 +30,10 @@ global with sharing class ScvContactsV2Rest extends ScvCommonRest {
       ScvUidResolutionService service = new ScvUidResolutionService(
         getRecordValidator(Contact.SObjectType),
         new ScvContactMatcher(sourceRecordIdToParentUid),
-        new ScvContactSelector()
+        new ScvContactSelector(),
+        ScvSourceSystem.BG
       );
-      List<ScvResolutionResult> canonicalResults = getCanonicalResults(
-        service,
+      List<ScvResolutionResult> canonicalResults = service.getResolvedUids(
         canonicalRecords
       );
       System.debug('canonicalResults: ' + canonicalResults);
