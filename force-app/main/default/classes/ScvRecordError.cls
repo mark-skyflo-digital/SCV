@@ -1,30 +1,5 @@
 @SuppressWarnings('PMD.AvoidGlobalModifier') // Component of API contract
 global class ScvRecordError {
-  public String errorMessage { get; private set; }
-  public String errorStatusCode { get; private set; }
-  public List<String> errorFields { get; private set; }
-  public static final Map<Type, String> CUSTOM_ERROR_CODE_TO_MSG = new Map<Type, String>{
-    Type.DUPE_ACC_NAME => 'Duplicate Account Name supplied',
-    Type.NO_ACC_NAME => 'Mandatory field missing',
-    Type.DUPE_COMP_NUM => 'Duplicate Company_Registration_Number__c/AccountNumber supplied',
-    Type.NO_CON_NAME => 'Mandatory field missing',
-    Type.NO_CON_EMAIL => 'Mandatory field missing',
-    Type.DUPE_EMAIL => 'Duplicate Email1__c supplied',
-    Type.NO_CON_PARENT => 'No Contact Parent Account could be resolved',
-    Type.REC_VAL_MULTI => 'Multiple required record fields missing',
-    Type.REC_GEN_ERROR => 'General record validation error, see error fields for details of missing required fields'
-  };
-
-  public ScvRecordError(
-    String errorMessage,
-    String errorStatusCode,
-    List<String> errorFields
-  ) {
-    this.errorMessage = errorMessage;
-    this.errorStatusCode = errorStatusCode;
-    this.errorFields = errorFields;
-  }
-
   public enum Type {
     NO_ACC_NAME,
     NO_CON_NAME,
@@ -35,6 +10,39 @@ global class ScvRecordError {
     DUPE_EMAIL,
     REC_VAL_MULTI,
     REC_GEN_ERROR
+  }
+
+  public String errorMessage { get; private set; }
+  public String errorStatusCode { get; private set; }
+  public List<String> errorFields { get; private set; }
+  public static Map<Type, String> customErrorCodeToMsg {
+    get {
+      if (customErrorCodeToMsg == null) {
+        customErrorCodeToMsg = new Map<Type, String>{
+          Type.DUPE_ACC_NAME => 'Duplicate Account Name supplied',
+          Type.NO_ACC_NAME => 'Mandatory field missing',
+          Type.DUPE_COMP_NUM => 'Duplicate Company_Registration_Number__c/AccountNumber supplied',
+          Type.NO_CON_NAME => 'Mandatory field missing',
+          Type.NO_CON_EMAIL => 'Mandatory field missing',
+          Type.DUPE_EMAIL => 'Duplicate Email1__c supplied',
+          Type.NO_CON_PARENT => 'No Contact Parent Account could be resolved',
+          Type.REC_VAL_MULTI => 'Multiple required record fields missing',
+          Type.REC_GEN_ERROR => 'General record validation error, see error fields for details of missing required fields'
+        };
+      }
+      return customErrorCodeToMsg;
+    }
+    set;
+  }
+
+  public ScvRecordError(
+    String errorMessage,
+    String errorStatusCode,
+    List<String> errorFields
+  ) {
+    this.errorMessage = errorMessage;
+    this.errorStatusCode = errorStatusCode;
+    this.errorFields = errorFields;
   }
 
   //ERROR PARSING
@@ -58,7 +66,7 @@ global class ScvRecordError {
   ) {
     return new List<ScvRecordError>{
       new ScvRecordError(
-        CUSTOM_ERROR_CODE_TO_MSG.get(customErrorCode),
+        customErrorCodeToMsg.get(customErrorCode),
         String.valueOf(customErrorCode),
         new List<String>()
       )
@@ -70,7 +78,7 @@ global class ScvRecordError {
     List<String> errorFields
   ) {
     System.debug('customErrorCode: ' + customErrorCode);
-    String errorMessage = CUSTOM_ERROR_CODE_TO_MSG?.get(customErrorCode);
+    String errorMessage = customErrorCodeToMsg?.get(customErrorCode);
     System.debug('errorMessage: ' + errorMessage);
     if (errorMessage == null) {
       errorMessage = 'Unknown error';
@@ -94,7 +102,7 @@ global class ScvRecordError {
     }
     return new List<ScvRecordError>{
       new ScvRecordError(
-        CUSTOM_ERROR_CODE_TO_MSG.get(customErrorCode),
+        customErrorCodeToMsg.get(customErrorCode),
         String.valueOf(customErrorCode),
         errorFieldsStr
       )

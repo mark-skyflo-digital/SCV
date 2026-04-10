@@ -304,7 +304,7 @@ public with sharing class ScvUidResolutionServiceTest {
           'This record should have no resolved UID'
         );
         Assert.areEqual(
-          ScvRecordError.CUSTOM_ERROR_CODE_TO_MSG.get(
+          ScvRecordError.customErrorCodeToMsg.get(
             ScvRecordError.Type.NO_ACC_NAME
           ),
           res.recordErrors[0].errorMessage,

@@ -42,9 +42,7 @@ public with sharing class ScvContactsDevTest {
     '",  "recordErrors" : [ ]}, {  "Id" : "' +
     CONTACT_ID3 +
     '",  "SCV_UID__c" : "","SCV_UID_Resolution_Retry__c": false, "SCV_UID_Resolution_Attempts__c": 0.0,  "masterCrmId" : "",  "recordErrors" : [ {    "errorStatusCode" : "NO_CON_EMAIL",   "errorMessage" : "' +
-    ScvRecordError.CUSTOM_ERROR_CODE_TO_MSG.get(
-      ScvRecordError.Type.NO_CON_EMAIL
-    ) +
+    ScvRecordError.customErrorCodeToMsg.get(ScvRecordError.Type.NO_CON_EMAIL) +
     '",    "errorFields" : [ "Email" ]  } ]}, {  "Id" : "' +
     CONTACT_ID4 +
     '",  "SCV_UID__c" : "' +
@@ -411,7 +409,7 @@ public with sharing class ScvContactsDevTest {
         '',
         new List<ScvRecordError>{
           new ScvRecordError(
-            ScvRecordError.CUSTOM_ERROR_CODE_TO_MSG.get(
+            ScvRecordError.customErrorCodeToMsg.get(
               ScvRecordError.Type.NO_CON_NAME
             ),
             String.valueOf(ScvRecordError.Type.NO_CON_NAME),
@@ -513,9 +511,7 @@ public with sharing class ScvContactsDevTest {
       'Error status code should be NO_CON_NAME'
     );
     Assert.areEqual(
-      ScvRecordError.CUSTOM_ERROR_CODE_TO_MSG.get(
-        ScvRecordError.Type.NO_CON_NAME
-      ),
+      ScvRecordError.customErrorCodeToMsg.get(ScvRecordError.Type.NO_CON_NAME),
       responseDtos[2].recordErrors[0].errorMessage,
       'Error message should match expected'
     );
@@ -549,7 +545,7 @@ public with sharing class ScvContactsDevTest {
       '',
       new List<ScvRecordError>{
         new ScvRecordError(
-          ScvRecordError.CUSTOM_ERROR_CODE_TO_MSG.get(
+          ScvRecordError.customErrorCodeToMsg.get(
             ScvRecordError.Type.NO_CON_EMAIL
           ),
           String.valueOf(ScvRecordError.Type.NO_CON_EMAIL),
