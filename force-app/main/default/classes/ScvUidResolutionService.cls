@@ -4,17 +4,16 @@ public with sharing class ScvUidResolutionService {
   ScvRecordSelector selector;
   SObjectType sobjectType;
   ScvSourceSystem sourceSystem;
-  @TestVisible
-  private List<ScvResolutionResult> resolutionResult {
+  private Map<String, ScvResolutionResult> childIdToResolutionResult {
     get {
-      if (this.resolutionResult == null) {
-        this.resolutionResult = new List<ScvResolutionResult>();
+      if (this.childIdToResolutionResult == null) {
+        this.childIdToResolutionResult = new Map<String, ScvResolutionResult>();
       }
-      return this.resolutionResult;
+      return this.childIdToResolutionResult;
     }
     private set;
   }
-  private Map<String, Id> recordIdentifierToSourceId = new Map<String, Id>();
+  private Map<String, String> recordIdentifierToSourceId = new Map<String, Id>();
   @TestVisible
   private List<Database.SaveResult> saveResult;
   @TestVisible
@@ -39,7 +38,9 @@ public with sharing class ScvUidResolutionService {
   public List<ScvResolutionResult> getResolvedUids(List<SObject> records) {
     //1. VALIDATION MODULE
     List<SObject> validRecords = validator.getValidRecords(records); // gets valid request records
-    this.resolutionResult.addAll(validator.getResolutionResults()); // gets resolution results for invalid request records i.e., failure results
+    this.childIdToResolutionResult.putAll(
+      validator.getChildIdToResolutionResults()
+    );
 
     //1. MATCHING MODULE - get unmatched records
     matcher.processRecords(validRecords);
@@ -60,14 +61,18 @@ public with sharing class ScvUidResolutionService {
 
     //4. RESOLVE UIDS FOR CREATED RECORDS
     List<SObject> createdRecords = selector.getCreatedRecords(createdRecordIds); // retrieves created records from db to get UIDs
-    resolutionResult.addAll(
-      resolveUidsForCreatedRecords(createdRecords, this.recordIdentifierField)
+    childIdToResolutionResult.putAll(
+      resolveUidsForCreatedRecordsMap(
+        createdRecords,
+        this.recordIdentifierField
+      )
     );
 
     //5. GET MATCHED RESOLUTION RESULTS
     /// check for any detected duplicates against SCV created records
     System.debug(
-      'YYY: resolutionResults.size() before rematch: ' + resolutionResult.size()
+      'YYY: resolutionResults.size() before rematch: ' +
+      this.childIdToResolutionResult.values().size()
     );
     List<SObject> duplicateRecords = matcher.getDuplicateRecords();
     if (duplicateRecords != null && !duplicateRecords.isEmpty()) {
@@ -75,15 +80,18 @@ public with sharing class ScvUidResolutionService {
       matcher.processRecords(duplicateRecords);
       matcher.getRecordsToCreate();
     }
-    resolutionResult.addAll(matcher.getResolutionResults()); //matched records i.e., records that exist in the db
+    this.childIdToResolutionResult.putAll(
+      matcher.getChildIdToResolutionResults()
+    );
     System.debug(
-      'YYY: resolutionResults.size() after rematch: ' + resolutionResult.size()
+      'YYY: resolutionResults.size() after rematch: ' +
+      this.childIdToResolutionResult.values().size()
     );
 
     //5. UPSERT EXTERNAL ID RECORDS
     ScvExternalIdWriter extIdWriter = new ScvExternalIdWriter(
       this.sourceSystem,
-      this.resolutionResult
+      this.childIdToResolutionResult.values()
     );
     extIdWriter.processExternalIds(true);
     System.debug(
@@ -91,15 +99,19 @@ public with sharing class ScvUidResolutionService {
     );
 
     //6. RETURN FINAL RESULTS
-    return this.resolutionResult;
+    return this.childIdToResolutionResult.values();
+  }
+
+  public Map<String, ScvResolutionResult> getChildIdToResolutionResult() {
+    return this.childIdToResolutionResult;
   }
 
   //GENERIC UTILS
-  private List<ScvResolutionResult> resolveUidsForCreatedRecords(
+  private Map<String, ScvResolutionResult> resolveUidsForCreatedRecordsMap(
     List<SObject> createdRecords,
     String recordIdentifierField
   ) {
-    List<ScvResolutionResult> results = new List<ScvResolutionResult>();
+    Map<String, ScvResolutionResult> results = new Map<String, ScvResolutionResult>();
     for (SObject d : createdRecords) {
       String recordIdentifierValue = getRecordIdentifierValue(
         d,
@@ -108,15 +120,16 @@ public with sharing class ScvUidResolutionService {
       String sourceId = recordIdentifierToSourceId.get(recordIdentifierValue);
       System.debug('*** recordIdentifierValue:' + recordIdentifierValue);
       System.debug('*** sourceId:' + sourceId);
-
-      resolutionResult.add(
-        new ScvResolutionResult(
-          recordIdentifierToSourceId.get(recordIdentifierValue), // source system record id
-          (String) d.get('SCV_UID__c'), // UID
-          d.Id, // masterCrmId
-          new List<ScvRecordError>()
-        )
-      ); //success
+      String sourceSystemId = recordIdentifierToSourceId.get(
+        recordIdentifierValue
+      );
+      ScvResolutionResult result = new ScvResolutionResult(
+        sourceSystemId, // source system record id
+        (String) d.get('SCV_UID__c'), // UID
+        d.Id, // masterCrmId
+        new List<ScvRecordError>()
+      );
+      results.put(sourceSystemId, result); //success
     }
     return results;
   }
@@ -137,19 +150,19 @@ public with sharing class ScvUidResolutionService {
         // 2b. For creation failures, create a failure result
         //  - the order of the insert list and the save results are maintained
         //-- see https://developer.salesforce.com/docs/atlas.en-us.258.0.apexref.meta/apexref/apex_methods_system_database_saveresult.htm
-        resolutionResult.add(
-          new ScvResolutionResult(
-            recordIdentifierToSourceId.get(
-              getRecordIdentifierValue(
-                recordsToCreate[i],
-                this.recordIdentifierField
-              )
-            ), // source system record id
-            '', // No UID as failure
-            '', // No masterCrmId as failure
-            ScvRecordError.parseErrors(saveResults[i].getErrors())
+        String childId = recordIdentifierToSourceId.get(
+          getRecordIdentifierValue(
+            recordsToCreate[i],
+            this.recordIdentifierField
           )
-        ); //failure
+        );
+        ScvResolutionResult result = new ScvResolutionResult(
+          childId, // source system record id
+          '', // No UID as failure
+          '', // No masterCrmId as failure
+          ScvRecordError.parseErrors(saveResults[i].getErrors())
+        );
+        childIdToResolutionResult.put(childId, result); //failure
       }
     }
     return createdRecordIds;

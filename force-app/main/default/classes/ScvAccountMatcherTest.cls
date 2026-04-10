@@ -221,7 +221,8 @@ public with sharing class ScvAccountMatcherTest {
     ScvAccountMatcher matcher = getAccountMatcher();
     matcher.processRecords(new List<Account>{ acc1 });
     List<Account> accsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> results = matcher.getResolutionResults();
+    List<ScvResolutionResult> results = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN
     //Check accounts to create
@@ -257,7 +258,8 @@ public with sharing class ScvAccountMatcherTest {
     ScvAccountMatcher matcher = getAccountMatcher();
     matcher.processRecords(new List<Account>{ acc1 });
     List<Account> accsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> results = matcher.getResolutionResults();
+    List<ScvResolutionResult> results = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN
     //Check accounts to create
@@ -302,7 +304,8 @@ public with sharing class ScvAccountMatcherTest {
     matcher.setExistingRecords(existingAccounts); //mock the db query result
     matcher.processRecords(new List<Account>{ acc1b });
     List<Account> accsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> results = matcher.getResolutionResults();
+    List<ScvResolutionResult> results = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN
     //Check accounts to create
@@ -354,7 +357,8 @@ public with sharing class ScvAccountMatcherTest {
     matcher.setExistingRecords(existingAccounts); //mock the db query result
     matcher.processRecords(new List<Account>{ acc1b });
     List<Account> accsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> results = matcher.getResolutionResults();
+    List<ScvResolutionResult> results = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN
     //Check accounts to create
@@ -411,7 +415,8 @@ public with sharing class ScvAccountMatcherTest {
     matcher.setExistingRecords(new List<Account>{ existingAccount });
     matcher.processRecords(new List<Account>{ serviceAccount });
     List<Account> accountsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> resolutionResults = matcher.getResolutionResults();
+    List<ScvResolutionResult> resolutionResults = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN - the account is matched
     Assert.areEqual(
@@ -454,7 +459,8 @@ public with sharing class ScvAccountMatcherTest {
     matcher.setExistingRecords(new List<Account>{ existingAccount });
     matcher.processRecords(new List<Account>{ serviceAccount });
     List<Account> accountsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> resolutionResults = matcher.getResolutionResults();
+    List<ScvResolutionResult> resolutionResults = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN - the account is matched
     Assert.areEqual(
@@ -497,7 +503,8 @@ public with sharing class ScvAccountMatcherTest {
     matcher.setExistingRecords(new List<Account>{ existingAccount });
     matcher.processRecords(new List<Account>{ serviceAccount });
     List<Account> accountsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> resolutionResults = matcher.getResolutionResults();
+    List<ScvResolutionResult> resolutionResults = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN - the account is matched
     Assert.areEqual(
@@ -540,7 +547,8 @@ public with sharing class ScvAccountMatcherTest {
     matcher.setExistingRecords(new List<Account>{ existingAccount });
     matcher.processRecords(new List<Account>{ serviceAccount });
     List<Account> accountsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> resolutionResults = matcher.getResolutionResults();
+    List<ScvResolutionResult> resolutionResults = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN - the account is matched
     Assert.areEqual(
@@ -583,7 +591,8 @@ public with sharing class ScvAccountMatcherTest {
     matcher.setExistingRecords(new List<Account>{ existingAccount });
     matcher.processRecords(new List<Account>{ serviceAccount });
     List<Account> accountsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> resolutionResults = matcher.getResolutionResults();
+    List<ScvResolutionResult> resolutionResults = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN - the account is matched
     Assert.areEqual(
@@ -626,7 +635,8 @@ public with sharing class ScvAccountMatcherTest {
     matcher.setExistingRecords(new List<Account>{ existingAccount });
     matcher.processRecords(new List<Account>{ serviceAccount });
     List<Account> accountsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> resolutionResults = matcher.getResolutionResults();
+    List<ScvResolutionResult> resolutionResults = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN - the account is matched
     Assert.areEqual(
@@ -668,7 +678,8 @@ public with sharing class ScvAccountMatcherTest {
     matcher.setExistingRecords(new List<Account>{ existingAccount });
     matcher.processRecords(new List<Account>{ serviceAccount });
     List<Account> accountsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> resolutionResults = matcher.getResolutionResults();
+    List<ScvResolutionResult> resolutionResults = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN - the account is matched
     Assert.areEqual(
@@ -710,7 +721,8 @@ public with sharing class ScvAccountMatcherTest {
     matcher.setExistingRecords(new List<Account>{ existingAccount });
     matcher.processRecords(new List<Account>{ serviceAccount });
     List<Account> accountsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> resolutionResults = matcher.getResolutionResults();
+    List<ScvResolutionResult> resolutionResults = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN - the account is matched
     Assert.areEqual(
@@ -752,7 +764,8 @@ public with sharing class ScvAccountMatcherTest {
     matcher.setExistingRecords(new List<Account>{ existingAccount });
     matcher.processRecords(new List<Account>{ serviceAccount });
     List<Account> accountsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> resolutionResults = matcher.getResolutionResults();
+    List<ScvResolutionResult> resolutionResults = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN - the account is matched
     Assert.areEqual(
@@ -794,7 +807,8 @@ public with sharing class ScvAccountMatcherTest {
     matcher.setExistingRecords(new List<Account>{ existingAccount });
     matcher.processRecords(new List<Account>{ serviceAccount });
     List<Account> accountsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> resolutionResults = matcher.getResolutionResults();
+    List<ScvResolutionResult> resolutionResults = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN - the account is matched
     Assert.areEqual(
@@ -836,7 +850,8 @@ public with sharing class ScvAccountMatcherTest {
     matcher.setExistingRecords(new List<Account>{ existingAccount });
     matcher.processRecords(new List<Account>{ serviceAccount });
     List<Account> accountsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> resolutionResults = matcher.getResolutionResults();
+    List<ScvResolutionResult> resolutionResults = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN - the account is matched
     Assert.areEqual(
@@ -878,7 +893,8 @@ public with sharing class ScvAccountMatcherTest {
     matcher.setExistingRecords(new List<Account>{ existingAccount });
     matcher.processRecords(new List<Account>{ serviceAccount });
     List<Account> accountsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> resolutionResults = matcher.getResolutionResults();
+    List<ScvResolutionResult> resolutionResults = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN - the account is matched
     Assert.areEqual(
@@ -920,7 +936,8 @@ public with sharing class ScvAccountMatcherTest {
     matcher.setExistingRecords(new List<Account>{ existingAccount });
     matcher.processRecords(new List<Account>{ serviceAccount });
     List<Account> accountsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> resolutionResults = matcher.getResolutionResults();
+    List<ScvResolutionResult> resolutionResults = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN - the account is matched
     Assert.areEqual(
@@ -962,7 +979,8 @@ public with sharing class ScvAccountMatcherTest {
     matcher.setExistingRecords(new List<Account>{ existingAccount });
     matcher.processRecords(new List<Account>{ serviceAccount });
     List<Account> accountsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> resolutionResults = matcher.getResolutionResults();
+    List<ScvResolutionResult> resolutionResults = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN - the account is matched
     Assert.areEqual(
@@ -1004,7 +1022,8 @@ public with sharing class ScvAccountMatcherTest {
     matcher.setExistingRecords(new List<Account>{ existingAccount });
     matcher.processRecords(new List<Account>{ serviceAccount });
     List<Account> accountsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> resolutionResults = matcher.getResolutionResults();
+    List<ScvResolutionResult> resolutionResults = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN - the account is matched
     Assert.areEqual(
@@ -1046,7 +1065,8 @@ public with sharing class ScvAccountMatcherTest {
     matcher.setExistingRecords(new List<Account>{ existingAccount });
     matcher.processRecords(new List<Account>{ serviceAccount });
     List<Account> accountsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> resolutionResults = matcher.getResolutionResults();
+    List<ScvResolutionResult> resolutionResults = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN - the account is matched
     Assert.areEqual(
@@ -1084,7 +1104,8 @@ public with sharing class ScvAccountMatcherTest {
     ScvAccountMatcher matcher = getAccountMatcher();
     matcher.processRecords(new List<Account>{ serviceAccount });
     List<Account> accountsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> resolutionResults = matcher.getResolutionResults();
+    List<ScvResolutionResult> resolutionResults = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN - the account is matched
     Assert.areEqual(1, accountsToCreate.size(), '1 account should be created');
@@ -1166,7 +1187,7 @@ public with sharing class ScvAccountMatcherTest {
     );
     Assert.areEqual(
       0,
-      matcher.getResolutionResults().size(),
+      matcher.getChildIdToResolutionResults().size(),
       'No resolution results should be returned'
     );
     Assert.areEqual(
@@ -1210,7 +1231,8 @@ public with sharing class ScvAccountMatcherTest {
     matcher.setExistingRecords(existingAccounts);
     matcher.processRecords(new List<Account>{ account3, account4 });
     List<Account> accountsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> resolutionResults = matcher.getResolutionResults();
+    List<ScvResolutionResult> resolutionResults = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN - two UID resolution results are returned (no errors)
     Assert.areEqual(0, accountsToCreate.size(), 'No records should be created');
@@ -1305,7 +1327,8 @@ public with sharing class ScvAccountMatcherTest {
     matcher.setExistingRecords(existingAccounts);
     matcher.processRecords(new List<Account>{ account3, account4 });
     List<Account> recordsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> resolutionResults = matcher.getResolutionResults();
+    List<ScvResolutionResult> resolutionResults = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN - two UID resolution results are returned (no errors)
     Assert.areEqual(0, recordsToCreate.size(), 'No records should be created');
@@ -1392,7 +1415,8 @@ public with sharing class ScvAccountMatcherTest {
     matcher.setExistingRecords(existingAccounts);
     matcher.processRecords(new List<Account>{ account3, account4 });
     List<Account> recordsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> resolutionResults = matcher.getResolutionResults();
+    List<ScvResolutionResult> resolutionResults = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN - 1 record is returned to create, 1 record is a dupe
     Assert.areEqual(1, recordsToCreate.size(), 'One record should be created');
@@ -1442,7 +1466,8 @@ public with sharing class ScvAccountMatcherTest {
     matcher.setExistingRecords(existingAccounts);
     matcher.processRecords(new List<Account>{ account3, account4 });
     List<Account> recordsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> resolutionResults = matcher.getResolutionResults();
+    List<ScvResolutionResult> resolutionResults = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN - 1 record is returned to create, 1 record is a dupe
     Assert.areEqual(1, recordsToCreate.size(), 'One record should be created');

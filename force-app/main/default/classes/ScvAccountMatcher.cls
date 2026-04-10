@@ -1,10 +1,10 @@
 public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
-  private List<ScvResolutionResult> resolutionResults {
+  private Map<String, ScvResolutionResult> childIdToResolutionResults {
     get {
-      if (this.resolutionResults == null) {
-        this.resolutionResults = new List<ScvResolutionResult>();
+      if (this.childIdToResolutionResults == null) {
+        this.childIdToResolutionResults = new Map<String, ScvResolutionResult>();
       }
-      return this.resolutionResults;
+      return this.childIdToResolutionResults;
     }
     set;
   }
@@ -12,12 +12,12 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
   private List<Account> accountsToCreate = new List<Account>();
   private List<Account> existingAccounts;
   @TestVisible
-  private Map<Id, Account> duplicateRecordIdToRecord = new Map<Id, Account>();
+  private Map<String, Account> duplicateRecordIdToRecord = new Map<String, Account>();
   //RECORD LINKAGES
   @TestVisible
-  private Map<String, Id> accountNameToSourceId = new Map<String, Id>();
+  private Map<String, String> accountNameToSourceId = new Map<String, String>();
   @TestVisible
-  private Map<String, Id> companyNumberToSourceId = new Map<String, Id>();
+  private Map<String, String> companyNumberToSourceId = new Map<String, String>();
   @TestVisible
   private Map<String, String> accountNameToUid = new Map<String, String>();
   @TestVisible
@@ -27,10 +27,6 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
   @TestVisible
   private Map<String, String> companyNumberToMasterCrmId = new Map<String, String>();
   //
-
-  public List<ScvResolutionResult> getResolutionResults() {
-    return this.resolutionResults;
-  }
 
   public void processRecords(List<Account> validAccs) {
     // 1. Pre-process passed accounts for matching
@@ -61,7 +57,7 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
     }
   }
 
-  public Map<String, Id> getRecordIdentifierToSourceId() {
+  public Map<String, String> getRecordIdentifierToSourceId() {
     return this.accountNameToSourceId;
   }
 
@@ -147,28 +143,28 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
         if (duplicateRecordIdToRecord.containsKey(c.Id)) {
           duplicateRecordIdToRecord.remove(c.Id);
         }
-        resolutionResults.add(
-          new ScvResolutionResult(
-            c.Id, // source system record id
-            companyNumberToUid.get(c.AccountNumber.toLowerCase()), // UID
-            companyNumberToMasterCrmId.get(c.AccountNumber.toLowerCase()), // masterCrmId
-            new List<ScvRecordError>()
-          )
+        ScvResolutionResult result = new ScvResolutionResult(
+          c.Id, // source system record id
+          companyNumberToUid.get(c.AccountNumber.toLowerCase()), // UID
+          companyNumberToMasterCrmId.get(c.AccountNumber.toLowerCase()), // masterCrmId
+          new List<ScvRecordError>()
         );
+        //resolutionResults.add(result);
+        childIdToResolutionResults.put(c.Id, result);
       } else if (accountNameToUid.containsKey(c.Name.toLowerCase())) {
         System.debug('*** MATCH: Name');
         //NAME MATCH
         if (duplicateRecordIdToRecord.containsKey(c.Id)) {
           duplicateRecordIdToRecord.remove(c.Id);
         }
-        resolutionResults.add(
-          new ScvResolutionResult(
-            c.Id, // source system record id
-            accountNameToUid.get(c.Name.toLowerCase()), // UID
-            accountNameToMasterCrmId.get(c.Name.toLowerCase()), // masterCrmId
-            new List<ScvRecordError>()
-          )
+        ScvResolutionResult result = new ScvResolutionResult(
+          c.Id, // source system record id
+          accountNameToUid.get(c.Name.toLowerCase()), // UID
+          accountNameToMasterCrmId.get(c.Name.toLowerCase()), // masterCrmId
+          new List<ScvRecordError>()
         );
+        //this.resolutionResults.add(result);
+        this.childIdToResolutionResults.put(c.Id, result);
       } else if (isCreate) {
         //NO MATCH => create new
         System.debug('*** NO MATCH');
@@ -193,5 +189,13 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
 
   public List<SObject> getRecordsToCreate() {
     return this.accountsToCreate;
+  }
+
+  public List<ScvResolutionResult> getResolutionResults() {
+    return this.childIdToResolutionResults.values();
+  }
+
+  public Map<String, ScvResolutionResult> getChildIdToResolutionResults() {
+    return this.childIdToResolutionResults;
   }
 }

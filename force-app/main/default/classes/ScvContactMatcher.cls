@@ -1,10 +1,10 @@
 public with sharing class ScvContactMatcher implements ScvRecordMatcher {
-  private List<ScvResolutionResult> resolutionResults {
+  private Map<String, ScvResolutionResult> childIdToResolutionResults {
     get {
-      if (this.resolutionResults == null) {
-        this.resolutionResults = new List<ScvResolutionResult>();
+      if (this.childIdToResolutionResults == null) {
+        this.childIdToResolutionResults = new Map<String, ScvResolutionResult>();
       }
-      return this.resolutionResults;
+      return this.childIdToResolutionResults;
     }
     set;
   }
@@ -12,14 +12,14 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
   private List<Contact> contactsToCreate = new List<Contact>();
   private List<Contact> existingContacts;
   @TestVisible
-  private Map<Id, Contact> duplicateRecordIdToRecord = new Map<Id, Contact>();
+  private Map<String, Contact> duplicateRecordIdToRecord = new Map<String, Contact>();
   private Map<String, String> sourceRecordIdToParentUid = new Map<String, String>();
   @TestVisible
   private List<Account> parentAccounts;
 
   //RECORD LINKAGES
   @TestVisible
-  private Map<String, Id> emailToSourceId = new Map<String, Id>();
+  private Map<String, String> emailToSourceId = new Map<String, String>();
   @TestVisible
   private Map<String, String> emailToUid = new Map<String, String>();
   @TestVisible
@@ -28,10 +28,6 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
 
   public ScvContactMatcher(Map<String, String> sourceRecordIdToParentUid) {
     this.sourceRecordIdToParentUid = sourceRecordIdToParentUid;
-  }
-
-  public List<ScvResolutionResult> getResolutionResults() {
-    return this.resolutionResults;
   }
 
   public void processRecords(List<Contact> validRecords) {
@@ -62,7 +58,7 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
     }
   }
 
-  public Map<String, Id> getRecordIdentifierToSourceId() {
+  public Map<String, String> getRecordIdentifierToSourceId() {
     return this.emailToSourceId;
   }
 
@@ -134,7 +130,7 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
     List<Contact> validRecords,
     Boolean isCreate
   ) {
-    Map<String, Id> parentUidToParentId = getParentAccountUidToAccountId();
+    Map<String, String> parentUidToParentId = getParentAccountUidToAccountId();
     List<Contact> recordsToCreate = new List<Contact>();
     for (Contact c : validRecords) {
       System.debug(' ');
@@ -152,14 +148,13 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
         if (duplicateRecordIdToRecord.containsKey(c.Id)) {
           duplicateRecordIdToRecord.remove(c.Id);
         }
-        resolutionResults.add(
-          new ScvResolutionResult(
-            c.Id, // source system record id
-            emailToUid.get(c.Email__c), // UID
-            emailToMasterCrmId.get(c.Email__c), // masterCrmId
-            new List<ScvRecordError>()
-          )
+        ScvResolutionResult result = new ScvResolutionResult(
+          c.Id, // source system record id
+          emailToUid.get(c.Email__c), // UID
+          emailToMasterCrmId.get(c.Email__c), // masterCrmId
+          new List<ScvRecordError>()
         );
+        childIdToResolutionResults.put(c.Id, result);
       } else {
         //NO MATCH
         System.debug('*** NO MATCH');
@@ -183,17 +178,16 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
         } else {
           //Could not resolve parent account
           System.debug('*** NO PARENT ACCOUNT MATCH');
-          resolutionResults.add(
-            new ScvResolutionResult(
-              c.Id, // source system record id
-              '', // UID
-              '', // masterCrmId
-              ScvRecordError.parseErrors(
-                ScvRecordError.Type.NO_CON_PARENT,
-                new List<String>{ 'Account' }
-              ) // Custom error
-            )
+          ScvResolutionResult result = new ScvResolutionResult(
+            c.Id, // source system record id
+            '', // UID
+            '', // masterCrmId
+            ScvRecordError.parseErrors(
+              ScvRecordError.Type.NO_CON_PARENT,
+              new List<String>{ 'Account' }
+            ) // Custom error
           );
+          childIdToResolutionResults.put(c.Id, result);
         }
       }
     }
@@ -234,5 +228,13 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
 
   public List<Contact> getRecordsToCreate() {
     return this.contactsToCreate;
+  }
+
+  public List<ScvResolutionResult> getResolutionResults() {
+    return this.childIdToResolutionResults.values();
+  }
+
+  public Map<String, ScvResolutionResult> getChildIdToResolutionResults() {
+    return this.childIdToResolutionResults;
   }
 }

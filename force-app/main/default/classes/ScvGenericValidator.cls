@@ -2,15 +2,14 @@ public with sharing class ScvGenericValidator implements ScvRecordValidator {
   private SObjectType sObjectType;
   private SObjectField recordIdentifierField;
   private Map<SObjectField, ScvRecordError.Type> fieldToErrorType;
-
-  private List<ScvResolutionResult> resolutionResult {
+  private Map<String, ScvResolutionResult> childIdToResolutionResults {
     get {
-      if (this.resolutionResult == null) {
-        this.resolutionResult = new List<ScvResolutionResult>();
+      if (this.childIdToResolutionResults == null) {
+        this.childIdToResolutionResults = new Map<String, ScvResolutionResult>();
       }
-      return this.resolutionResult;
+      return this.childIdToResolutionResults;
     }
-    private set;
+    set;
   }
   @TestVisible
   private Set<SObjectField> fieldsToValidate = new Set<SObjectField>();
@@ -55,21 +54,16 @@ public with sharing class ScvGenericValidator implements ScvRecordValidator {
           fieldErrors
         );
         ScvRecordError.Type errorType = getErrorType(fieldErrorsList);
-        this.resolutionResult.add(
-          new ScvResolutionResult(
-            rec.Id, // source system record id
-            '', // No UID as failure
-            '', // No masterCrmId as failure
-            ScvRecordError.parseErrors(errorType, fieldErrorsList)
-          )
+        ScvResolutionResult result = new ScvResolutionResult(
+          rec.Id, // source system record id
+          '', // No UID as failure
+          '', // No masterCrmId as failure
+          ScvRecordError.parseErrors(errorType, fieldErrorsList)
         );
+        this.childIdToResolutionResults.put(rec.Id, result);
       }
     }
     return validRecords;
-  }
-
-  public List<ScvResolutionResult> getResolutionResults() {
-    return this.resolutionResult;
   }
 
   public SObjectType getSObjectType() {
@@ -92,5 +86,13 @@ public with sharing class ScvGenericValidator implements ScvRecordValidator {
       result = ScvRecordError.Type.REC_VAL_MULTI;
     }
     return result;
+  }
+
+  public List<ScvResolutionResult> getResolutionResults() {
+    return this.childIdToResolutionResults.values();
+  }
+
+  public Map<String, ScvResolutionResult> getChildIdToResolutionResults() {
+    return this.childIdToResolutionResults;
   }
 }

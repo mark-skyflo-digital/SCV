@@ -94,7 +94,8 @@ public with sharing class ScvContactMatcherTest {
     matcher.setExistingRecords(new List<Contact>{ con1 });
     matcher.processRecords(new List<Contact>{ con1a });
     List<Contact> contactsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> results = matcher.getResolutionResults();
+    List<ScvResolutionResult> results = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN
     Assert.areEqual(
@@ -147,7 +148,8 @@ public with sharing class ScvContactMatcherTest {
     matcher.setExistingRecords(new List<Contact>{ con1 });
     matcher.processRecords(new List<Contact>{ con1a });
     List<Contact> contactsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> results = matcher.getResolutionResults();
+    List<ScvResolutionResult> results = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN
     Assert.areEqual(1, contactsToCreate.size(), '1 contact should be returned');
@@ -230,7 +232,8 @@ public with sharing class ScvContactMatcherTest {
     matcher.setExistingRecords(dbContacts);
     matcher.processRecords(sourceContacts);
     List<Contact> contactsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> results = matcher.getResolutionResults();
+    List<ScvResolutionResult> results = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN
     Map<Id, ScvResolutionResult> sourceIdToResolutionResult = new Map<Id, ScvResolutionResult>();
@@ -407,7 +410,8 @@ public with sharing class ScvContactMatcherTest {
     matcher.setExistingRecords(dbContacts);
     matcher.processRecords(sourceContacts);
     List<Contact> contactsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> results = matcher.getResolutionResults();
+    List<ScvResolutionResult> results = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN
     Assert.areEqual(
@@ -517,7 +521,8 @@ public with sharing class ScvContactMatcherTest {
     Set<Contact> preprocessedContacts = new Set<Contact>(
       matcher.preprocessRecords(new List<Contact>{ con1, con2 })
     );
-    List<ScvResolutionResult> results = matcher.getResolutionResults();
+    List<ScvResolutionResult> results = matcher.getChildIdToResolutionResults()
+      .values();
     Set<Contact> duplicateRecords = new Set<Contact>(
       matcher.getDuplicateRecords()
     );
@@ -710,7 +715,8 @@ public with sharing class ScvContactMatcherTest {
     matcher.parentAccounts = new List<Account>{ acc1 };
     matcher.processRecords(new List<Contact>{ con2 });
     List<Contact> recordsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> results = matcher.getResolutionResults();
+    List<ScvResolutionResult> results = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN
     Assert.areEqual(
@@ -809,7 +815,8 @@ public with sharing class ScvContactMatcherTest {
     matcher.parentAccounts = new List<Account>{ acc1 };
     matcher.processRecords(new List<Contact>{ con2, con3, con4, con5 });
     List<Contact> recordsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> results = matcher.getResolutionResults();
+    List<ScvResolutionResult> results = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN
     //process results
@@ -936,13 +943,90 @@ public with sharing class ScvContactMatcherTest {
       new Map<String, String>{ CONTACT_ID2 => acc1.SCV_UID__c }
     );
     matcher.processRecords(new List<Contact>{ con2 });
-    List<ScvResolutionResult> results = matcher.getResolutionResults();
+    List<ScvResolutionResult> results = matcher.getChildIdToResolutionResults()
+      .values();
 
     //THEN
     Assert.areEqual(1, results.size(), 'Expected 1 resolution results');
     for (ScvRecordError error : results[0].recordErrors) {
       System.debug('error: ' + error);
     }
+  }
+
+  @IsTest
+  public static void itShouldHandleDuplicatesNotResolvingToParentAccounts() {
+    //GIVEN
+    Contact con1 = new Contact(
+      Id = CONTACT_ID1,
+      LastName = CONTACT_NAME1,
+      Email = CONTACT_EMAIL1
+    );
+    Contact con2 = new Contact(
+      Id = CONTACT_ID2,
+      LastName = CONTACT_NAME2,
+      Email = CONTACT_EMAIL1
+    );
+
+    Map<String, String> sourceRecordIdToParentUid = new Map<String, String>();
+
+    //WHEN
+    ScvContactMatcher matcher = getContactMatcher(sourceRecordIdToParentUid);
+    matcher.processRecords(new List<Contact>{ con1, con2 });
+
+    //simulate re-run for duplicate
+    List<SObject> duplicateRecords = matcher.getDuplicateRecords();
+    Assert.areEqual(
+      1,
+      duplicateRecords.size(),
+      '1 duplicate record is expected'
+    );
+    List<SObject> createdRecords = matcher.getRecordsToCreate();
+    Assert.areEqual(
+      0,
+      createdRecords.size(),
+      '0 records to create are expected'
+    );
+    matcher.setExistingRecords(createdRecords);
+    matcher.processRecords(duplicateRecords);
+    List<ScvResolutionResult> resResults = matcher.getChildIdToResolutionResults()
+      .values();
+
+    //THEN
+    ScvResolutionResult result1;
+    ScvResolutionResult result2;
+    for (ScvResolutionResult res : resResults) {
+      if (res.Id == CONTACT_ID1) {
+        result1 = res;
+      } else if (res.Id == CONTACT_ID2) {
+        result2 = res;
+      }
+      System.debug('Id: ' + res.Id);
+      System.debug('masterCrmId: ' + res.masterCrmId);
+      System.debug('resolvedRecordUid: ' + res.resolvedRecordUid);
+      System.debug('recordErrors.size(): ' + res.recordErrors.size());
+      System.debug('errorStatusCode: ' + res.recordErrors[0].errorStatusCode);
+      System.debug('');
+    }
+    Assert.areEqual(2, resResults.size(), '2 results are expected');
+    Assert.isNotNull(result1, 'Result 1 should be set');
+    Assert.isNotNull(result2, 'Result 2 should be set');
+
+    Assert.areEqual('', result1.masterCrmId, '');
+    Assert.areEqual('', result1.resolvedRecordUid, '');
+    Assert.areEqual(1, result1.recordErrors.size(), '');
+    Assert.areEqual(
+      'NO_CON_PARENT',
+      result1.recordErrors[0].errorStatusCode,
+      ''
+    );
+    Assert.areEqual('', result2.masterCrmId, '');
+    Assert.areEqual('', result2.resolvedRecordUid, '');
+    Assert.areEqual(1, result2.recordErrors.size(), '');
+    Assert.areEqual(
+      'NO_CON_PARENT',
+      result2.recordErrors[0].errorStatusCode,
+      ''
+    );
   }
 
   //UTILS

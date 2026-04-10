@@ -99,9 +99,7 @@ public with sharing class ScvGenericValidatorContactTest {
       'The record error should have the correct error code'
     );
     Assert.areEqual(
-      ScvRecordError.CUSTOM_ERROR_CODE_TO_MSG.get(
-        ScvRecordError.Type.NO_CON_EMAIL
-      ),
+      ScvRecordError.customErrorCodeToMsg.get(ScvRecordError.Type.NO_CON_EMAIL),
       result[0].recordErrors[0].errorMessage,
       'The record error should have the correct error message'
     );
@@ -266,7 +264,7 @@ public with sharing class ScvGenericValidatorContactTest {
       'The record error should have the correct error code'
     );
     Assert.areEqual(
-      ScvRecordError.CUSTOM_ERROR_CODE_TO_MSG.get(
+      ScvRecordError.customErrorCodeToMsg.get(
         ScvRecordError.Type.REC_VAL_MULTI
       ),
       error1.errorMessage,
@@ -305,9 +303,7 @@ public with sharing class ScvGenericValidatorContactTest {
       'The record error should have the correct error code'
     );
     Assert.areEqual(
-      ScvRecordError.CUSTOM_ERROR_CODE_TO_MSG.get(
-        ScvRecordError.Type.NO_CON_EMAIL
-      ),
+      ScvRecordError.customErrorCodeToMsg.get(ScvRecordError.Type.NO_CON_EMAIL),
       error2.errorMessage,
       'The record error should have the correct error message'
     );
@@ -413,7 +409,7 @@ public with sharing class ScvGenericValidatorContactTest {
       'The record error should have the correct error code'
     );
     Assert.areEqual(
-      ScvRecordError.CUSTOM_ERROR_CODE_TO_MSG.get(
+      ScvRecordError.customErrorCodeToMsg.get(
         ScvRecordError.Type.REC_VAL_MULTI
       ),
       error1.errorMessage,
@@ -452,7 +448,7 @@ public with sharing class ScvGenericValidatorContactTest {
       'The record error should have the correct error code'
     );
     Assert.areEqual(
-      ScvRecordError.CUSTOM_ERROR_CODE_TO_MSG.get(
+      ScvRecordError.customErrorCodeToMsg.get(
         ScvRecordError.Type.REC_VAL_MULTI
       ),
       error2.errorMessage,
@@ -492,7 +488,7 @@ public with sharing class ScvGenericValidatorContactTest {
       'The record error should have the correct error code'
     );
     Assert.areEqual(
-      ScvRecordError.CUSTOM_ERROR_CODE_TO_MSG.get(
+      ScvRecordError.customErrorCodeToMsg.get(
         ScvRecordError.Type.REC_GEN_ERROR
       ),
       error3.errorMessage,
