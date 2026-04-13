@@ -162,6 +162,8 @@ public with sharing class ScvUidResolutionServiceTest {
       recordsToCreate,
       recordIdentifierField
     );
+    List<ScvResolutionResult> results = surs.getChildIdToResolutionResult()
+      .values();
 
     //THEN
     //ACC_ID1 & ACC_ID2 should have been created
@@ -180,33 +182,27 @@ public with sharing class ScvUidResolutionServiceTest {
     );
 
     //ACC_ID3 should have produced an error
+    Assert.areEqual(1, results.size(), 'Only 1 error should be returned');
+    Assert.isNull(results[0].Id, 'Account 3 should not have been created');
+
     Assert.areEqual(
       1,
-      surs.resolutionResult.size(),
-      'Only 1 error should be returned'
-    );
-    Assert.isNull(
-      surs.resolutionResult[0].Id,
-      'Account 3 should not have been created'
-    );
-    Assert.areEqual(
-      1,
-      surs.resolutionResult[0].recordErrors.size(),
+      results[0].recordErrors.size(),
       'Only 1 error should be returned'
     );
     Assert.areEqual(
       'STRING_TOO_LONG',
-      surs.resolutionResult[0].recordErrors[0].errorStatusCode,
+      results[0].recordErrors[0].errorStatusCode,
       'Error status code should be STRING_TOO_LONG'
     );
     Assert.areEqual(
       1,
-      surs.resolutionResult[0].recordErrors[0].errorFields.size(),
+      results[0].recordErrors[0].errorFields.size(),
       'Error fields should be Name'
     );
     Assert.areEqual(
       'Name',
-      surs.resolutionResult[0].recordErrors[0].errorFields[0],
+      results[0].recordErrors[0].errorFields[0],
       'Error fields should be Name'
     );
   }
