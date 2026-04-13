@@ -1,5 +1,5 @@
-@IsTest
 public with sharing class ScvUidResolutionServiceDevTest {
+} /* {
   @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
   private static final Id ACC_ID1 = '001Pt00000ADuYyIAL';
   @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
@@ -1023,3 +1023,4 @@ public with sharing class ScvUidResolutionServiceDevTest {
     );
   }
 }
+*/

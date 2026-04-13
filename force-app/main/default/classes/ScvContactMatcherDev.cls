@@ -1,4 +1,5 @@
-public with sharing class ScvContactMatcherDev implements ScvRecordMatcher {
+public with sharing class ScvContactMatcherDev {
+} /* implements ScvRecordMatcher {
   private Map<String, ScvResolutionResult> childIdToResolutionResults {
     get {
       if (this.childIdToResolutionResults == null) {
@@ -8,6 +9,7 @@ public with sharing class ScvContactMatcherDev implements ScvRecordMatcher {
     }
     set;
   }
+  private ScvSourceSystem sourceSystem;
   @TestVisible
   private List<Contact> contactsToCreate = new List<Contact>();
   private List<Contact> existingContacts;
@@ -237,4 +239,8 @@ public with sharing class ScvContactMatcherDev implements ScvRecordMatcher {
   public Map<String, ScvResolutionResult> getChildIdToResolutionResults() {
     return this.childIdToResolutionResults;
   }
+  public ScvSourceSystem getSourceSystem() {
+    return this.sourceSystem;
+  }
 }
+*/

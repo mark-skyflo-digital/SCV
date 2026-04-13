@@ -1,5 +1,5 @@
-@IsTest
 public with sharing class ScvAccountsDevTest {
+} /* {
   private static final String ACC_ID1 = '001RR000011KNed111';
   private static final String ACC_ID2 = '001RR000011Z6rR222';
   private static final String ACC_ID3 = '001RR000011Z6rR333';
@@ -615,3 +615,4 @@ public with sharing class ScvAccountsDevTest {
     );
   }
 }
+*/

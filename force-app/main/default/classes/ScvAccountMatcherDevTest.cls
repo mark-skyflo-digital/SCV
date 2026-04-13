@@ -1,6 +1,6 @@
-@SuppressWarnings('PMD.ExcessivePublicCount') //Test class
-@IsTest
 public with sharing class ScvAccountMatcherDevTest {
+  //Test class
+} /*
   private static final String ACC_NAME1 = 'Account1';
   private static final String ACC_NAME2 = 'Account2';
   private static final String ACC_NAME3 = 'Account3';
@@ -1491,3 +1491,4 @@ public with sharing class ScvAccountMatcherDevTest {
     return new ScvAccountMatcherDev();
   }
 }
+*/

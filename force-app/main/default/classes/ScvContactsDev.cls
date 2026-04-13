@@ -1,5 +1,6 @@
 @RestResource(urlMapping='/v2/bg/scv-contacts-dev')
-global with sharing class ScvContactsDev extends ScvCommonRest {
+global with sharing class ScvContactsDev {
+} /* extends ScvCommonRest {
   @TestVisible
   private static Map<String, String> sourceRecordIdToParentUid = new Map<String, String>();
   public static Map<Id, Decimal> sourceRecordIdToRetryAttempts = new Map<Id, Decimal>();
@@ -146,3 +147,4 @@ global with sharing class ScvContactsDev extends ScvCommonRest {
 
   //
 }
+*/

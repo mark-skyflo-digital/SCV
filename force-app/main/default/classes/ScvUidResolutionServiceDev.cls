@@ -1,4 +1,5 @@
 public with sharing class ScvUidResolutionServiceDev {
+} /* {
   ScvRecordValidator validator;
   ScvRecordMatcher matcher;
   ScvRecordSelector selector;
@@ -187,3 +188,4 @@ public with sharing class ScvUidResolutionServiceDev {
   }
   //
 }
+*/

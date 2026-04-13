@@ -1,5 +1,5 @@
-@IsTest
 public with sharing class ScvContactMatcherDevTest {
+} /*
   private static final String CONTACT_NAME1 = 'Test Contact 1';
   private static final String CONTACT_NAME2 = 'Test Contact 2';
   private static final String CONTACT_NAME3 = 'Test Contact 3';
@@ -1059,3 +1059,4 @@ public with sharing class ScvContactMatcherDevTest {
     return con;
   }
 }
+*/

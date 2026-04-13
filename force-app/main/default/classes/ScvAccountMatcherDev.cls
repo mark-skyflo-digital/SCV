@@ -1,4 +1,5 @@
-public with sharing class ScvAccountMatcherDev implements ScvRecordMatcher {
+public with sharing class ScvAccountMatcherDev {
+} /* implements ScvRecordMatcher {
   private Map<String, ScvResolutionResult> childIdToResolutionResults {
     get {
       if (this.childIdToResolutionResults == null) {
@@ -11,6 +12,7 @@ public with sharing class ScvAccountMatcherDev implements ScvRecordMatcher {
   @TestVisible
   private List<Account> accountsToCreate = new List<Account>();
   private List<Account> existingAccounts;
+  private ScvSourceSystem sourceSystem;
   @TestVisible
   private Map<String, Account> duplicateRecordIdToRecord = new Map<String, Account>();
   //RECORD LINKAGES
@@ -198,4 +200,9 @@ public with sharing class ScvAccountMatcherDev implements ScvRecordMatcher {
   public Map<String, ScvResolutionResult> getChildIdToResolutionResults() {
     return this.childIdToResolutionResults;
   }
+
+  public ScvSourceSystem getSourceSystem() {
+    return this.sourceSystem;
+  }
 }
+*/
