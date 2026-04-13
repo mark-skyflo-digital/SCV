@@ -60,6 +60,7 @@ global with sharing class ScvAccountsV2Rest extends ScvCommonRest {
     for (RecordDto rDto : recordDtos) {
       Account acc = new Account();
       acc.Id = rDto.Id;
+      acc.AccountSource = rDto.Id; //Adopt a common place to temporarily store source system id (this may or mat not be a SF id)
       acc.Name = rDto.Name;
       acc.AccountNumber = rDto.Company_Registration_Number_c;
       result.add(acc);

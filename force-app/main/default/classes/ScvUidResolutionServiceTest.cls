@@ -230,17 +230,30 @@ public with sharing class ScvUidResolutionServiceTest {
     }
 
     //Exercise the service with accounts
-    Account acc1b = new Account(Name = ACC_NAME1, Id = ACC_ID1);
-    Account acc2b = new Account(Name = ACC_NAME2, Id = ACC_ID2);
+    Account acc1b = new Account(
+      Name = ACC_NAME1,
+      Id = ACC_ID1,
+      AccountSource = ACC_ID1
+    );
+    Account acc2b = new Account(
+      Name = ACC_NAME2,
+      Id = ACC_ID2,
+      AccountSource = ACC_ID2
+    );
     //Add an account this will not match (which will result in a new account being created)
-    Account acc4 = new Account(Name = ACC_NAME4, Id = ACC_ID4);
+    Account acc4 = new Account(
+      Name = ACC_NAME4,
+      Id = ACC_ID4,
+      AccountSource = ACC_ID4
+    );
     //Add an account without a name (which results in an exception for that record)
-    Account acc5 = new Account(Id = ACC_ID5);
+    Account acc5 = new Account(Id = ACC_ID5, AccountSource = ACC_ID5);
     //Add an account to match on company number
     Account acc6 = new Account(
       Id = ACC_ID6,
       Name = 'A Company',
-      AccountNumber = ACC_NUM1
+      AccountNumber = ACC_NUM1,
+      AccountSource = ACC_ID6
     );
 
     List<Account> sourceAccs = new List<Account>{
@@ -356,7 +369,8 @@ public with sharing class ScvUidResolutionServiceTest {
     Account acc1 = new Account(
       Id = ACC_ID1,
       Name = ACC_NAME1,
-      AccountNumber = ACC_NUM1
+      AccountNumber = ACC_NUM1,
+      AccountSource = ACC_ID1
     );
 
     //Exercise the service with accounts
@@ -408,7 +422,8 @@ public with sharing class ScvUidResolutionServiceTest {
     //Exercise the service with accounts
     Account acc1b = new Account(
       Id = ACC_ID2,
-      Name = ACC_NAME1 //match key
+      Name = ACC_NAME1, //match key
+      AccountSource = ACC_ID2
     );
 
     List<Account> sourceAccs = new List<Account>{ acc1b };
@@ -462,7 +477,8 @@ public with sharing class ScvUidResolutionServiceTest {
     Account acc1b = new Account(
       Id = ACC_ID2,
       Name = ACC_NAME1,
-      AccountNumber = ACC_NUM1 //match key
+      AccountNumber = ACC_NUM1, //match key
+      AccountSource = ACC_ID2
     );
 
     List<Account> sourceAccs = new List<Account>{ acc1b };
@@ -516,7 +532,8 @@ public with sharing class ScvUidResolutionServiceTest {
     Account acc1b = new Account(
       Id = ACC_ID2,
       Name = ACC_NAME2, // mismatch on name
-      AccountNumber = ACC_NUM1 //match key
+      AccountNumber = ACC_NUM1, //match key
+      AccountSource = ACC_ID2
     );
 
     List<Account> sourceAccs = new List<Account>{ acc1b };
@@ -577,6 +594,7 @@ public with sharing class ScvUidResolutionServiceTest {
     //Exercise the service with source record
     Contact con2 = new Contact();
     con2.Id = CONTACT_ID1;
+    con2.ContactSource = CONTACT_ID1;
     con2.LastName = CON_NAME1;
     con2.Email = CON_EMAIL1.toUpperCase(); // email to upper case
     con2.Email__c = CON_EMAIL1.toUpperCase(); // email to upper case
@@ -618,8 +636,16 @@ public with sharing class ScvUidResolutionServiceTest {
   @IsTest
   public static void itShouldHandleDuplicateRequestRecordsNameIntegration1() {
     //GIVEN
-    Account acc1 = new Account(Id = ACC_ID1, Name = ACC_NAME1);
-    Account acc2 = new Account(Id = ACC_ID2, Name = ACC_NAME1); //dupe on name
+    Account acc1 = new Account(
+      Id = ACC_ID1,
+      Name = ACC_NAME1,
+      AccountSource = ACC_ID1
+    );
+    Account acc2 = new Account(
+      Id = ACC_ID2,
+      Name = ACC_NAME1,
+      AccountSource = ACC_ID2
+    ); //dupe on name
 
     //WHEN
     ScvUidResolutionService surs = getSurs();
@@ -659,12 +685,14 @@ public with sharing class ScvUidResolutionServiceTest {
     Account acc1 = new Account(
       Id = ACC_ID1,
       Name = ACC_NAME1,
-      AccountNumber = ACC_NUM1
+      AccountNumber = ACC_NUM1,
+      AccountSource = ACC_ID1
     );
     Account acc2 = new Account(
       Id = ACC_ID2,
       Name = ACC_NAME2,
-      AccountNumber = ACC_NUM1
+      AccountNumber = ACC_NUM1,
+      AccountSource = ACC_ID2
     ); //dupe on acc num
 
     //WHEN
@@ -705,17 +733,20 @@ public with sharing class ScvUidResolutionServiceTest {
     Account acc1 = new Account(
       Id = ACC_ID1,
       Name = ACC_NAME1,
-      AccountNumber = ACC_NUM1
+      AccountNumber = ACC_NUM1,
+      AccountSource = ACC_ID1
     ); // this account should be created in the db
     Account acc2 = new Account(
       Id = ACC_ID2,
       Name = ACC_NAME2,
-      AccountNumber = ACC_NUM1
+      AccountNumber = ACC_NUM1,
+      AccountSource = ACC_ID2
     ); //dupe on acc num, should not be created
     Account acc3 = new Account(
       Id = ACC_ID3,
       Name = ACC_NAME3,
-      AccountNumber = ACC_NUM1
+      AccountNumber = ACC_NUM1,
+      AccountSource = ACC_ID3
     ); //dupe on acc num, should not be created
 
     //WHEN
@@ -778,41 +809,64 @@ public with sharing class ScvUidResolutionServiceTest {
     Account acc1 = new Account(
       Id = ACC_ID1,
       Name = ACC_NAME1,
-      AccountNumber = ACC_NUM2
+      AccountNumber = ACC_NUM2,
+      AccountSource = ACC_ID1
     ); // 1., this account should be created in the db
     Account acc2 = new Account(
       Id = ACC_ID2,
       Name = ACC_NAME2,
-      AccountNumber = ACC_NUM1
+      AccountNumber = ACC_NUM1,
+      AccountSource = ACC_ID2
     ); //3., 7. match on acc num, should not be created
     Account acc3 = new Account(
       Id = ACC_ID3,
       Name = ACC_NAME3,
-      AccountNumber = ACC_NUM1
+      AccountNumber = ACC_NUM1,
+      AccountSource = ACC_ID3
     ); //7. dupe on acc num, should not be created
-    Account acc4 = new Account(Id = ACC_ID4, Name = ACC_NAME9); //2. match on Acc Name, should not be created
-    Account acc5 = new Account(Id = ACC_ID5, Name = ACC_NAME9); // 7 dupe on Acc Name, should not be created
-    Account acc6 = new Account(Id = ACC_ID6, Name = ACC_NAME5); //4. no match on Acc Name, should  be created
-    Account acc7 = new Account(Id = ACC_ID7, Name = ACC_NAME5); //4. dupe on Acc Name, should not be created
+    Account acc4 = new Account(
+      Id = ACC_ID4,
+      Name = ACC_NAME9,
+      AccountSource = ACC_ID4
+    ); //2. match on Acc Name, should not be created
+    Account acc5 = new Account(
+      Id = ACC_ID5,
+      Name = ACC_NAME9,
+      AccountSource = ACC_ID5
+    ); // 7 dupe on Acc Name, should not be created
+    Account acc6 = new Account(
+      Id = ACC_ID6,
+      Name = ACC_NAME5,
+      AccountSource = ACC_ID6
+    ); //4. no match on Acc Name, should  be created
+    Account acc7 = new Account(
+      Id = ACC_ID7,
+      Name = ACC_NAME5,
+      AccountSource = ACC_ID7
+    ); //4. dupe on Acc Name, should not be created
     Account acc8 = new Account(
       Id = ACC_ID8,
       Name = ACC_NAME6,
-      AccountNumber = ACC_NUM4
+      AccountNumber = ACC_NUM4,
+      AccountSource = ACC_ID8
     ); //5. no match on acc num, should  be created
     Account acc9 = new Account(
       Id = ACC_ID9,
       Name = ACC_NAME7,
-      AccountNumber = ACC_NUM4
+      AccountNumber = ACC_NUM4,
+      AccountSource = ACC_ID9
     ); //5. dupe on acc num, should not be created
     Account acc10 = new Account(
       Id = ACC_ID10,
       Name = ACC_NAME8,
-      AccountNumber = ACC_NUM6
+      AccountNumber = ACC_NUM6,
+      AccountSource = ACC_ID10
     ); //6. match on name, should not be created
     Account acc11 = new Account(
       Id = ACC_ID11,
       Name = ACC_NAME8,
-      AccountNumber = ACC_NUM5
+      AccountNumber = ACC_NUM5,
+      AccountSource = ACC_ID11
     ); //6. dupe on name, should not be created
     List<Account> serviceAccounts = new List<Account>{
       acc1,

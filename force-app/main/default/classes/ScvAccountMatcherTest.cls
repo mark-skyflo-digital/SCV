@@ -33,6 +33,8 @@ public with sharing class ScvAccountMatcherTest {
     ACC_ID1 +
     '","Name":"' +
     ACC_NAME1 +
+    '","AccountSource":"' +
+    ACC_ID1 +
     '","SCV_UID__c":"' +
     UID1 +
     '","RecordTypeId":"01258000000TcoEAAS"}';
@@ -215,7 +217,11 @@ public with sharing class ScvAccountMatcherTest {
   @IsTest
   public static void itShouldReturnNoMatchOnName() {
     //GIVEN
-    Account acc1 = new Account(Id = ACC_ID1, Name = ACC_NAME1);
+    Account acc1 = new Account(
+      Id = ACC_ID1,
+      Name = ACC_NAME1,
+      AccountSource = ACC_ID1
+    );
 
     //WHEN
     ScvAccountMatcher matcher = getAccountMatcher();
@@ -251,7 +257,8 @@ public with sharing class ScvAccountMatcherTest {
     Account acc1 = new Account(
       Id = ACC_ID1,
       Name = ACC_NAME1,
-      AccountNumber = ACC_NUM1
+      AccountNumber = ACC_NUM1,
+      AccountSource = ACC_ID1
     );
 
     //WHEN
@@ -296,7 +303,8 @@ public with sharing class ScvAccountMatcherTest {
 
     Account acc1b = new Account(
       Id = ACC_ID2, //simulates the source system having a different id
-      Name = ACC_NAME1 //match key
+      Name = ACC_NAME1, //match key,
+      AccountSource = ACC_ID2
     );
 
     //WHEN
@@ -349,7 +357,8 @@ public with sharing class ScvAccountMatcherTest {
     Account acc1b = new Account(
       Id = ACC_ID2, //simulates the source system having a different id
       Name = ACC_NAME1,
-      AccountNumber = ACC_NUM1 //match key
+      AccountNumber = ACC_NUM1, //match key
+      AccountSource = ACC_ID2
     );
 
     //WHEN
@@ -407,7 +416,8 @@ public with sharing class ScvAccountMatcherTest {
     );
     Account serviceAccount = new Account(
       Id = ACC_ID2,
-      Name = ACC_NAME_CASE_MIXED
+      Name = ACC_NAME_CASE_MIXED,
+      AccountSource = ACC_ID2
     );
 
     //WHEN - an account is sent to the service
@@ -451,7 +461,8 @@ public with sharing class ScvAccountMatcherTest {
     );
     Account serviceAccount = new Account(
       Id = ACC_ID2,
-      Name = ACC_NAME_CASE_MIXED
+      Name = ACC_NAME_CASE_MIXED,
+      AccountSource = ACC_ID2
     );
 
     //WHEN - an account is sent to the service
@@ -495,7 +506,8 @@ public with sharing class ScvAccountMatcherTest {
     );
     Account serviceAccount = new Account(
       Id = ACC_ID2,
-      Name = ACC_NAME_CASE_MIXED
+      Name = ACC_NAME_CASE_MIXED,
+      AccountSource = ACC_ID2
     );
 
     //WHEN - an account is sent to the service
@@ -539,7 +551,8 @@ public with sharing class ScvAccountMatcherTest {
     );
     Account serviceAccount = new Account(
       Id = ACC_ID2,
-      Name = ACC_NAME_CASE_MIXED
+      Name = ACC_NAME_CASE_MIXED,
+      AccountSource = ACC_ID2
     );
 
     //WHEN - an account is sent to the service
@@ -583,7 +596,8 @@ public with sharing class ScvAccountMatcherTest {
     );
     Account serviceAccount = new Account(
       Id = ACC_ID2,
-      Name = ACC_NAME_CASE_LOWER
+      Name = ACC_NAME_CASE_LOWER,
+      AccountSource = ACC_ID2
     );
 
     //WHEN - an account is sent to the service
@@ -627,7 +641,8 @@ public with sharing class ScvAccountMatcherTest {
     );
     Account serviceAccount = new Account(
       Id = ACC_ID2,
-      Name = ACC_NAME_CASE_LOWER
+      Name = ACC_NAME_CASE_LOWER,
+      AccountSource = ACC_ID2
     );
 
     //WHEN - an account is sent to the service
@@ -670,7 +685,8 @@ public with sharing class ScvAccountMatcherTest {
     );
     Account serviceAccount = new Account(
       Id = ACC_ID2,
-      Name = ACC_NAME_CASE_LOWER
+      Name = ACC_NAME_CASE_LOWER,
+      AccountSource = ACC_ID2
     );
 
     //WHEN - an account is sent to the service
@@ -713,7 +729,8 @@ public with sharing class ScvAccountMatcherTest {
     );
     Account serviceAccount = new Account(
       Id = ACC_ID2,
-      Name = ACC_NAME_CASE_LOWER
+      Name = ACC_NAME_CASE_LOWER,
+      AccountSource = ACC_ID2
     );
 
     //WHEN - an account is sent to the service
@@ -756,7 +773,8 @@ public with sharing class ScvAccountMatcherTest {
     );
     Account serviceAccount = new Account(
       Id = ACC_ID2,
-      Name = ACC_NAME_CASE_UPPER
+      Name = ACC_NAME_CASE_UPPER,
+      AccountSource = ACC_ID2
     );
 
     //WHEN - an account is sent to the service
@@ -799,7 +817,8 @@ public with sharing class ScvAccountMatcherTest {
     );
     Account serviceAccount = new Account(
       Id = ACC_ID2,
-      Name = ACC_NAME_CASE_UPPER
+      Name = ACC_NAME_CASE_UPPER,
+      AccountSource = ACC_ID2
     );
 
     //WHEN - an account is sent to the service
@@ -842,7 +861,8 @@ public with sharing class ScvAccountMatcherTest {
     );
     Account serviceAccount = new Account(
       Id = ACC_ID2,
-      Name = ACC_NAME_CASE_UPPER
+      Name = ACC_NAME_CASE_UPPER,
+      AccountSource = ACC_ID2
     );
 
     //WHEN - an account is sent to the service
@@ -885,7 +905,8 @@ public with sharing class ScvAccountMatcherTest {
     );
     Account serviceAccount = new Account(
       Id = ACC_ID2,
-      Name = ACC_NAME_CASE_UPPER
+      Name = ACC_NAME_CASE_UPPER,
+      AccountSource = ACC_ID2
     );
 
     //WHEN - an account is sent to the service
@@ -928,7 +949,8 @@ public with sharing class ScvAccountMatcherTest {
     );
     Account serviceAccount = new Account(
       Id = ACC_ID2,
-      Name = ACC_NAME_CASE_HYBRID
+      Name = ACC_NAME_CASE_HYBRID,
+      AccountSource = ACC_ID2
     );
 
     //WHEN - an account is sent to the service
@@ -971,7 +993,8 @@ public with sharing class ScvAccountMatcherTest {
     );
     Account serviceAccount = new Account(
       Id = ACC_ID2,
-      Name = ACC_NAME_CASE_HYBRID
+      Name = ACC_NAME_CASE_HYBRID,
+      AccountSource = ACC_ID2
     );
 
     //WHEN - an account is sent to the service
@@ -1014,7 +1037,8 @@ public with sharing class ScvAccountMatcherTest {
     );
     Account serviceAccount = new Account(
       Id = ACC_ID2,
-      Name = ACC_NAME_CASE_HYBRID
+      Name = ACC_NAME_CASE_HYBRID,
+      AccountSource = ACC_ID2
     );
 
     //WHEN - an account is sent to the service
@@ -1057,7 +1081,8 @@ public with sharing class ScvAccountMatcherTest {
     );
     Account serviceAccount = new Account(
       Id = ACC_ID2,
-      Name = ACC_NAME_CASE_HYBRID
+      Name = ACC_NAME_CASE_HYBRID,
+      AccountSource = ACC_ID2
     );
 
     //WHEN - an account is sent to the service
@@ -1097,7 +1122,8 @@ public with sharing class ScvAccountMatcherTest {
     //GIVEN - a service account
     Account serviceAccount = new Account(
       Id = ACC_ID2,
-      Name = ACC_NAME_CASE_HYBRID
+      Name = ACC_NAME_CASE_HYBRID,
+      AccountSource = ACC_ID2
     );
 
     //WHEN - an account is sent to the service
@@ -1127,19 +1153,26 @@ public with sharing class ScvAccountMatcherTest {
     Account account1 = new Account(
       Id = ACC_ID1,
       Name = ACC_NAME1,
-      AccountNumber = ''
+      AccountNumber = '',
+      AccountSource = ACC_ID1
     );
-    Account account2 = new Account(Id = ACC_ID2, Name = ACC_NAME2);
+    Account account2 = new Account(
+      Id = ACC_ID2,
+      Name = ACC_NAME2,
+      AccountSource = ACC_ID2
+    );
 
     Account account3 = new Account(
       Id = ACC_ID3,
       Name = ACC_NAME3,
-      AccountNumber = ACC_NUM1
+      AccountNumber = ACC_NUM1,
+      AccountSource = ACC_ID3
     );
     Account account4 = new Account(
       Id = ACC_ID4,
       Name = ACC_NAME4,
-      AccountNumber = ''
+      AccountNumber = '',
+      AccountSource = ACC_ID4
     );
     List<Account> accs = new List<Account>{
       account1,
@@ -1223,8 +1256,16 @@ public with sharing class ScvAccountMatcherTest {
     List<Account> existingAccounts = new List<Account>{ account1, account2 };
 
     //And two service accounts with duplicate name
-    Account account3 = new Account(Id = ACC_ID3, Name = ACC_NAME1);
-    Account account4 = new Account(Id = ACC_ID4, Name = ACC_NAME1);
+    Account account3 = new Account(
+      Id = ACC_ID3,
+      Name = ACC_NAME1,
+      AccountSource = ACC_ID3
+    );
+    Account account4 = new Account(
+      Id = ACC_ID4,
+      Name = ACC_NAME1,
+      AccountSource = ACC_ID4
+    );
 
     //WHEN - the service is called with the service accounds
     ScvAccountMatcher matcher = getAccountMatcher();
@@ -1314,12 +1355,14 @@ public with sharing class ScvAccountMatcherTest {
     Account account3 = new Account(
       Id = ACC_ID3,
       Name = ACC_NAME3,
-      AccountNumber = ACC_NUM2
+      AccountNumber = ACC_NUM2,
+      AccountSource = ACC_ID3
     );
     Account account4 = new Account(
       Id = ACC_ID4,
       Name = ACC_NAME4,
-      AccountNumber = ACC_NUM2
+      AccountNumber = ACC_NUM2,
+      AccountSource = ACC_ID4
     );
 
     //WHEN - the service is called with the service accounds
@@ -1402,12 +1445,14 @@ public with sharing class ScvAccountMatcherTest {
     Account account3 = new Account(
       Id = ACC_ID3,
       Name = ACC_NAME3,
-      AccountNumber = ACC_NUM2
+      AccountNumber = ACC_NUM2,
+      AccountSource = ACC_ID3
     );
     Account account4 = new Account(
       Id = ACC_ID4,
       Name = ACC_NAME4,
-      AccountNumber = ACC_NUM2
+      AccountNumber = ACC_NUM2,
+      AccountSource = ACC_ID4
     );
 
     //WHEN - the service is called with the service accounds
@@ -1453,12 +1498,14 @@ public with sharing class ScvAccountMatcherTest {
     Account account3 = new Account(
       Id = ACC_ID3,
       Name = ACC_NAME3,
-      AccountNumber = ACC_NUM2
+      AccountNumber = ACC_NUM2,
+      AccountSource = ACC_ID3
     );
     Account account4 = new Account(
       Id = ACC_ID4,
       Name = ACC_NAME3,
-      AccountNumber = ACC_NUM3
+      AccountNumber = ACC_NUM3,
+      AccountSource = ACC_ID4
     );
 
     //WHEN - the service is called with the service accounds
