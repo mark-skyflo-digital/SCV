@@ -61,7 +61,7 @@ global with sharing class ScvContactsV2Rest extends ScvCommonRest {
     for (RecordDto rDto : recordDtos) {
       Contact con = new Contact();
       con.Id = rDto.Id;
-      con.ContactSource = rDto.Id; //Adopt a common place to temporarily store source system id (this may or mat not be a SF id)
+      con.ContactSource = rDto.Id; //Adopt a common place to temporarily store source system id (for other systems, this may or mat not be a SF id)
       con.FirstName = rDto.FirstName;
       con.LastName = rDto.LastName;
       con.Email = rDto.Email1_c;
