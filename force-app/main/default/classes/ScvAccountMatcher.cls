@@ -200,10 +200,6 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
     return this.accountsToCreate;
   }
 
-  public List<ScvResolutionResult> getResolutionResults() {
-    return this.childIdToResolutionResults.values();
-  }
-
   public Map<String, ScvResolutionResult> getChildIdToResolutionResults() {
     return this.childIdToResolutionResults;
   }

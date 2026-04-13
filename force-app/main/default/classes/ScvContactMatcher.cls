@@ -236,10 +236,6 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
     return this.contactsToCreate;
   }
 
-  public List<ScvResolutionResult> getResolutionResults() {
-    return this.childIdToResolutionResults.values();
-  }
-
   public Map<String, ScvResolutionResult> getChildIdToResolutionResults() {
     return this.childIdToResolutionResults;
   }

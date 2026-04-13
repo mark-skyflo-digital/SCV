@@ -1,5 +1,4 @@
 public interface ScvRecordMatcher {
-  List<ScvResolutionResult> getResolutionResults();
   List<SObject> getRecordsToCreate();
   Map<String, String> getRecordIdentifierToSourceId();
   SObjectType getSObjectType();
