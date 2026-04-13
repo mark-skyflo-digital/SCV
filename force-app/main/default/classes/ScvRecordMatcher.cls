@@ -7,4 +7,5 @@ public interface ScvRecordMatcher {
   Void setExistingRecords(List<SObject> existingRecords);
   Void processRecords(List<SObject> validRecords);
   Map<String, ScvResolutionResult> getChildIdToResolutionResults();
+  ScvSourceSystem getSourceSystem();
 }

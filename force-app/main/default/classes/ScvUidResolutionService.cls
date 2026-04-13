@@ -24,15 +24,14 @@ public with sharing class ScvUidResolutionService {
   public ScvUidResolutionService(
     ScvRecordValidator validator,
     ScvRecordMatcher matcher,
-    ScvRecordSelector selector,
-    ScvSourceSystem sourceSystem
+    ScvRecordSelector selector
   ) {
     this.validator = validator;
     this.sobjectType = validator.getSObjectType();
     this.recordIdentifierField = validator.getRecordIdentifierField();
     this.matcher = matcher;
     this.selector = selector;
-    this.sourceSystem = sourceSystem;
+    this.sourceSystem = matcher.getSourceSystem();
   }
 
   public List<ScvResolutionResult> getResolvedUids(List<SObject> records) {

@@ -8,6 +8,7 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
     }
     set;
   }
+  private ScvSourceSystem sourceSystem;
   @TestVisible
   private List<Contact> contactsToCreate = new List<Contact>();
   private List<Contact> existingContacts;
@@ -26,8 +27,12 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
   private Map<String, String> emailToMasterCrmId = new Map<String, String>();
   //
 
-  public ScvContactMatcher(Map<String, String> sourceRecordIdToParentUid) {
+  public ScvContactMatcher(
+    Map<String, String> sourceRecordIdToParentUid,
+    ScvSourceSystem sourceSystem
+  ) {
     this.sourceRecordIdToParentUid = sourceRecordIdToParentUid;
+    this.sourceSystem = sourceSystem;
   }
 
   public void processRecords(List<Contact> validRecords) {
@@ -236,5 +241,9 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
 
   public Map<String, ScvResolutionResult> getChildIdToResolutionResults() {
     return this.childIdToResolutionResults;
+  }
+
+  public ScvSourceSystem getSourceSystem() {
+    return this.sourceSystem;
   }
 }

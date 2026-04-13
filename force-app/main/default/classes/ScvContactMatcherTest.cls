@@ -1031,13 +1031,13 @@ public with sharing class ScvContactMatcherTest {
 
   //UTILS
   private static ScvContactMatcher getContactMatcher() {
-    return new ScvContactMatcher(new Map<String, String>());
+    return new ScvContactMatcher(new Map<String, String>(), ScvSourceSystem.BG);
   }
 
   private static ScvContactMatcher getContactMatcher(
     Map<String, String> sourceRecordIdToParentUid
   ) {
-    return new ScvContactMatcher(sourceRecordIdToParentUid);
+    return new ScvContactMatcher(sourceRecordIdToParentUid, ScvSourceSystem.BG);
   }
 
   private static Contact getMockContact(

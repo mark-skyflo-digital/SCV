@@ -1488,6 +1488,6 @@ public with sharing class ScvAccountMatcherTest {
   }
   //UTILS
   private static ScvAccountMatcher getAccountMatcher() {
-    return new ScvAccountMatcher();
+    return new ScvAccountMatcher(ScvSourceSystem.BG);
   }
 }

@@ -28,9 +28,8 @@ global with sharing class ScvAccountsV2Rest extends ScvCommonRest {
       //Get canonical results for the request
       ScvUidResolutionService service = new ScvUidResolutionService(
         getRecordValidator(Account.SObjectType),
-        new ScvAccountMatcher(),
-        new ScvAccountSelector(),
-        ScvSourceSystem.BG
+        new ScvAccountMatcher(ScvSourceSystem.BG),
+        new ScvAccountSelector()
       );
       List<ScvResolutionResult> canonicalResults = service.getResolvedUids(
         canonicalRecords

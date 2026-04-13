@@ -8,6 +8,7 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
     }
     set;
   }
+  private ScvSourceSystem sourceSystem;
   @TestVisible
   private List<Account> accountsToCreate = new List<Account>();
   private List<Account> existingAccounts;
@@ -27,6 +28,10 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
   @TestVisible
   private Map<String, String> companyNumberToMasterCrmId = new Map<String, String>();
   //
+
+  public ScvAccountMatcher(ScvSourceSystem sourceSystem) {
+    this.sourceSystem = sourceSystem;
+  }
 
   public void processRecords(List<Account> validAccs) {
     // 1. Pre-process passed accounts for matching
@@ -197,5 +202,9 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
 
   public Map<String, ScvResolutionResult> getChildIdToResolutionResults() {
     return this.childIdToResolutionResults;
+  }
+
+  public ScvSourceSystem getSourceSystem() {
+    return this.sourceSystem;
   }
 }

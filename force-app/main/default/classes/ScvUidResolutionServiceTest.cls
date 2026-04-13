@@ -982,9 +982,8 @@ public with sharing class ScvUidResolutionServiceTest {
 
     surs = new ScvUidResolutionService(
       getScvRecordValidatorAccount(),
-      new ScvAccountMatcher(),
-      new ScvAccountSelector(),
-      SOURCE_SYSTEM
+      new ScvAccountMatcher(SOURCE_SYSTEM),
+      new ScvAccountSelector()
     );
     return surs;
   }
@@ -993,9 +992,8 @@ public with sharing class ScvUidResolutionServiceTest {
   ) {
     ScvUidResolutionService surs = new ScvUidResolutionService(
       getScvRecordValidatorContact(),
-      new ScvContactMatcher(sourceRecordIdToParentUid),
-      new ScvContactSelector(),
-      SOURCE_SYSTEM
+      new ScvContactMatcher(sourceRecordIdToParentUid, SOURCE_SYSTEM),
+      new ScvContactSelector()
     );
     return surs;
   }
