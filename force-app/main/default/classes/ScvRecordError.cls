@@ -108,4 +108,12 @@ global class ScvRecordError {
       )
     };
   }
+  public override String toString() {
+    return 'ErrorCode=' +
+      this.errorStatusCode +
+      ', ErrorMessage=' +
+      this.errorMessage +
+      ', ErrorFields=' +
+      this.errorFields;
+  }
 }
