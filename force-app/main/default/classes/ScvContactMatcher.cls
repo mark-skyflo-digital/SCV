@@ -178,7 +178,8 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
           if (isCreate) {
             c.AccountId = parentAccountId; //set AccountId to the parent account's Id
             c.Id = null; // Nullify the Id as creating a new record
-            c.ContactSource = String.valueOf(this.sourceSystem); //Set Source to actual source system value (E.g., 'BG')
+            //c.ContactSource = String.valueOf(this.sourceSystem); //Set Source to actual source system value (E.g., 'BG')
+            c.ContactSource = null; //clear temporary storage of child system id
             recordsToCreate.add(c); //unmatched records
           }
         } else {
