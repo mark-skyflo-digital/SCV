@@ -1533,6 +1533,48 @@ public with sharing class ScvAccountMatcherTest {
       'Duplicate account should be in the map'
     );
   }
+
+  @IsTest
+  public static void itShouldCreateAccountsThatCanBeInsertedIntegration() {
+    //GIVEN
+    /// a service account that doesn't match to db
+    Account acc1 = new Account(
+      Id = ACC_ID1,
+      AccountSource = ACC_ID1,
+      Name = ACC_NAME1
+    );
+
+    //WHEN
+    ScvAccountMatcher matcher = getAccountMatcher();
+    matcher.processRecords(new List<Account>{ acc1 });
+    List<ScvResolutionResult> resolutionResults = matcher.getChildIdToResolutionResults()
+      .values();
+    System.debug('!!!resolutionResults: ' + resolutionResults);
+    Assert.areEqual(
+      0,
+      resolutionResults.size(),
+      'No resolution results are expected'
+    );
+    List<Account> accountsToCreate = matcher.getRecordsToCreate();
+    Assert.areEqual(
+      1,
+      accountsToCreate.size(),
+      '1 account to create is expected'
+    );
+    Exception actualException;
+    try {
+      insert accountsToCreate;
+    } catch (Exception e) {
+      actualException = e;
+    }
+
+    //THEN
+    Assert.isNull(
+      actualException,
+      'The matcher must produce creation records that can be inserted into the database: ' +
+      actualException?.getDmlMessage(0)
+    );
+  }
   //UTILS
   private static ScvAccountMatcher getAccountMatcher() {
     return new ScvAccountMatcher(ScvSourceSystem.BG);

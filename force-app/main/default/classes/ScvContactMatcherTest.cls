@@ -1054,6 +1054,64 @@ public with sharing class ScvContactMatcherTest {
     );
   }
 
+  @IsTest
+  public static void itShouldCreateContactsThatCanBeInsertedIntegration() {
+    //GIVEN
+    ///a db Account
+    Account parentAccount = new Account(Name = ACC_NAME1);
+    insert parentAccount;
+    parentAccount = [
+      SELECT Id, SCV_UID__c
+      FROM Account
+      WHERE Id = :parentAccount.Id
+    ];
+
+    /// a service contact that doesn't match to db
+    Contact con1 = new Contact(
+      Id = CONTACT_ID1,
+      ContactSource = CONTACT_ID1,
+      LastName = CONTACT_NAME1,
+      Email = CONTACT_EMAIL1,
+      Email__c = CONTACT_EMAIL1
+    );
+
+    Map<String, String> sourceRecordIdToParentUid = new Map<String, String>{
+      CONTACT_ID1 => parentAccount.SCV_UID__c
+    };
+    System.debug('sourceRecordIdToParentUid: ' + sourceRecordIdToParentUid);
+
+    //WHEN
+    ScvContactMatcher matcher = getContactMatcher(sourceRecordIdToParentUid);
+    matcher.processRecords(new List<Contact>{ con1 });
+    List<ScvResolutionResult> resolutionResults = matcher.getChildIdToResolutionResults()
+      .values();
+    System.debug('!!!resolutionResults: ' + resolutionResults);
+    Assert.areEqual(
+      0,
+      resolutionResults.size(),
+      'No resolution results are expected'
+    );
+    List<Contact> contactsToCreate = matcher.getRecordsToCreate();
+    Assert.areEqual(
+      1,
+      contactsToCreate.size(),
+      '1 contact to create is expected'
+    );
+    Exception actualException;
+    try {
+      insert contactsToCreate;
+    } catch (Exception e) {
+      actualException = e;
+    }
+
+    //THEN
+    Assert.isNull(
+      actualException,
+      'The matcher must produce creation records that can be inserted into the database: ' +
+      actualException?.getDmlMessage(0)
+    );
+  }
+
   //UTILS
   private static ScvContactMatcher getContactMatcher() {
     return new ScvContactMatcher(new Map<String, String>(), ScvSourceSystem.BG);
