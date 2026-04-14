@@ -5,7 +5,7 @@ global abstract class ScvCommonRest {
   @TestVisible
   private static final String INVALID_REQUEST_BODY_ERR_MSG = 'Invalid request body';
   public static final String GENERIC_ERR_MSG = 'A general error has occurred, see logs for full details: ';
-  public static Map<Id, Decimal> sourceRecordIdToRetryAttempts = new Map<Id, Decimal>();
+  public static Map<String, Decimal> sourceRecordIdToRetryAttempts = new Map<String, Decimal>();
 
   public static void validateRequest() {
     System.debug(
@@ -32,8 +32,19 @@ global abstract class ScvCommonRest {
     System.debug(LoggingLevel.ERROR, e.getStackTraceString());
   }
 
-  public static RequestDto parseRequest(Map<String, Object> wrapper) {
-    RequestDto request = new RequestDto();
+  public static RequestDtoSf parseRequestSf(Map<String, Object> wrapper) {
+    RequestDtoSf request = new RequestDtoSf();
+    request.totalSize = (Integer) wrapper.get('totalSize');
+    request.done = (Boolean) wrapper.get('done');
+    request.records = (List<Object>) wrapper.get('records');
+    if (request.records == null) {
+      request.records = new List<Object>();
+    }
+    return request;
+  }
+
+  public static RequestDtoWb parseRequestWb(Map<String, Object> wrapper) {
+    RequestDtoWb request = new RequestDtoWb();
     request.totalSize = (Integer) wrapper.get('totalSize');
     request.done = (Boolean) wrapper.get('done');
     request.records = (List<Object>) wrapper.get('records');
@@ -164,7 +175,13 @@ global abstract class ScvCommonRest {
   public class ScvRestException extends Exception {
   }
 
-  global class RequestDto {
+  global class RequestDtoSf {
+    public Integer totalSize;
+    public Boolean done;
+    public List<Object> records;
+  }
+
+  global class RequestDtoWb {
     public Integer totalSize;
     public Boolean done;
     public List<Object> records;

@@ -2,7 +2,7 @@
 global with sharing class ScvContactsV2Rest extends ScvCommonRest {
   @TestVisible
   private static Map<String, String> sourceRecordIdToParentUid = new Map<String, String>();
-  public static Map<Id, Decimal> sourceRecordIdToRetryAttempts = new Map<Id, Decimal>();
+  public static Map<String, Decimal> sourceRecordIdToRetryAttempts = new Map<String, Decimal>();
 
   @HttpPost
   global static void doPost() {
@@ -13,7 +13,7 @@ global with sharing class ScvContactsV2Rest extends ScvCommonRest {
 
       String raw = RestContext.request.requestBody.toString();
       System.debug('raw: ' + raw);
-      ScvCommonRest.RequestDto request = parseRequest(
+      ScvCommonRest.RequestDtoSf request = parseRequestSf(
         (Map<String, Object>) JSON.deserializeUntyped(raw)
       );
 
@@ -74,7 +74,7 @@ global with sharing class ScvContactsV2Rest extends ScvCommonRest {
 
   @TestVisible
   private static List<RecordDto> parseRequestRecords(
-    ScvCommonRest.RequestDto request
+    ScvCommonRest.RequestDtoSf request
   ) {
     List<RecordDto> result = new List<RecordDto>();
     for (Object recordObj : request.records) {

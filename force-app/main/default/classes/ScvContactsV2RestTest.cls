@@ -59,7 +59,9 @@ public with sharing class ScvContactsV2RestTest {
     );
 
     //WHEN
-    ScvCommonRest.RequestDto request = ScvContactsV2Rest.parseRequest(wrapper);
+    ScvCommonRest.RequestDtoSf request = ScvContactsV2Rest.parseRequestSf(
+      wrapper
+    );
 
     //THEN
     Assert.areEqual(2, request.totalSize, 'totalSize should be 2');
@@ -75,7 +77,9 @@ public with sharing class ScvContactsV2RestTest {
     );
 
     //WHEN
-    ScvCommonRest.RequestDto request = ScvContactsV2Rest.parseRequest(wrapper);
+    ScvCommonRest.RequestDtoSf request = ScvContactsV2Rest.parseRequestSf(
+      wrapper
+    );
 
     //THEN
     Assert.areEqual(0, request.totalSize, '0 records should be parsed');
@@ -87,7 +91,7 @@ public with sharing class ScvContactsV2RestTest {
   @IsTest
   public static void itShouldParseRequestRecords() {
     //GIVEN
-    ScvCommonRest.RequestDto request = new ScvCommonRest.RequestDto();
+    ScvCommonRest.RequestDtoSf request = new ScvCommonRest.RequestDtoSf();
     request.totalSize = 2;
     request.done = true;
     request.records = (List<Object>) JSON.deserializeUntyped(RAW_RECORDS1);
@@ -254,7 +258,7 @@ public with sharing class ScvContactsV2RestTest {
   @IsTest
   public static void itShouldParseRequestRecords_noRecords() {
     //GIVEN
-    ScvCommonRest.RequestDto request = new ScvCommonRest.RequestDto();
+    ScvCommonRest.RequestDtoSf request = new ScvCommonRest.RequestDtoSf();
     request.totalSize = 6;
     request.done = true;
     request.records = (List<Object>) JSON.deserializeUntyped(RAW_RECORDS2);
@@ -380,7 +384,7 @@ public with sharing class ScvContactsV2RestTest {
   @IsTest
   public static void itShouldGetResult() {
     //GIVEN
-    Map<Id, Decimal> sourceRecordIdToRetryAttempts = new Map<Id, Decimal>{
+    Map<String, Decimal> sourceRecordIdToRetryAttempts = new Map<String, Decimal>{
       CONTACT_ID1 => 1.0,
       CONTACT_ID2 => 2.0,
       CONTACT_ID3 => 4.0

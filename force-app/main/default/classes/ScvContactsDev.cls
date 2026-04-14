@@ -14,7 +14,7 @@ global with sharing class ScvContactsDev {
 
       String raw = RestContext.request.requestBody.toString();
       System.debug('raw: ' + raw);
-      ScvCommonRest.RequestDto request = parseRequest(
+      ScvCommonRest.RequestDtoSf request = parseRequestSf(
         (Map<String, Object>) JSON.deserializeUntyped(raw)
       );
 
@@ -75,7 +75,7 @@ global with sharing class ScvContactsDev {
 
   @TestVisible
   private static List<RecordDto> parseRequestRecords(
-    ScvCommonRest.RequestDto request
+    ScvCommonRest.RequestDtoSf request
   ) {
     List<RecordDto> result = new List<RecordDto>();
     for (Object recordObj : request.records) {

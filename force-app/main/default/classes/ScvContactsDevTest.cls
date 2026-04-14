@@ -59,7 +59,7 @@ public with sharing class ScvContactsDevTest {
     );
 
     //WHEN
-    ScvCommonRest.RequestDto request = ScvContactsDev.parseRequest(wrapper);
+    ScvCommonRest.RequestDtoSf request = ScvContactsDev.parseRequestSf(wrapper);
 
     //THEN
     Assert.areEqual(2, request.totalSize, 'totalSize should be 2');
@@ -75,7 +75,7 @@ public with sharing class ScvContactsDevTest {
     );
 
     //WHEN
-    ScvCommonRest.RequestDto request = ScvContactsDev.parseRequest(wrapper);
+    ScvCommonRest.RequestDtoSf request = ScvContactsDev.parseRequestSf(wrapper);
 
     //THEN
     Assert.areEqual(0, request.totalSize, '0 records should be parsed');
@@ -87,7 +87,7 @@ public with sharing class ScvContactsDevTest {
   @IsTest
   public static void itShouldParseRequestRecords() {
     //GIVEN
-    ScvCommonRest.RequestDto request = new ScvCommonRest.RequestDto();
+    ScvCommonRest.RequestDtoSf request = new ScvCommonRest.RequestDtoSf();
     request.totalSize = 2;
     request.done = true;
     request.records = (List<Object>) JSON.deserializeUntyped(RAW_RECORDS1);
@@ -254,7 +254,7 @@ public with sharing class ScvContactsDevTest {
   @IsTest
   public static void itShouldParseRequestRecords_noRecords() {
     //GIVEN
-    ScvCommonRest.RequestDto request = new ScvCommonRest.RequestDto();
+    ScvCommonRest.RequestDtoSf request = new ScvCommonRest.RequestDtoSf();
     request.totalSize = 6;
     request.done = true;
     request.records = (List<Object>) JSON.deserializeUntyped(RAW_RECORDS2);
