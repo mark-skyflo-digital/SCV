@@ -126,6 +126,9 @@ global with sharing class ScvContactsV2Rest extends ScvCommonRest {
     public String Salutation;
     public Map<String, String> Account;
     public Boolean SCV_UID_Resolution_Retry_c;
+    @SuppressWarnings(
+      'PMD.PropertyNamingConventions'
+    ) //Justification: Mirrors incoming request structure as closely as possible
     public Integer SCV_UID_Resolution_Attempts_c {
       get {
         return SCV_UID_Resolution_Attempts_c;

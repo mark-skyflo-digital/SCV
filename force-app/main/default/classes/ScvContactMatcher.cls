@@ -130,6 +130,9 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
     System.debug('*** post emailToUid: ' + emailToUid);
   }
 
+  @SuppressWarnings(
+    'PMD.CognitiveComplexity'
+  ) //Justification: necessary complexity
   @TestVisible
   private List<Contact> matchToRecords(
     List<Contact> validRecords,

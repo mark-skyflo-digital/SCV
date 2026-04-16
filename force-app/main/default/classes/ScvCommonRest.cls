@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.AvoidGlobalModifier') //Justification: API contract
 global abstract class ScvCommonRest {
   private static final Integer MIN_BODY_SIZE = 59;
   @TestVisible

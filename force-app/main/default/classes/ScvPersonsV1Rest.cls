@@ -57,6 +57,9 @@ global with sharing class ScvPersonsV1Rest extends ScvCommonRest {
   }
 
   //Utils
+  @SuppressWarnings(
+    'PMD.AvoidHardcodingId'
+  ) //Justification: Appropriate in this case
   @TestVisible
   private static List<Contact> parseContacts(List<RecordDto> recordDtos) {
     List<Contact> result = new List<Contact>();
@@ -141,6 +144,9 @@ global with sharing class ScvPersonsV1Rest extends ScvCommonRest {
     public String salutation;
     public Map<String, String> Account;
     public Boolean scv_uid_resolution_retry;
+    @SuppressWarnings(
+      'PMD.PropertyNamingConventions'
+    ) //Justification: Mirrors incoming request structure as closely as possible
     public Integer scv_uid_resolution_attempts {
       get {
         return scv_uid_resolution_attempts;

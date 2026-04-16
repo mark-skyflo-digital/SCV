@@ -8,7 +8,7 @@ public with sharing class ScvPersonsV1RestTest {
   private static final String CONTACT_ID2 = '358888';
   private static final String CONTACT_ID3 = '207580';
   private static final String CONTACT_ID4 = '331350';
-  private static final String CONTACT_ID5 = '003Pt00000VyE0HIAV';
+  private static final String CONTACT_ID5 = '331359';
   private static final String CONTACT_NAME1 = 'Test Contact 1';
   private static final String CONTACT_NAME2 = 'Test Contact 2';
   private static final String CONTACT_NAME3 = 'Test Contact 3';

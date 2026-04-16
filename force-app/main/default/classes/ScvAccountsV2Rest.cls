@@ -99,13 +99,18 @@ global with sharing class ScvAccountsV2Rest extends ScvCommonRest {
   //
 
   //DTOs
-  @SuppressWarnings('PMD.FieldNamingConventions')
+  @SuppressWarnings(
+    'PMD.FieldNamingConventions'
+  ) //Justification: Mirrors incoming request structure as closely as possible
   global class RecordDto {
     public String Id;
     public String Name;
     public String Company_Registration_Number_c;
     public String SCV_UID_c;
     public Boolean SCV_UID_Resolution_Retry_c;
+    @SuppressWarnings(
+      'PMD.PropertyNamingConventions'
+    ) //Justification: Mirrors incoming request structure as closely as possible
     public Integer SCV_UID_Resolution_Attempts_c {
       get {
         return SCV_UID_Resolution_Attempts_c;

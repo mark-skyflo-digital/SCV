@@ -14,6 +14,9 @@ public with sharing class ScvGenericValidator implements ScvRecordValidator {
   @TestVisible
   private Set<SObjectField> fieldsToValidate = new Set<SObjectField>();
 
+  @SuppressWarnings(
+    'PMD.ExcessiveParameterList'
+  ) //Justification: Required to preserve generic structure supporting multiple SObjects
   public ScvGenericValidator(
     SObjectType sobjectType,
     SObjectField recordIdentifierField,
