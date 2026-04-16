@@ -45,11 +45,11 @@ global abstract class ScvCommonRest {
 
   public static RequestDtoWb parseRequestWb(Map<String, Object> wrapper) {
     RequestDtoWb request = new RequestDtoWb();
-    request.totalSize = (Integer) wrapper.get('totalSize');
-    request.done = (Boolean) wrapper.get('done');
-    request.records = (List<Object>) wrapper.get('records');
-    if (request.records == null) {
-      request.records = new List<Object>();
+    request.total = (Integer) wrapper.get('total');
+    request.success = (Boolean) wrapper.get('success');
+    request.data = (List<Object>) wrapper.get('data');
+    if (request.data == null) {
+      request.data = new List<Object>();
     }
     return request;
   }
@@ -57,18 +57,21 @@ global abstract class ScvCommonRest {
   public static List<ScvCommonRest.ResponseDto> getResult(
     List<ScvResolutionResult> canonicalResults
   ) {
+    System.debug(
+      'XXX sourceRecordIdToRetryAttempts: ' + sourceRecordIdToRetryAttempts
+    );
     List<ResponseDto> result = new List<ResponseDto>();
     for (ScvResolutionResult canonicalResult : canonicalResults) {
-      result.add(
-        new ResponseDto(
-          canonicalResult.Id,
-          canonicalResult.resolvedRecordUid,
-          (sourceRecordIdToRetryAttempts.get(canonicalResult.Id) ?? 0.0) +
-          1.0, //increment attempts
-          canonicalResult.masterCrmId,
-          canonicalResult.recordErrors
-        )
+      ResponseDto response = new ResponseDto(
+        canonicalResult.Id,
+        canonicalResult.resolvedRecordUid,
+        (sourceRecordIdToRetryAttempts.get(canonicalResult.Id) ?? 0.0) +
+        1.0, //increment attempts
+        canonicalResult.masterCrmId,
+        canonicalResult.recordErrors
       );
+      result.add(response);
+      System.debug('ResponseDto: ' + response);
     }
     return result;
   }
@@ -182,9 +185,9 @@ global abstract class ScvCommonRest {
   }
 
   global class RequestDtoWb {
-    public Integer totalSize;
-    public Boolean done;
-    public List<Object> records;
+    public Integer total;
+    public Boolean success;
+    public List<Object> data;
   }
 
   ///Response
