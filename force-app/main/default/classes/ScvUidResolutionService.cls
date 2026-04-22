@@ -47,8 +47,6 @@ public with sharing class ScvUidResolutionService {
     this.recordIdentifierToSourceId = matcher.getRecordIdentifierToSourceId(); //link between source system record id and record identifier value
 
     //2. CREATE UNMATCHED RECORDS
-    System.debug('recordsToCreate.size(): ' + recordsToCreate.size());
-
     List<Database.SaveResult> saveResults = insertRecords(recordsToCreate); // dml
 
     //3. PROCESS CREATED RECORDS
@@ -69,10 +67,6 @@ public with sharing class ScvUidResolutionService {
 
     //5. GET MATCHED RESOLUTION RESULTS
     /// check for any detected duplicates against SCV created records
-    System.debug(
-      'YYY: resolutionResults.size() before rematch: ' +
-      this.childIdToResolutionResult.values().size()
-    );
     List<SObject> duplicateRecords = matcher.getDuplicateRecords();
     if (duplicateRecords != null && !duplicateRecords.isEmpty()) {
       matcher.setExistingRecords(createdRecords);
@@ -82,10 +76,6 @@ public with sharing class ScvUidResolutionService {
     this.childIdToResolutionResult.putAll(
       matcher.getChildIdToResolutionResults()
     );
-    System.debug(
-      'YYY: resolutionResults.size() after rematch: ' +
-      this.childIdToResolutionResult.values().size()
-    );
 
     //5. UPSERT EXTERNAL ID RECORDS
     ScvExternalIdWriter extIdWriter = new ScvExternalIdWriter(
@@ -93,9 +83,6 @@ public with sharing class ScvUidResolutionService {
       this.childIdToResolutionResult.values()
     );
     extIdWriter.processExternalIds(true);
-    System.debug(
-      'extIdWriter.externalIds.size(): ' + extIdWriter.externalIds.size()
-    );
 
     //6. RETURN FINAL RESULTS
     return this.childIdToResolutionResult.values();
@@ -117,8 +104,6 @@ public with sharing class ScvUidResolutionService {
         this.recordIdentifierField
       );
       String sourceId = recordIdentifierToSourceId.get(recordIdentifierValue);
-      System.debug('*** recordIdentifierValue:' + recordIdentifierValue);
-      System.debug('*** sourceId:' + sourceId);
       String sourceSystemId = recordIdentifierToSourceId.get(
         recordIdentifierValue
       );
@@ -143,7 +128,6 @@ public with sharing class ScvUidResolutionService {
     Set<Id> createdRecordIds = new Set<Id>();
     for (Integer i = 0; i < saveResults.size(); i++) {
       if (saveResults[i].isSuccess()) {
-        System.debug('*** Create record success');
         createdRecordIds.add(saveResults[i].getId());
       } else {
         // 2b. For creation failures, create a failure result

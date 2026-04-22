@@ -283,7 +283,7 @@ public with sharing class ScvPersonsV1RestTest {
     //rec1
     Assert.areEqual(
       CONTACT_ID1,
-      recs[0].ContactSource,
+      recs[0].ContactSource__c,
       'Id should be parsed and mapped'
     );
     Assert.areEqual(
@@ -315,7 +315,7 @@ public with sharing class ScvPersonsV1RestTest {
     //rec2
     Assert.areEqual(
       CONTACT_ID2,
-      recs[1].ContactSource,
+      recs[1].ContactSource__c,
       'Id should be parsed and mapped'
     );
     Assert.areEqual(
@@ -347,7 +347,7 @@ public with sharing class ScvPersonsV1RestTest {
     //rec3
     Assert.areEqual(
       CONTACT_ID3,
-      recs[2].ContactSource,
+      recs[2].ContactSource__c,
       'Id should be parsed and mapped'
     );
     Assert.isNull(recs[2].LastName, 'Name should be parsed and mapped as null');
@@ -588,14 +588,10 @@ public with sharing class ScvPersonsV1RestTest {
     Test.stopTest();
 
     //THEN
-    System.debug('XXX result: ' + result);
     List<ScvCommonRest.ResponseDto> responseDtos = (List<ScvCommonRest.ResponseDto>) JSON.deserialize(
       result,
       List<ScvCommonRest.ResponseDto>.class
     );
-    for (ScvCommonRest.ResponseDto response : responseDtos) {
-      System.debug('test response: ' + response);
-    }
     Assert.areEqual(4, responseDtos.size(), '4 results should be returned');
     Assert.isTrue(
       res.headers.containsKey('Content-Type'),

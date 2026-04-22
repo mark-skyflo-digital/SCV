@@ -53,10 +53,6 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
     //check duplicate records for matches to existing records
     //NOTE: this only matches dupes to existing records, a two phase approach is needed to match dupes to newly created records
     if (duplicateRecordIdToRecord.size() > 0) {
-      System.debug(
-        'XXX duplicateRecordIdToRecord.values(): ' +
-        duplicateRecordIdToRecord.values()
-      );
       this.contactsToCreate.addAll(
         matchToRecords(duplicateRecordIdToRecord.values(), false)
       );
@@ -81,20 +77,17 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
       c.Email__c = c.Email__c?.toLowerCase();
       if (emailToSourceId.containsKey(c.Email__c)) {
         //Duplicate email handling
-        duplicateRecordIdToRecord.put(c.ContactSource, c);
+        duplicateRecordIdToRecord.put(c.ContactSource__c, c);
       } else {
-        this.emailToSourceId.put(c.Email__c, c.ContactSource);
+        this.emailToSourceId.put(c.Email__c, c.ContactSource__c);
         preprocessedRecords.add(c);
       }
     }
-    System.debug('*** preprocessedRecords: ' + preprocessedRecords);
-    System.debug('*** emailToSourceId: ' + this.emailToSourceId);
     return preprocessedRecords;
   }
 
   @TestVisible
   private List<Contact> getExistingRecords(Set<String> emailsToSearch) {
-    System.debug('emailsToSearch: ' + emailsToSearch);
     //TODO - ORDER BY LastModifiedDate DESC needs to be confirmed as the method for sorting multiple matches
     return this.existingContacts ??
       [
@@ -108,8 +101,6 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
 
   @TestVisible
   private void populateLinkages(List<Contact> retrievedRecords) {
-    System.debug('*** retrievedRecords: ' + retrievedRecords);
-    System.debug('*** pre emailToUid: ' + emailToUid);
     for (Contact c : retrievedRecords) {
       if (
         c.Email__c != null &&
@@ -118,21 +109,16 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
       ) {
         continue; //duplicate Contact.Email__c in retrieved records
       } else if (c.SCV_UID__c == null || c.SCV_UID__c == '') {
-        System.debug(
-          LoggingLevel.INFO,
-          'No contact SCV_UID__c for Id:  ' + c.ContactSource
-        );
         continue;
       }
       emailToUid.put(c.Email__c, c.SCV_UID__c);
       emailToMasterCrmId.put(c.Email__c, c.Id);
     }
-    System.debug('*** post emailToUid: ' + emailToUid);
   }
 
   @SuppressWarnings(
-    'PMD.CognitiveComplexity'
-  ) //Justification: necessary complexity
+    'PMD.CognitiveComplexity, PMD.AvoidDebugStatements'
+  ) //Justification: necessary complexity; Handling debug
   @TestVisible
   private List<Contact> matchToRecords(
     List<Contact> validRecords,
@@ -141,55 +127,49 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
     Map<String, String> parentUidToParentId = getParentAccountUidToAccountId();
     List<Contact> recordsToCreate = new List<Contact>();
     for (Contact c : validRecords) {
-      System.debug(' ');
-      System.debug('*** c.Id:' + c.Id);
-      System.debug('*** c.LastName: ' + c.LastName);
-      System.debug('*** c.Email__c: ' + c.Email__c);
-      System.debug('*** emailToUid: ' + this.emailToUid);
       if (
         c.Email__c != null &&
         c.Email__c != '' &&
         emailToUid.containsKey(c.Email__c)
       ) {
         //EMAIL MATCH
-        System.debug('*** MATCH: Email');
-        if (duplicateRecordIdToRecord.containsKey(c.ContactSource)) {
-          duplicateRecordIdToRecord.remove(c.ContactSource);
+        System.debug(LoggingLevel.INFO, 'SCV MATCH: Email');
+        if (duplicateRecordIdToRecord.containsKey(c.ContactSource__c)) {
+          duplicateRecordIdToRecord.remove(c.ContactSource__c);
         }
         ScvResolutionResult result = new ScvResolutionResult(
-          c.ContactSource, // source system record id
+          c.ContactSource__c, // source system record id
           emailToUid.get(c.Email__c), // UID
           emailToMasterCrmId.get(c.Email__c), // masterCrmId
           new List<ScvRecordError>()
         );
-        childIdToResolutionResults.put(c.ContactSource, result);
+        childIdToResolutionResults.put(c.ContactSource__c, result);
       } else {
         //NO MATCH
-        System.debug('*** NO MATCH');
+        System.debug(LoggingLevel.INFO, 'SCV MATCH: NO MATCH');
         if (
-          this.sourceRecordIdToParentUid.containsKey(c.ContactSource) &&
+          this.sourceRecordIdToParentUid.containsKey(c.ContactSource__c) &&
           parentUidToParentId.containsKey(
-            this.sourceRecordIdToParentUid.get(c.ContactSource)
+            this.sourceRecordIdToParentUid.get(c.ContactSource__c)
           )
         ) {
           //Able to resolve the parent account
           Id parentAccountId = parentUidToParentId.get(
-            this.sourceRecordIdToParentUid.get(c.ContactSource)
+            this.sourceRecordIdToParentUid.get(c.ContactSource__c)
           );
-          System.debug('*** CREATE NEW CONTACT');
+          System.debug(LoggingLevel.INFO, 'SCV MATCH: CREATE NEW CONTACT');
           // Create new contact under resolved parent account
           if (isCreate) {
             c.AccountId = parentAccountId; //set AccountId to the parent account's Id
             c.Id = null; // Nullify the Id as creating a new record
-            //c.ContactSource = String.valueOf(this.sourceSystem); //Set Source to actual source system value (E.g., 'BG')
-            c.ContactSource = null; //clear temporary storage of child system id
+            c.ContactSource__c = String.valueOf(this.sourceSystem); //Set Source to actual source system value (E.g., 'BG')
             recordsToCreate.add(c); //unmatched records
           }
         } else {
           //Could not resolve parent account
-          System.debug('*** NO PARENT ACCOUNT MATCH');
+          System.debug(LoggingLevel.INFO, 'SCV MATCH: NO PARENT ACCOUNT MATCH');
           ScvResolutionResult result = new ScvResolutionResult(
-            c.ContactSource, // source system record id
+            c.ContactSource__c, // source system record id
             '', // UID
             '', // masterCrmId
             ScvRecordError.parseErrors(
@@ -197,11 +177,10 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
               new List<String>{ 'Account' }
             ) // Custom error
           );
-          childIdToResolutionResults.put(c.ContactSource, result);
+          childIdToResolutionResults.put(c.ContactSource__c, result);
         }
       }
     }
-    System.debug('*** recordsToCreate: ' + recordsToCreate);
     return recordsToCreate;
   }
 
@@ -213,7 +192,6 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
     for (Account a : parentAccounts) {
       parentAccountMap.put(a.SCV_UID__c, a.Id);
     }
-    System.debug('£££ parentAccountMap: ' + parentAccountMap);
     return parentAccountMap;
   }
 

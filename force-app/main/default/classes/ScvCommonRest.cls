@@ -9,14 +9,6 @@ global abstract class ScvCommonRest {
   public static Map<String, Decimal> sourceRecordIdToRetryAttempts = new Map<String, Decimal>();
 
   public static void validateRequest() {
-    System.debug(
-      '%%%  RestContext.request.requestBody.toString():' +
-      RestContext.request.requestBody.toString()
-    );
-    System.debug(
-      '%%%  RestContext.request.requestBody.length():' +
-      RestContext.request.requestBody.toString().length()
-    );
     System.RestRequest request = RestContext.request;
     ErrorResponse errorResponse;
     Integer requestLength = request?.requestBody?.toString()?.length() ?? 0;
@@ -27,6 +19,7 @@ global abstract class ScvCommonRest {
     }
   }
 
+  @SuppressWarnings('PMD.AvoidDebugStatements') //Justification: Error debug
   public static void debugException(Exception e) {
     System.debug(LoggingLevel.ERROR, e.getTypeName());
     System.debug(LoggingLevel.ERROR, e.getMessage());
@@ -58,9 +51,6 @@ global abstract class ScvCommonRest {
   public static List<ScvCommonRest.ResponseDto> getResult(
     List<ScvResolutionResult> canonicalResults
   ) {
-    System.debug(
-      'XXX sourceRecordIdToRetryAttempts: ' + sourceRecordIdToRetryAttempts
-    );
     List<ResponseDto> result = new List<ResponseDto>();
     for (ScvResolutionResult canonicalResult : canonicalResults) {
       ResponseDto response = new ResponseDto(
@@ -72,7 +62,6 @@ global abstract class ScvCommonRest {
         canonicalResult.recordErrors
       );
       result.add(response);
-      System.debug('ResponseDto: ' + response);
     }
     return result;
   }
@@ -119,6 +108,7 @@ global abstract class ScvCommonRest {
       statusCode = 400;
     } catch (DmlException dmlException) {
       debugException(dmlException);
+
       System.debug(LoggingLevel.ERROR, dmlException);
       errorResponse = new ErrorResponse(
         dmlException.getNumDml() + ' DML errors occurred.',

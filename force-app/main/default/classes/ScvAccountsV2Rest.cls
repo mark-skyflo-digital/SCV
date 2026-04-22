@@ -11,7 +11,6 @@ global with sharing class ScvAccountsV2Rest extends ScvCommonRest {
       validateRequest();
 
       String raw = RestContext.request.requestBody.toString();
-      System.debug('raw: ' + raw);
       ScvCommonRest.RequestDtoSf request = parseRequestSf(
         (Map<String, Object>) JSON.deserializeUntyped(raw)
       );
@@ -19,11 +18,9 @@ global with sharing class ScvAccountsV2Rest extends ScvCommonRest {
       //Convert request raw records into Record DTOs
       List<RecordDto> parsedRecordDtos = parseRequestRecords(request);
       ScvCommonRest.sourceRecordIdToRetryAttempts = sourceRecordIdToRetryAttempts;
-      System.debug('parsedRecordDtos: ' + parsedRecordDtos);
 
       //Convert request Account DTOs into a canonical Account records
       List<Account> canonicalRecords = parseRecords(parsedRecordDtos);
-      System.debug('canonicalRecords: ' + canonicalRecords);
 
       //Get canonical results for the request
       ScvUidResolutionService service = new ScvUidResolutionService(
@@ -34,7 +31,6 @@ global with sharing class ScvAccountsV2Rest extends ScvCommonRest {
       List<ScvResolutionResult> canonicalResults = service.getResolvedUids(
         canonicalRecords
       );
-      System.debug('canonicalResults: ' + canonicalResults);
 
       //Convert canonical results to response DTO
       List<ScvCommonRest.ResponseDto> results = getResult(canonicalResults);
@@ -56,11 +52,10 @@ global with sharing class ScvAccountsV2Rest extends ScvCommonRest {
   @TestVisible
   private static List<Account> parseRecords(List<RecordDto> recordDtos) {
     List<Account> result = new List<Account>();
-    //System.debug('recordDtos: ' + recordDtos);
     for (RecordDto rDto : recordDtos) {
       Account acc = new Account();
       acc.Id = rDto.Id;
-      acc.AccountSource = rDto.Id; //Adopt a common place to temporarily store source system id (for other systems, this may or mat not be a SF id)
+      acc.AccountSource__c = rDto.Id; //Adopt a common place to temporarily store source system id (for other systems, this may or mat not be a SF id)
       acc.Name = rDto.Name;
       acc.AccountNumber = rDto.Company_Registration_Number_c;
       result.add(acc);

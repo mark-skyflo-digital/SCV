@@ -232,7 +232,7 @@ public with sharing class ScvOrganisationsV1RestTest {
     Assert.areEqual(3, accs.size(), '3 records should be parsed and mapped');
     Assert.areEqual(
       ACC_ID1,
-      accs[0].AccountSource,
+      accs[0].AccountSource__c,
       'Id should be parsed and mapped'
     );
     Assert.areEqual(
@@ -247,7 +247,7 @@ public with sharing class ScvOrganisationsV1RestTest {
     );
     Assert.areEqual(
       ACC_ID2,
-      accs[1].AccountSource,
+      accs[1].AccountSource__c,
       'Id should be parsed and mapped'
     );
     Assert.areEqual(
@@ -262,7 +262,7 @@ public with sharing class ScvOrganisationsV1RestTest {
     );
     Assert.areEqual(
       ACC_ID3,
-      accs[2].AccountSource,
+      accs[2].AccountSource__c,
       'Id should be parsed and mapped'
     );
 
@@ -433,7 +433,6 @@ public with sharing class ScvOrganisationsV1RestTest {
         responseDto3
       }
     );
-    System.debug('serializedResponse: ' + serializedResponse);
     //THEN
     Assert.areEqual(
       EXPECTED_SERIALIZED_RESPONSE.normalizeSpace().replace(' ', ''),
@@ -462,12 +461,10 @@ public with sharing class ScvOrganisationsV1RestTest {
     Test.stopTest();
 
     //THEN
-    System.debug('^^^ :' + result);
     List<ScvCommonRest.ResponseDto> responseDtos = (List<ScvCommonRest.ResponseDto>) JSON.deserialize(
       result,
       List<ScvCommonRest.ResponseDto>.class
     );
-    System.debug('responseDtos: ' + responseDtos);
     Assert.areEqual(
       4,
       responseDtos.size(),

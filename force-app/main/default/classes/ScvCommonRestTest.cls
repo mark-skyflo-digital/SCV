@@ -56,8 +56,6 @@ public with sharing class ScvCommonRestTest {
         e.getMessage(),
         e.getTypeName()
       );
-
-      System.debug('%%%  errorResponse:' + errorResponse);
     }
 
     Test.stopTest();

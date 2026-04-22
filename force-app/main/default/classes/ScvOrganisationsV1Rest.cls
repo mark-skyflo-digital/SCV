@@ -9,9 +9,7 @@ global with sharing class ScvOrganisationsV1Rest extends ScvCommonRest {
     ErrorResponse errorResponse;
     try {
       validateRequest();
-
       String raw = RestContext.request.requestBody.toString();
-      System.debug('raw: ' + raw);
       ScvCommonRest.RequestDtoWb request = parseRequestWb(
         (Map<String, Object>) JSON.deserializeUntyped(raw)
       );
@@ -19,11 +17,9 @@ global with sharing class ScvOrganisationsV1Rest extends ScvCommonRest {
       //Convert request raw records into Record DTOs
       List<RecordDto> parsedRecordDtos = parseRequestRecords(request);
       ScvCommonRest.sourceRecordIdToRetryAttempts = sourceRecordIdToRetryAttempts;
-      System.debug('parsedRecordDtos: ' + parsedRecordDtos);
 
       //Convert request Account DTOs into a canonical Account records
       List<Account> canonicalRecords = parseRecords(parsedRecordDtos);
-      System.debug('canonicalRecords: ' + canonicalRecords);
 
       //Get canonical results for the request
       ScvUidResolutionService service = new ScvUidResolutionService(
@@ -34,7 +30,6 @@ global with sharing class ScvOrganisationsV1Rest extends ScvCommonRest {
       List<ScvResolutionResult> canonicalResults = service.getResolvedUids(
         canonicalRecords
       );
-      System.debug('canonicalResults: ' + canonicalResults);
 
       //Convert canonical results to response DTO
       List<ScvCommonRest.ResponseDto> results = getResult(canonicalResults);
@@ -59,13 +54,12 @@ global with sharing class ScvOrganisationsV1Rest extends ScvCommonRest {
   @TestVisible
   private static List<Account> parseRecords(List<RecordDto> recordDtos) {
     List<Account> result = new List<Account>();
-    //System.debug('recordDtos: ' + recordDtos);
     for (RecordDto rDto : recordDtos) {
       Account acc = new Account();
       if (rDto?.organisation_id != null && rDto.organisation_id != '') {
         acc.Id = Id.valueOf('001000000000000AAA'); //placeholder Id for validation purposes
       }
-      acc.AccountSource = rDto.organisation_id; //Adopt a common place to temporarily store source system id (for this system, this is not a SF id)
+      acc.AccountSource__c = rDto.organisation_id; //Adopt a common place to temporarily store source system id (for this system, this is not a SF id)
       acc.Name = rDto.organisation_name;
       acc.AccountNumber = rDto.organisation_company_nu_name;
       result.add(acc);

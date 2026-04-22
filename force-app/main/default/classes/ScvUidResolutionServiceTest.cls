@@ -233,27 +233,27 @@ public with sharing class ScvUidResolutionServiceTest {
     Account acc1b = new Account(
       Name = ACC_NAME1,
       Id = ACC_ID1,
-      AccountSource = ACC_ID1
+      AccountSource__c = ACC_ID1
     );
     Account acc2b = new Account(
       Name = ACC_NAME2,
       Id = ACC_ID2,
-      AccountSource = ACC_ID2
+      AccountSource__c = ACC_ID2
     );
     //Add an account this will not match (which will result in a new account being created)
     Account acc4 = new Account(
       Name = ACC_NAME4,
       Id = ACC_ID4,
-      AccountSource = ACC_ID4
+      AccountSource__c = ACC_ID4
     );
     //Add an account without a name (which results in an exception for that record)
-    Account acc5 = new Account(Id = ACC_ID5, AccountSource = ACC_ID5);
+    Account acc5 = new Account(Id = ACC_ID5, AccountSource__c = ACC_ID5);
     //Add an account to match on company number
     Account acc6 = new Account(
       Id = ACC_ID6,
       Name = 'A Company',
       AccountNumber = ACC_NUM1,
-      AccountSource = ACC_ID6
+      AccountSource__c = ACC_ID6
     );
 
     List<Account> sourceAccs = new List<Account>{
@@ -284,10 +284,6 @@ public with sharing class ScvUidResolutionServiceTest {
     List<ScvResolutionResult> results = surs.getResolvedUids(sourceAccs);
 
     //THEN
-    for (ScvResolutionResult res : results) {
-      System.debug('result Id ' + res.Id);
-    }
-
     Assert.areEqual(
       sourceAccs.size(),
       results.size(),
@@ -370,7 +366,7 @@ public with sharing class ScvUidResolutionServiceTest {
       Id = ACC_ID1,
       Name = ACC_NAME1,
       AccountNumber = ACC_NUM1,
-      AccountSource = ACC_ID1
+      AccountSource__c = ACC_ID1
     );
 
     //Exercise the service with accounts
@@ -423,7 +419,7 @@ public with sharing class ScvUidResolutionServiceTest {
     Account acc1b = new Account(
       Id = ACC_ID2,
       Name = ACC_NAME1, //match key
-      AccountSource = ACC_ID2
+      AccountSource__c = ACC_ID2
     );
 
     List<Account> sourceAccs = new List<Account>{ acc1b };
@@ -478,7 +474,7 @@ public with sharing class ScvUidResolutionServiceTest {
       Id = ACC_ID2,
       Name = ACC_NAME1,
       AccountNumber = ACC_NUM1, //match key
-      AccountSource = ACC_ID2
+      AccountSource__c = ACC_ID2
     );
 
     List<Account> sourceAccs = new List<Account>{ acc1b };
@@ -533,7 +529,7 @@ public with sharing class ScvUidResolutionServiceTest {
       Id = ACC_ID2,
       Name = ACC_NAME2, // mismatch on name
       AccountNumber = ACC_NUM1, //match key
-      AccountSource = ACC_ID2
+      AccountSource__c = ACC_ID2
     );
 
     List<Account> sourceAccs = new List<Account>{ acc1b };
@@ -594,7 +590,7 @@ public with sharing class ScvUidResolutionServiceTest {
     //Exercise the service with source record
     Contact con2 = new Contact();
     con2.Id = CONTACT_ID1;
-    con2.ContactSource = CONTACT_ID1;
+    con2.ContactSource__c = CONTACT_ID1;
     con2.LastName = CON_NAME1;
     con2.Email = CON_EMAIL1.toUpperCase(); // email to upper case
     con2.Email__c = CON_EMAIL1.toUpperCase(); // email to upper case
@@ -639,12 +635,12 @@ public with sharing class ScvUidResolutionServiceTest {
     Account acc1 = new Account(
       Id = ACC_ID1,
       Name = ACC_NAME1,
-      AccountSource = ACC_ID1
+      AccountSource__c = ACC_ID1
     );
     Account acc2 = new Account(
       Id = ACC_ID2,
       Name = ACC_NAME1,
-      AccountSource = ACC_ID2
+      AccountSource__c = ACC_ID2
     ); //dupe on name
 
     //WHEN
@@ -654,8 +650,6 @@ public with sharing class ScvUidResolutionServiceTest {
     );
 
     //THEN
-    System.debug('result: ' + result);
-
     Assert.areEqual(2, result.size(), '2 results are expected');
     Assert.areNotEqual(
       '',
@@ -686,13 +680,13 @@ public with sharing class ScvUidResolutionServiceTest {
       Id = ACC_ID1,
       Name = ACC_NAME1,
       AccountNumber = ACC_NUM1,
-      AccountSource = ACC_ID1
+      AccountSource__c = ACC_ID1
     );
     Account acc2 = new Account(
       Id = ACC_ID2,
       Name = ACC_NAME2,
       AccountNumber = ACC_NUM1,
-      AccountSource = ACC_ID2
+      AccountSource__c = ACC_ID2
     ); //dupe on acc num
 
     //WHEN
@@ -702,8 +696,6 @@ public with sharing class ScvUidResolutionServiceTest {
     );
 
     //THEN
-    System.debug('result: ' + result);
-
     Assert.areEqual(2, result.size(), '2 results are expected');
     Assert.areNotEqual(
       '',
@@ -734,19 +726,19 @@ public with sharing class ScvUidResolutionServiceTest {
       Id = ACC_ID1,
       Name = ACC_NAME1,
       AccountNumber = ACC_NUM1,
-      AccountSource = ACC_ID1
+      AccountSource__c = ACC_ID1
     ); // this account should be created in the db
     Account acc2 = new Account(
       Id = ACC_ID2,
       Name = ACC_NAME2,
       AccountNumber = ACC_NUM1,
-      AccountSource = ACC_ID2
+      AccountSource__c = ACC_ID2
     ); //dupe on acc num, should not be created
     Account acc3 = new Account(
       Id = ACC_ID3,
       Name = ACC_NAME3,
       AccountNumber = ACC_NUM1,
-      AccountSource = ACC_ID3
+      AccountSource__c = ACC_ID3
     ); //dupe on acc num, should not be created
 
     //WHEN
@@ -756,7 +748,6 @@ public with sharing class ScvUidResolutionServiceTest {
     );
 
     //THEN - all three service accounts should have the same resolved uid
-    System.debug('result: ' + result);
     List<Account> dbAccounts = [SELECT Id, Name, SCV_UID__c FROM Account];
     Assert.areEqual(
       1,
@@ -810,63 +801,63 @@ public with sharing class ScvUidResolutionServiceTest {
       Id = ACC_ID1,
       Name = ACC_NAME1,
       AccountNumber = ACC_NUM2,
-      AccountSource = ACC_ID1
+      AccountSource__c = ACC_ID1
     ); // 1., this account should be created in the db
     Account acc2 = new Account(
       Id = ACC_ID2,
       Name = ACC_NAME2,
       AccountNumber = ACC_NUM1,
-      AccountSource = ACC_ID2
+      AccountSource__c = ACC_ID2
     ); //3., 7. match on acc num, should not be created
     Account acc3 = new Account(
       Id = ACC_ID3,
       Name = ACC_NAME3,
       AccountNumber = ACC_NUM1,
-      AccountSource = ACC_ID3
+      AccountSource__c = ACC_ID3
     ); //7. dupe on acc num, should not be created
     Account acc4 = new Account(
       Id = ACC_ID4,
       Name = ACC_NAME9,
-      AccountSource = ACC_ID4
+      AccountSource__c = ACC_ID4
     ); //2. match on Acc Name, should not be created
     Account acc5 = new Account(
       Id = ACC_ID5,
       Name = ACC_NAME9,
-      AccountSource = ACC_ID5
+      AccountSource__c = ACC_ID5
     ); // 7 dupe on Acc Name, should not be created
     Account acc6 = new Account(
       Id = ACC_ID6,
       Name = ACC_NAME5,
-      AccountSource = ACC_ID6
+      AccountSource__c = ACC_ID6
     ); //4. no match on Acc Name, should  be created
     Account acc7 = new Account(
       Id = ACC_ID7,
       Name = ACC_NAME5,
-      AccountSource = ACC_ID7
+      AccountSource__c = ACC_ID7
     ); //4. dupe on Acc Name, should not be created
     Account acc8 = new Account(
       Id = ACC_ID8,
       Name = ACC_NAME6,
       AccountNumber = ACC_NUM4,
-      AccountSource = ACC_ID8
+      AccountSource__c = ACC_ID8
     ); //5. no match on acc num, should  be created
     Account acc9 = new Account(
       Id = ACC_ID9,
       Name = ACC_NAME7,
       AccountNumber = ACC_NUM4,
-      AccountSource = ACC_ID9
+      AccountSource__c = ACC_ID9
     ); //5. dupe on acc num, should not be created
     Account acc10 = new Account(
       Id = ACC_ID10,
       Name = ACC_NAME8,
       AccountNumber = ACC_NUM6,
-      AccountSource = ACC_ID10
+      AccountSource__c = ACC_ID10
     ); //6. match on name, should not be created
     Account acc11 = new Account(
       Id = ACC_ID11,
       Name = ACC_NAME8,
       AccountNumber = ACC_NUM5,
-      AccountSource = ACC_ID11
+      AccountSource__c = ACC_ID11
     ); //6. dupe on name, should not be created
     List<Account> serviceAccounts = new List<Account>{
       acc1,
@@ -937,10 +928,8 @@ public with sharing class ScvUidResolutionServiceTest {
         res.recordErrors.size(),
         'The recordErrors should be empty'
       );
-      System.debug('res: ' + res);
     }
     for (Id serviceAccId : serviceAccountIds) {
-      System.debug('serviceAcc.Id: ' + serviceAccId);
       Assert.isTrue(
         resultServiceIdToResultUid.keySet().contains(serviceAccId),
         'The service should resturn a result for each service account: ' +

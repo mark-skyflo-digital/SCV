@@ -52,10 +52,6 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
     //check duplicate accounts for matches to existing accounts
     //NOTE: this only matches dupes to existing accounts, a two phase approach is needed to match dupes to newly created records
     if (duplicateRecordIdToRecord.size() > 0) {
-      System.debug(
-        'XXX duplicateRecordIdToRecord.values(): ' +
-        duplicateRecordIdToRecord.values()
-      );
       this.accountsToCreate.addAll(
         matchToAccounts(duplicateRecordIdToRecord.values(), false)
       );
@@ -73,21 +69,27 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
     for (Account a : passedAccounts) {
       if (accountNameToSourceId.containsKey(a.Name.toLowerCase())) {
         //Duplicate name handling
-        duplicateRecordIdToRecord.put(a.AccountSource, a);
+        duplicateRecordIdToRecord.put(a.AccountSource__c, a);
       } else if (
         companyNumberToSourceId.containsKey(a?.AccountNumber?.toLowerCase())
       ) {
         //Duplicate company registration number handling
-        duplicateRecordIdToRecord.put(a.AccountSource, a);
+        duplicateRecordIdToRecord.put(a.AccountSource__c, a);
       } else if (a?.AccountNumber != null && a?.AccountNumber != '') {
         this.companyNumberToSourceId.put(
           a.AccountNumber.toLowerCase(),
-          a.AccountSource
+          a.AccountSource__c
         );
-        this.accountNameToSourceId.put(a.Name.toLowerCase(), a.AccountSource);
+        this.accountNameToSourceId.put(
+          a.Name.toLowerCase(),
+          a.AccountSource__c
+        );
         preprocessedAccounts.add(a);
       } else {
-        this.accountNameToSourceId.put(a.Name.toLowerCase(), a.AccountSource);
+        this.accountNameToSourceId.put(
+          a.Name.toLowerCase(),
+          a.AccountSource__c
+        );
         preprocessedAccounts.add(a);
       }
     }
@@ -132,56 +134,53 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
     }
   }
 
+  @SuppressWarnings('PMD.AvoidDebugStatements') //Justification: Handling debug
   private List<Account> matchToAccounts(
     List<Account> validAccounts,
     Boolean isCreate
   ) {
     List<Account> accsToCreate = new List<Account>();
     for (Account c : validAccounts) {
-      System.debug('*** c.Id:' + c.Id);
-      System.debug('*** c.Name: ' + c.Name.toLowerCase());
-      System.debug('*** c.AccountNumber: ' + c.AccountNumber);
       if (
         c.AccountNumber != null &&
         c.AccountNumber != '' &&
         companyNumberToUid.containsKey(c.AccountNumber.toLowerCase())
       ) {
         //COMPANY REG NUMBER MATCH
-        System.debug('*** MATCH: AccountNumber');
-        if (duplicateRecordIdToRecord.containsKey(c.AccountSource)) {
-          duplicateRecordIdToRecord.remove(c.AccountSource);
+        System.debug(LoggingLevel.INFO, 'SCV MATCH: AccountNumber');
+        if (duplicateRecordIdToRecord.containsKey(c.AccountSource__c)) {
+          duplicateRecordIdToRecord.remove(c.AccountSource__c);
         }
         ScvResolutionResult result = new ScvResolutionResult(
-          c.AccountSource, // source system record id
+          c.AccountSource__c, // source system record id
           companyNumberToUid.get(c.AccountNumber.toLowerCase()), // UID
           companyNumberToMasterCrmId.get(c.AccountNumber.toLowerCase()), // masterCrmId
           new List<ScvRecordError>()
         );
         //resolutionResults.add(result);
-        childIdToResolutionResults.put(c.AccountSource, result);
+        childIdToResolutionResults.put(c.AccountSource__c, result);
       } else if (accountNameToUid.containsKey(c.Name.toLowerCase())) {
-        System.debug('*** MATCH: Name');
+        System.debug(LoggingLevel.INFO, 'SCV MATCH: Name');
         //NAME MATCH
-        if (duplicateRecordIdToRecord.containsKey(c.AccountSource)) {
-          duplicateRecordIdToRecord.remove(c.AccountSource);
+        if (duplicateRecordIdToRecord.containsKey(c.AccountSource__c)) {
+          duplicateRecordIdToRecord.remove(c.AccountSource__c);
         }
         ScvResolutionResult result = new ScvResolutionResult(
-          c.AccountSource, // source system record id
+          c.AccountSource__c, // source system record id
           accountNameToUid.get(c.Name.toLowerCase()), // UID
           accountNameToMasterCrmId.get(c.Name.toLowerCase()), // masterCrmId
           new List<ScvRecordError>()
         );
         //this.resolutionResults.add(result);
-        this.childIdToResolutionResults.put(c.AccountSource, result);
+        this.childIdToResolutionResults.put(c.AccountSource__c, result);
       } else if (isCreate) {
         //NO MATCH => create new
-        System.debug('*** NO MATCH');
+        System.debug(LoggingLevel.INFO, 'SCV NO MATCH');
         c.Id = null; // Nullify the Id as creating a new account
-        c.AccountSource = String.valueOf(this.sourceSystem); // Set AccountSource to actual source system value (E.g., 'BG')
+        c.AccountSource__c = String.valueOf(this.sourceSystem); // Set AccountSource__c to actual source system value (E.g., 'BG')
         accsToCreate.add(c); //unmatched accounts
       }
     }
-    System.debug('*** accsToCreate: ' + accsToCreate);
     return accsToCreate;
   }
   public SObjectType getSObjectType() {

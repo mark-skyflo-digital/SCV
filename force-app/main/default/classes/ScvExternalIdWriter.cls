@@ -31,7 +31,6 @@ public with sharing class ScvExternalIdWriter {
 
   @TestVisible
   private List<External_ID__c> createExternalIds() {
-    System.debug(this.resResults);
     List<External_ID__c> results = new List<External_ID__c>();
     for (ScvResolutionResult resResult : this.resResults) {
       if (!resResult.recordErrors.isEmpty()) {
@@ -41,7 +40,6 @@ public with sharing class ScvExternalIdWriter {
       String sobjectTypeStr = masterCrmId.getSobjectType().toString();
       External_ID__c extId = new External_ID__c();
       extId.Ext_ID__c = resResult.Id;
-      System.debug('*** resResult.masterCrmId: ' + resResult.masterCrmId);
       extId.External_System__c = String.valueOf(this.sourceSystem);
 
       String compositeKey = getCompositeKey(resResult);

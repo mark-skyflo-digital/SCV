@@ -10,9 +10,7 @@ global with sharing class ScvPersonsV1Rest extends ScvCommonRest {
     ErrorResponse errorResponse;
     try {
       validateRequest();
-
       String raw = RestContext.request.requestBody.toString();
-      System.debug('raw: ' + raw);
       ScvCommonRest.RequestDtoWb request = parseRequestWb(
         (Map<String, Object>) JSON.deserializeUntyped(raw)
       );
@@ -20,11 +18,9 @@ global with sharing class ScvPersonsV1Rest extends ScvCommonRest {
       //Convert request raw records into Record DTOs
       List<RecordDto> parsedRecordDtos = parseRequestRecords(request);
       ScvCommonRest.sourceRecordIdToRetryAttempts = sourceRecordIdToRetryAttempts;
-      System.debug('parsedRecordDtos: ' + parsedRecordDtos);
 
       //Convert request Account DTOs into a canonical Account records
       List<Contact> canonicalRecords = parseContacts(parsedRecordDtos);
-      System.debug('canonicalRecords: ' + canonicalRecords);
 
       //Get canonical results for the request
       ScvUidResolutionService service = new ScvUidResolutionService(
@@ -35,10 +31,6 @@ global with sharing class ScvPersonsV1Rest extends ScvCommonRest {
       List<ScvResolutionResult> canonicalResults = service.getResolvedUids(
         canonicalRecords
       );
-      //System.debug('canonicalResults: ' + canonicalResults);
-      for (ScvResolutionResult cResult : canonicalResults) {
-        System.debug('canonicalResults: ' + cResult);
-      }
 
       //Convert canonical results to response DTO
       List<ScvCommonRest.ResponseDto> results = getResult(canonicalResults);
@@ -63,13 +55,12 @@ global with sharing class ScvPersonsV1Rest extends ScvCommonRest {
   @TestVisible
   private static List<Contact> parseContacts(List<RecordDto> recordDtos) {
     List<Contact> result = new List<Contact>();
-    //System.debug('recordDtos: ' + recordDtos);
     for (RecordDto rDto : recordDtos) {
       Contact con = new Contact();
       if (rDto?.person_id != null && rDto.person_id != '') {
         con.Id = Id.valueOf('003000000000000AAA'); //placeholder Id for validation purposes
       }
-      con.ContactSource = rDto.person_id; //Adopt a common place to temporarily store source system id (for this system, this is not a SF id)
+      con.ContactSource__c = rDto.person_id; //Adopt a common place to temporarily store source system id (for this system, this is not a SF id)
       con.FirstName = rDto.first_name;
       con.LastName = rDto.last_name;
       con.Email = rDto.person_email;

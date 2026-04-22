@@ -64,7 +64,7 @@ public with sharing class ScvContactMatcherTest {
   private static final string MOCK_CONTACT_STR1 =
     '{"attributes":{"type":"Contact","url":"/services/data/v66.0/sobjects/Contact/003Pt00000Wr57HIAR"},"Id":"' +
     CONTACT_ID1 +
-    '","ContactSource":"' +
+    '","ContactSource__c":"' +
     CONTACT_ID1 +
     '","LastName":"' +
     CONTACT_NAME1 +
@@ -87,7 +87,7 @@ public with sharing class ScvContactMatcherTest {
     Contact con1 = (Contact) JSON.deserialize(MOCK_CONTACT_STR1, Contact.class);
     Contact con1a = new Contact(
       Id = CONTACT_ID2,
-      ContactSource = CONTACT_ID2,
+      ContactSource__c = CONTACT_ID2,
       LastName = CONTACT_NAME2,
       Email__c = CONTACT_EMAIL1
     );
@@ -141,7 +141,7 @@ public with sharing class ScvContactMatcherTest {
     );
     Contact con1a = new Contact(
       Id = CONTACT_ID2,
-      ContactSource = CONTACT_ID2,
+      ContactSource__c = CONTACT_ID2,
       LastName = CONTACT_NAME2,
       Email__c = CONTACT_EMAIL2
     );
@@ -215,19 +215,19 @@ public with sharing class ScvContactMatcherTest {
     //Source records
     Contact con1a = new Contact(
       Id = CONTACT_ID4,
-      ContactSource = CONTACT_ID4,
+      ContactSource__c = CONTACT_ID4,
       LastName = CONTACT_NAME4,
       Email__c = CONTACT_EMAIL1
     );
     Contact con2a = new Contact(
       Id = CONTACT_ID5,
-      ContactSource = CONTACT_ID5,
+      ContactSource__c = CONTACT_ID5,
       LastName = CONTACT_NAME5,
       Email__c = CONTACT_EMAIL2
     );
     Contact con3a = new Contact(
       Id = CONTACT_ID6,
-      ContactSource = CONTACT_ID6,
+      ContactSource__c = CONTACT_ID6,
       LastName = CONTACT_NAME6,
       Email__c = CONTACT_EMAIL3
     );
@@ -374,35 +374,35 @@ public with sharing class ScvContactMatcherTest {
     //Source records
     Contact con1a = new Contact( //match
       Id = CONTACT_ID4,
-      ContactSource = CONTACT_ID4,
+      ContactSource__c = CONTACT_ID4,
       LastName = CONTACT_NAME4,
       Email__c = CONTACT_EMAIL1,
       Account = parentAccount
     );
     Contact conZ = new Contact( //no-match => create
       Id = CONTACT_ID5,
-      ContactSource = CONTACT_ID5,
+      ContactSource__c = CONTACT_ID5,
       LastName = CONTACT_NAME5,
       Email__c = CONTACT_EMAIL4,
       Account = parentAccount
     );
     Contact con3a = new Contact( //match
       Id = CONTACT_ID6,
-      ContactSource = CONTACT_ID6,
+      ContactSource__c = CONTACT_ID6,
       LastName = CONTACT_NAME6,
       Email__c = CONTACT_EMAIL3,
       Account = parentAccount
     );
     Contact conZ2 = new Contact( //no-match => create
       Id = CONTACT_ID7,
-      ContactSource = CONTACT_ID7,
+      ContactSource__c = CONTACT_ID7,
       LastName = CONTACT_NAME6,
       Email__c = CONTACT_EMAIL5,
       Account = parentAccount
     );
     Contact conZ4 = new Contact( //no match, fail account resolution
       Id = CONTACT_ID9,
-      ContactSource = CONTACT_ID9,
+      ContactSource__c = CONTACT_ID9,
       LastName = CONTACT_NAME6,
       Email__c = CONTACT_EMAIL7,
       Account = parentAccount2
@@ -519,13 +519,13 @@ public with sharing class ScvContactMatcherTest {
     //GIVEN
     Contact con1 = new Contact(
       Id = CONTACT_ID1,
-      ContactSource = CONTACT_ID1,
+      ContactSource__c = CONTACT_ID1,
       LastName = CONTACT_NAME1,
       Email__c = CONTACT_EMAIL1
     );
     Contact con2 = new Contact(
       Id = CONTACT_ID2,
-      ContactSource = CONTACT_ID2,
+      ContactSource__c = CONTACT_ID2,
       LastName = CONTACT_NAME2,
       Email__c = CONTACT_EMAIL1
     );
@@ -595,13 +595,13 @@ public with sharing class ScvContactMatcherTest {
     //GIVEN
     Contact con1 = new Contact(
       Id = CONTACT_ID1,
-      ContactSource = CONTACT_ID1,
+      ContactSource__c = CONTACT_ID1,
       LastName = CONTACT_NAME1,
       Email__c = CONTACT_EMAIL1
     );
     Contact con2 = new Contact(
       Id = CONTACT_ID2,
-      ContactSource = CONTACT_ID2,
+      ContactSource__c = CONTACT_ID2,
       LastName = CONTACT_NAME2,
       Email__c = CONTACT_EMAIL2
     );
@@ -664,13 +664,6 @@ public with sharing class ScvContactMatcherTest {
       CONTACT_EMAIL1,
       CONTACT_EMAIL2
     };
-    System.debug(
-      '!!! : ' +
-      [
-        SELECT Id, SCV_UID__c, Email, Email__c
-        FROM Contact
-      ]
-    );
 
     //WHEN
     ScvContactMatcher matcher = getContactMatcher();
@@ -717,7 +710,7 @@ public with sharing class ScvContactMatcherTest {
     Account acc1 = (Account) JSON.deserialize(MOCK_ACCOUNT_STR, Account.class);
     Contact con2 = new Contact(
       Id = CONTACT_ID2,
-      ContactSource = CONTACT_ID2,
+      ContactSource__c = CONTACT_ID2,
       Account = acc1,
       LastName = CONTACT_NAME2,
       Email = CONTACT_EMAIL1.toUpperCase(),
@@ -780,7 +773,7 @@ public with sharing class ScvContactMatcherTest {
     Account acc1 = (Account) JSON.deserialize(MOCK_ACCOUNT_STR, Account.class);
     Contact con2 = new Contact(
       Id = CONTACT_ID2,
-      ContactSource = CONTACT_ID2,
+      ContactSource__c = CONTACT_ID2,
       Account = acc1,
       LastName = CONTACT_NAME2,
       Email = CONTACT_EMAIL1.toUpperCase(),
@@ -788,7 +781,7 @@ public with sharing class ScvContactMatcherTest {
     ); //2., 4. match to existing record
     Contact con3 = new Contact(
       Id = CONTACT_ID3,
-      ContactSource = CONTACT_ID3,
+      ContactSource__c = CONTACT_ID3,
       Account = acc1,
       LastName = CONTACT_NAME3,
       Email = CONTACT_EMAIL1.toUpperCase(),
@@ -797,7 +790,7 @@ public with sharing class ScvContactMatcherTest {
 
     Contact con4 = new Contact(
       Id = CONTACT_ID4,
-      ContactSource = CONTACT_ID4,
+      ContactSource__c = CONTACT_ID4,
       Account = acc1,
       LastName = CONTACT_NAME4,
       Email = CONTACT_EMAIL2,
@@ -805,7 +798,7 @@ public with sharing class ScvContactMatcherTest {
     ); //1. no match, create
     Contact con5 = new Contact(
       Id = CONTACT_ID5,
-      ContactSource = CONTACT_ID5,
+      ContactSource__c = CONTACT_ID5,
       Account = acc1,
       LastName = CONTACT_NAME5,
       Email = CONTACT_EMAIL2,
@@ -919,7 +912,7 @@ public with sharing class ScvContactMatcherTest {
     Account acc1 = (Account) JSON.deserialize(MOCK_ACCOUNT_STR, Account.class);
     Contact con2 = new Contact(
       Id = CONTACT_ID2,
-      ContactSource = CONTACT_ID2,
+      ContactSource__c = CONTACT_ID2,
       Account = acc1,
       LastName = CONTACT_NAME2,
       Email = CONTACT_EMAIL1.toUpperCase(),
@@ -953,7 +946,7 @@ public with sharing class ScvContactMatcherTest {
     Account acc1 = (Account) JSON.deserialize(MOCK_ACCOUNT_STR, Account.class);
     Contact con2 = new Contact(
       Id = CONTACT_ID2,
-      ContactSource = CONTACT_ID2,
+      ContactSource__c = CONTACT_ID2,
       Account = acc1,
       LastName = CONTACT_NAME2,
       Email = CONTACT_EMAIL1.toUpperCase(),
@@ -971,9 +964,6 @@ public with sharing class ScvContactMatcherTest {
 
     //THEN
     Assert.areEqual(1, results.size(), 'Expected 1 resolution results');
-    for (ScvRecordError error : results[0].recordErrors) {
-      System.debug('error: ' + error);
-    }
   }
 
   @IsTest
@@ -981,13 +971,13 @@ public with sharing class ScvContactMatcherTest {
     //GIVEN
     Contact con1 = new Contact(
       Id = CONTACT_ID1,
-      ContactSource = CONTACT_ID1,
+      ContactSource__c = CONTACT_ID1,
       LastName = CONTACT_NAME1,
       Email = CONTACT_EMAIL1
     );
     Contact con2 = new Contact(
       Id = CONTACT_ID2,
-      ContactSource = CONTACT_ID2,
+      ContactSource__c = CONTACT_ID2,
       LastName = CONTACT_NAME2,
       Email = CONTACT_EMAIL1
     );
@@ -1025,12 +1015,6 @@ public with sharing class ScvContactMatcherTest {
       } else if (res.Id == CONTACT_ID2) {
         result2 = res;
       }
-      System.debug('Id: ' + res.Id);
-      System.debug('masterCrmId: ' + res.masterCrmId);
-      System.debug('resolvedRecordUid: ' + res.resolvedRecordUid);
-      System.debug('recordErrors.size(): ' + res.recordErrors.size());
-      System.debug('errorStatusCode: ' + res.recordErrors[0].errorStatusCode);
-      System.debug('');
     }
     Assert.areEqual(2, resResults.size(), '2 results are expected');
     Assert.isNotNull(result1, 'Result 1 should be set');
@@ -1069,7 +1053,7 @@ public with sharing class ScvContactMatcherTest {
     /// a service contact that doesn't match to db
     Contact con1 = new Contact(
       Id = CONTACT_ID1,
-      ContactSource = CONTACT_ID1,
+      ContactSource__c = CONTACT_ID1,
       LastName = CONTACT_NAME1,
       Email = CONTACT_EMAIL1,
       Email__c = CONTACT_EMAIL1
@@ -1078,14 +1062,12 @@ public with sharing class ScvContactMatcherTest {
     Map<String, String> sourceRecordIdToParentUid = new Map<String, String>{
       CONTACT_ID1 => parentAccount.SCV_UID__c
     };
-    System.debug('sourceRecordIdToParentUid: ' + sourceRecordIdToParentUid);
 
     //WHEN
     ScvContactMatcher matcher = getContactMatcher(sourceRecordIdToParentUid);
     matcher.processRecords(new List<Contact>{ con1 });
     List<ScvResolutionResult> resolutionResults = matcher.getChildIdToResolutionResults()
       .values();
-    System.debug('!!!resolutionResults: ' + resolutionResults);
     Assert.areEqual(
       0,
       resolutionResults.size(),

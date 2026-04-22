@@ -10,9 +10,7 @@ global with sharing class ScvContactsV2Rest extends ScvCommonRest {
     ErrorResponse errorResponse;
     try {
       validateRequest();
-
       String raw = RestContext.request.requestBody.toString();
-      System.debug('raw: ' + raw);
       ScvCommonRest.RequestDtoSf request = parseRequestSf(
         (Map<String, Object>) JSON.deserializeUntyped(raw)
       );
@@ -20,11 +18,9 @@ global with sharing class ScvContactsV2Rest extends ScvCommonRest {
       //Convert request raw records into Record DTOs
       List<RecordDto> parsedRecordDtos = parseRequestRecords(request);
       ScvCommonRest.sourceRecordIdToRetryAttempts = sourceRecordIdToRetryAttempts;
-      System.debug('parsedRecordDtos: ' + parsedRecordDtos);
 
       //Convert request Account DTOs into a canonical Account records
       List<Contact> canonicalRecords = parseContacts(parsedRecordDtos);
-      System.debug('canonicalRecords: ' + canonicalRecords);
 
       //Get canonical results for the request
       ScvUidResolutionService service = new ScvUidResolutionService(
@@ -35,7 +31,6 @@ global with sharing class ScvContactsV2Rest extends ScvCommonRest {
       List<ScvResolutionResult> canonicalResults = service.getResolvedUids(
         canonicalRecords
       );
-      System.debug('canonicalResults: ' + canonicalResults);
 
       //Convert canonical results to response DTO
       List<ScvCommonRest.ResponseDto> results = getResult(canonicalResults);
@@ -57,11 +52,10 @@ global with sharing class ScvContactsV2Rest extends ScvCommonRest {
   @TestVisible
   private static List<Contact> parseContacts(List<RecordDto> recordDtos) {
     List<Contact> result = new List<Contact>();
-    //System.debug('recordDtos: ' + recordDtos);
     for (RecordDto rDto : recordDtos) {
       Contact con = new Contact();
       con.Id = rDto.Id;
-      con.ContactSource = rDto.Id; //Adopt a common place to temporarily store source system id (for other systems, this may or mat not be a SF id)
+      con.ContactSource__c = rDto.Id; //Adopt a common place to temporarily store source system id (for other systems, this may or mat not be a SF id)
       con.FirstName = rDto.FirstName;
       con.LastName = rDto.LastName;
       con.Email = rDto.Email1_c;

@@ -425,12 +425,10 @@ public with sharing class ScvAccountsV2RestTest {
     Test.stopTest();
 
     //THEN
-    System.debug('^^^ :' + result);
     List<ScvCommonRest.ResponseDto> responseDtos = (List<ScvCommonRest.ResponseDto>) JSON.deserialize(
       result,
       List<ScvCommonRest.ResponseDto>.class
     );
-    System.debug('responseDtos: ' + responseDtos);
     Assert.areEqual(
       6,
       responseDtos.size(),
