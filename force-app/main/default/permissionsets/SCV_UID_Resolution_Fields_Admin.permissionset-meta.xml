@@ -3,12 +3,7 @@
     <description>This permission set is intended for admin users and provides read and limited permissions to update SCV UID Resolution Fields</description>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Account.SCV_Source_System_Record_Id__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Account.SCV_Source_System__c</field>
+        <field>Account.AccountSource__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -18,12 +13,7 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Contact.SCV_Source_System_Record_Id__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Contact.SCV_Source_System__c</field>
+        <field>Contact.ContactSource__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
