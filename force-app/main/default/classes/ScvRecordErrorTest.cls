@@ -5,6 +5,7 @@ public with sharing class ScvRecordErrorTest {
     //GIVEN
 
     //WHEN
+    ScvRecordError.customErrorCodeToMsg.get(ScvRecordError.Type.REC_GEN_ERROR);
     List<ScvRecordError> recordErrors = ScvRecordError.parseErrors(
       ScvRecordError.Type.NO_ACC_NAME
     );
@@ -26,6 +27,11 @@ public with sharing class ScvRecordErrorTest {
       0,
       recordError.errorFields.size(),
       'No error fields were expected'
+    );
+    Assert.areEqual(
+      'ErrorCode=NO_ACC_NAME, ErrorMessage=Mandatory field missing, ErrorFields=()',
+      recordError.toString(),
+      'The string representation of the error should match the expected value'
     );
   }
 }
