@@ -77,10 +77,9 @@ global class ScvRecordError {
     ScvRecordError.Type customErrorCode,
     List<String> errorFields
   ) {
-    String errorMessage = customErrorCodeToMsg?.get(customErrorCode);
-    if (errorMessage == null) {
-      errorMessage = 'Unknown error';
-    }
+    String errorMessage = customErrorCodeToMsg?.get(customErrorCode) != null
+      ? customErrorCodeToMsg?.get(customErrorCode)
+      : 'Unknown error';
     return new List<ScvRecordError>{
       new ScvRecordError(
         errorMessage,
