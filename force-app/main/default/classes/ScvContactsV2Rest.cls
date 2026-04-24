@@ -1,9 +1,46 @@
+/**
+ * Global external entry point servicing SCV UID resolution Contact requests from
+ * BG source system. It runs with sharing, so depends on a running user with the
+ * correct SCV permissions.
+ * @author Paul Bircham (SCV)
+ * @since v1.0
+ * @example
+ * {
+    "totalSize": 1,
+    "done": true,
+    "records": [
+ 
+           {
+            "attributes": {
+                "type": "Contact",
+                "url": "/services/data/v60.0/sobjects/Contact/003RR000011JRfAYAW"
+            },
+            "Id": "003RR000011JRfAYAW",
+            "LastName": "Dill",
+            "FirstName": "Stew",
+            "Email1__c": "test123@gmail.com",
+            "Account": {
+                "attributes": {
+                    "type": "Account",
+                    "url": "/services/data/v60.0/sobjects/Account/001RR000011KNedYAG"
+                },
+                "SCV_UID__c": "IUKO-000548"
+            },
+            "SCV_UID_Resolution_Attempts__c": 8.0,
+            "SCV_UID_Resolution_Retry__c": true
+        }
+    ]
+}
+ */
 @RestResource(urlMapping='/v2/bg/scv-contacts')
 global with sharing class ScvContactsV2Rest extends ScvCommonRest {
   @TestVisible
   private static Map<String, String> sourceRecordIdToParentUid = new Map<String, String>();
   public static Map<String, Decimal> sourceRecordIdToRetryAttempts = new Map<String, Decimal>();
 
+  /**
+   * Global external entry point: POST
+   */
   @HttpPost
   global static void doPost() {
     String serializedResponseBody;
@@ -110,6 +147,10 @@ global with sharing class ScvContactsV2Rest extends ScvCommonRest {
 
   //DTOs
   ///Request
+  /**
+   * DTO (data transer object) class: Mirrors incoming request structure as closely
+   * as possible
+   */
   @SuppressWarnings('PMD.FieldNamingConventions')
   global class RecordDto {
     public SObjectAttributesDto attributes;
@@ -120,6 +161,9 @@ global with sharing class ScvContactsV2Rest extends ScvCommonRest {
     public String Salutation;
     public Map<String, String> Account;
     public Boolean SCV_UID_Resolution_Retry_c;
+    /**
+     * Property for the number of resolution attempts made for a given record
+     */
     @SuppressWarnings(
       'PMD.PropertyNamingConventions'
     ) //Justification: Mirrors incoming request structure as closely as possible
@@ -136,6 +180,10 @@ global with sharing class ScvContactsV2Rest extends ScvCommonRest {
     }
   }
 
+  /**
+   * DTO (data transer object) class: Mirrors incoming request structure as closely
+   * as possible
+   */
   global class SObjectAttributesDto {
     public String type;
     public String url;

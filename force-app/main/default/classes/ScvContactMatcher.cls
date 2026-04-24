@@ -1,3 +1,10 @@
+/**
+ * Logical matching between canonical request Contacts and existing Contacts,
+ * prepares records for creation when no match is found. It runs with sharing,
+ * so depends on a running user with the correct SCV permissions.
+ * @author Paul Bircham (SCV)
+ * @since v1.0
+ */
 public with sharing class ScvContactMatcher implements ScvRecordMatcher {
   private Map<String, ScvResolutionResult> childIdToResolutionResults {
     get {
@@ -27,6 +34,12 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
   private Map<String, String> emailToMasterCrmId = new Map<String, String>();
   //
 
+  /**
+   * Creates a new ScvContactMatcher
+   * @param sourceRecordIdToParentUid - map linking a source record id to it's parent
+   * record's UID E.g., '003Pt00000XFJ5vIAH'=>'IUKO-000117'
+   * @param sourceSystem The origin source system for request records
+   */
   public ScvContactMatcher(
     Map<String, String> sourceRecordIdToParentUid,
     ScvSourceSystem sourceSystem
@@ -35,6 +48,12 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
     this.sourceSystem = sourceSystem;
   }
 
+  /**
+   * Processes valid request Contacts to produce resolution results
+   * where a final result is known (match or error), or reocords to create
+   * where no final result is determined
+   * @param validRecords Request validated canonical Contact records
+   */
   public void processRecords(List<Contact> validRecords) {
     // 1. Pre-process passed accounts for matching
     List<Contact> preprocessedRecords = preprocessRecords(validRecords);
@@ -59,15 +78,31 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
     }
   }
 
+  /**
+   * Linkage map
+   * @return Map that allows a 'record identifer' to be used to lookup the
+   * source system record Id, E.g., using an Email to determine the source system record id
+   * 'test@test.com' => '003Pt00000adfiRIAQ'
+   */
   public Map<String, String> getRecordIdentifierToSourceId() {
     return this.emailToSourceId;
   }
 
+  /**
+   * The SObjectType that this matcher processes
+   * @return The SObjectType
+   */
   public SObjectType getSObjectType() {
     return Contact.SObjectType;
   }
 
   //UTILS
+  /**
+   * Utility method: Initial checking of request records to identify duplicates, populate
+   * record linkage constructs, and normalise data
+   * @param passedRecords Request records
+   * @return The processed records
+   */
   @TestVisible
   private List<Contact> preprocessRecords(List<Contact> passedRecords) {
     List<Contact> preprocessedRecords = new List<Contact>();
@@ -206,22 +241,43 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
     return parentAccount;
   }
 
+  /**
+   * The request records identified as duplicates
+   * @return The duplicate records
+   */
   public List<Contact> getDuplicateRecords() {
     return this.duplicateRecordIdToRecord.values();
   }
 
+  /**
+   * Setter for exisitng records to provide a match corpus of records
+   * in duplicate management and test scenarios
+   * @param existingRecords The records to set as existing records
+   */
   public void setExistingRecords(List<SObject> existingRecords) {
     this.existingContacts = existingRecords;
   }
 
+  /**
+   * Returns the records prepared for creation by the matching process
+   * @return The records prepared for creation
+   */
   public List<Contact> getRecordsToCreate() {
     return this.contactsToCreate;
   }
 
+  /**
+   * Provides the resolution results (matches or terminal result request records)
+   * @return Resolution results organisaed by child record Id => resolution result
+   */
   public Map<String, ScvResolutionResult> getChildIdToResolutionResults() {
     return this.childIdToResolutionResults;
   }
 
+  /**
+   * Returns the source system this matcher has been created to use with
+   * @return The source system
+   */
   public ScvSourceSystem getSourceSystem() {
     return this.sourceSystem;
   }

@@ -1,3 +1,10 @@
+/**
+ * Logical matching between canonical request Accounts and existing Accounts,
+ * prepares records for creation when no match is found. It runs with sharing,
+ * so depends on a running user with the correct SCV permissions.
+ * @author Paul Bircham (SCV)
+ * @since v1.0
+ */
 public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
   private Map<String, ScvResolutionResult> childIdToResolutionResults {
     get {
@@ -29,10 +36,20 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
   private Map<String, String> companyNumberToMasterCrmId = new Map<String, String>();
   //
 
+  /**
+   * Creates a new ScvAccountMatcher
+   * @param sourceSystem The origin source system for request records
+   */
   public ScvAccountMatcher(ScvSourceSystem sourceSystem) {
     this.sourceSystem = sourceSystem;
   }
 
+  /**
+   * Processes valid request Accounts to produce resolution results
+   * where a final result is known (match or error), or reocords to create
+   * where no final result is determined
+   * @param validAccs Request validated canonical Account records
+   */
   public void processRecords(List<Account> validAccs) {
     // 1. Pre-process passed accounts for matching
     List<Account> preprocessedAccounts = preprocessAccounts(validAccs);
@@ -43,7 +60,7 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
       this.companyNumberToSourceId.keySet()
     );
 
-    // 3. Create maps to tie records together
+    // 3. Create linkages to tie records together
     populateLinkages(retrievedAccounts);
 
     // 4. Perform match to existing accounts
@@ -58,11 +75,24 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
     }
   }
 
+  /**
+   * Linkage map
+   * @return Map that allows a 'record identifer' to be used
+   * to lookup the source system record Id
+   * @example using the AccountNumber to determine the source system record id
+   * '1224345' => '001Pt00000adfiRIAQ'
+   */
   public Map<String, String> getRecordIdentifierToSourceId() {
     return this.accountNameToSourceId;
   }
 
   //UTILS
+  /**
+   * Utility method: Initial checking of request records to identify duplicates, populate
+   * record linkage constructs, and normalise data
+   * @param passedAccounts Request records
+   * @return The processed Accounts
+   */
   @TestVisible
   private List<Account> preprocessAccounts(List<Account> passedAccounts) {
     List<Account> preprocessedAccounts = new List<Account>();
@@ -96,6 +126,15 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
     return preprocessedAccounts;
   }
 
+  /**
+   * Utility method: Returns existing database records that match matching keys,
+   * can be overridden by setting `existingAccounts` in relevamt contexts (Eg.,
+   * tests, duplicate handling)
+   * @param accountNamesToSearch AccountName search keys
+   * @param companyNumbersToSearch AccountNumber search keys
+   * @return The database Accounts matching supplied search keys or pre-supplied
+   * existing accounts
+   */
   @TestVisible
   private List<Account> getExistingAccounts(
     Set<String> accountNamesToSearch,
@@ -115,6 +154,12 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
       ];
   }
 
+  /**
+   * Utility method: Creates linkages for Accounts retrived from the database
+   * or otherwise supplied existing accounts, including duplicate management
+   * of retrived records
+   * @param retrievedAccounts Existing Accounts to create linkages for
+   */
   @TestVisible
   private void populateLinkages(List<Account> retrievedAccounts) {
     for (Account b : retrievedAccounts) {
@@ -134,6 +179,15 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
     }
   }
 
+  /**
+   * Utility method: Performs matching between request and exisitng records,
+   * in. no-match scenarios, prepares records to be created in the database
+   * @param validAccounts Valid Accounts for matching process
+   * @param isCreate Sets whether records should be prepared for creation by
+   * the matching process
+   * @return Accounts that need to be created as a result of not matching to
+   * existing database records
+   */
   @SuppressWarnings('PMD.AvoidDebugStatements') //Justification: Handling debug
   private List<Account> matchToAccounts(
     List<Account> validAccounts,
@@ -183,26 +237,52 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
     }
     return accsToCreate;
   }
+
+  /**
+   * The SObjectType that this matcher processes
+   * @return The SObjectType
+   */
   public SObjectType getSObjectType() {
     return Account.SObjectType;
   }
 
+  /**
+   * The request records identified as duplicates
+   * @return The duplicate records
+   */
   public List<Account> getDuplicateRecords() {
     return duplicateRecordIdToRecord.values();
   }
 
+  /**
+   * Setter for exisitng records to provide a match corpus of records
+   * in duplicate management and test scenarios
+   * @param existingRecords The records to set as existing records
+   */
   public void setExistingRecords(List<SObject> existingRecords) {
     this.existingAccounts = existingRecords;
   }
 
+  /**
+   * Returns the records prepared for creation by the matching process
+   * @return The records prepared for creation
+   */
   public List<SObject> getRecordsToCreate() {
     return this.accountsToCreate;
   }
 
+  /**
+   * Provides the resolution results (matches or terminal result request records)
+   * @return Resolution results organisaed by child record Id => resolution result
+   */
   public Map<String, ScvResolutionResult> getChildIdToResolutionResults() {
     return this.childIdToResolutionResults;
   }
 
+  /**
+   * Returns the source system this matcher has been created to use with
+   * @return The source system
+   */
   public ScvSourceSystem getSourceSystem() {
     return this.sourceSystem;
   }

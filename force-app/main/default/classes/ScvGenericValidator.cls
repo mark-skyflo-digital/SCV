@@ -1,3 +1,8 @@
+/**
+ * Provides generic validations for both Account and Contact objects
+ * @author Paul Bircham (SCV)
+ * @since v1.0
+ */
 public with sharing class ScvGenericValidator implements ScvRecordValidator {
   private SObjectType sObjectType;
   private SObjectField recordIdentifierField;
@@ -14,6 +19,13 @@ public with sharing class ScvGenericValidator implements ScvRecordValidator {
   @TestVisible
   private Set<SObjectField> fieldsToValidate = new Set<SObjectField>();
 
+  /**
+   *  Creates a generic validator
+   * @param sobjectType Specifc SObject type to handle
+   * @param recordIdentifierField Field used to identify this record (Name, Email, etc.)
+   * @param mandatoryFields Fields that must be present and populated on records
+   * @param fieldToErrorType Maps fields to their error type
+   */
   @SuppressWarnings(
     'PMD.ExcessiveParameterList'
   ) //Justification: Required to preserve generic structure supporting multiple SObjects
@@ -30,6 +42,12 @@ public with sharing class ScvGenericValidator implements ScvRecordValidator {
     this.fieldToErrorType = fieldToErrorType;
   }
 
+  /**
+   * Accepts un-validated records and validates them, stripping invalid records,
+   * creating resolution results for failed records
+   * @param recordsToValidate Unvalidated records to validate
+   * @return Valid records
+   */
   @SuppressWarnings('PMD.EmptyIfStmt,PMD.EmptyStatementBlock')
   public List<SObject> getValidRecords(List<SObject> recordsToValidate) {
     List<SObject> validRecords = new List<SObject>();
@@ -69,12 +87,36 @@ public with sharing class ScvGenericValidator implements ScvRecordValidator {
     return validRecords;
   }
 
+  /**
+   * The SObjectType that this selector processes
+   * @return The SObjectType
+   */
   public SObjectType getSObjectType() {
     return this.sObjectType;
   }
 
+  /**
+   * Gets the specified record identifier field as a string
+   * @return The specific field used to identify records
+   */
   public String getRecordIdentifierField() {
     return this.recordIdentifierField.toString();
+  }
+
+  /**
+   * Gets the resolution results
+   * @return The resolution results
+   */
+  public List<ScvResolutionResult> getResolutionResults() {
+    return this.childIdToResolutionResults.values();
+  }
+
+  /**
+   * Provides the resolution results (matches or terminal result request records)
+   * @return Resolution results organisaed by child record Id => resolution result
+   */
+  public Map<String, ScvResolutionResult> getChildIdToResolutionResults() {
+    return this.childIdToResolutionResults;
   }
 
   @TestVisible
@@ -89,13 +131,5 @@ public with sharing class ScvGenericValidator implements ScvRecordValidator {
       result = ScvRecordError.Type.REC_VAL_MULTI;
     }
     return result;
-  }
-
-  public List<ScvResolutionResult> getResolutionResults() {
-    return this.childIdToResolutionResults.values();
-  }
-
-  public Map<String, ScvResolutionResult> getChildIdToResolutionResults() {
-    return this.childIdToResolutionResults;
   }
 }

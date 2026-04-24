@@ -1,3 +1,8 @@
+/**
+ * SCV UID resolution services
+ * @author Paul Bircham (SCV)
+ * @since v1.0
+ */
 public with sharing class ScvUidResolutionService {
   ScvRecordValidator validator;
   ScvRecordMatcher matcher;
@@ -20,6 +25,12 @@ public with sharing class ScvUidResolutionService {
   private List<SObject> createdRecords;
   private String recordIdentifierField;
 
+  /**
+   * Creates a UID resolution service
+   * @param validator Validator appropriate to the request SObject type
+   * @param matcher Matcher appropriate to the request SObject type
+   * @param selector Selector appropriate to the request SObject type
+   */
   @SuppressWarnings('PMD.ExcessiveParameterList')
   public ScvUidResolutionService(
     ScvRecordValidator validator,
@@ -34,6 +45,11 @@ public with sharing class ScvUidResolutionService {
     this.sourceSystem = matcher.getSourceSystem();
   }
 
+  /**
+   * Creates cannical resolution results from canonical request records
+   * @param records Canonical request records
+   * @return Canonical UID resolution results
+   */
   public List<ScvResolutionResult> getResolvedUids(List<SObject> records) {
     //1. VALIDATION MODULE
     List<SObject> validRecords = validator.getValidRecords(records); // gets valid request records
@@ -88,6 +104,10 @@ public with sharing class ScvUidResolutionService {
     return this.childIdToResolutionResult.values();
   }
 
+  /**
+   * Provides the resolution results (matches or terminal result request records)
+   * @return Resolution results organisaed by child record Id => resolution result
+   */
   public Map<String, ScvResolutionResult> getChildIdToResolutionResult() {
     return this.childIdToResolutionResult;
   }
@@ -103,7 +123,6 @@ public with sharing class ScvUidResolutionService {
         d,
         this.recordIdentifierField
       );
-      String sourceId = recordIdentifierToSourceId.get(recordIdentifierValue);
       String sourceSystemId = recordIdentifierToSourceId.get(
         recordIdentifierValue
       );

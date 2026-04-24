@@ -1,6 +1,13 @@
+/**
+ * Creates and writes External_Id__c records for SCV match/no-match resolution results
+ * @author Paul Bircham (SCV)
+ * @since v1.0
+ */
 public with sharing class ScvExternalIdWriter {
   private List<ScvResolutionResult> resResults;
-  @TestVisible
+  /**
+   * The External Id records created for the resolution results
+   */
   public List<External_ID__c> externalIds {
     get {
       if (externalIds == null) {
@@ -13,6 +20,11 @@ public with sharing class ScvExternalIdWriter {
   private List<Database.UpsertResult> upsertResults;
   private ScvSourceSystem sourceSystem;
 
+  /**
+   * Creates a ext id writer
+   * @param sourceSystem The SCV source system for the current request
+   * @param resResults Resolution results
+   */
   public ScvExternalIdWriter(
     ScvSourceSystem sourceSystem,
     List<ScvResolutionResult> resResults
@@ -21,6 +33,14 @@ public with sharing class ScvExternalIdWriter {
     this.resResults = resResults;
   }
 
+  /**
+   * External Id processing to create and then insert Ext Id records
+   * for all non-error resolution results
+   * @param doUpsert Control to peform DML
+   */
+  @SuppressWarnings(
+    'PMD.AvoidBooleanMethodParameters'
+  ) //Justification: required
   public void processExternalIds(Boolean doUpsert) {
     this.externalIds = createExternalIds();
 
