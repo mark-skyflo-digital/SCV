@@ -6,6 +6,8 @@
     <externalId>true</externalId>
     <inlineHelpText>The SCV Unique Identifier (UID) for this entity across IUK systems</inlineHelpText>
     <label>SCV UID</label>
+    <populateExistingRows>true</populateExistingRows>
+    <startingNumber>1</startingNumber> 
     <trackHistory>false</trackHistory>
     <type>AutoNumber</type>
 </CustomField>
