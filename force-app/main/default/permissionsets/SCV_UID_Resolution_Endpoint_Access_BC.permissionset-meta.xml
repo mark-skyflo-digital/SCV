@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <classAccesses>
+        <apexClass>ScvOrganisationsV1Rest</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>ScvPersonsV1Rest</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <description>This permission set is intended for the SCV integration user and grants access to SCV UID endpoints for the BC (Business Connect) source system.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>SCV UID Resolution - Endpoint Access (BC)</label>
+    <license>Salesforce</license>
+</PermissionSet>
