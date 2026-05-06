@@ -206,7 +206,7 @@ public with sharing class ScvGenericValidatorTest {
     );
     Assert.areEqual(
       CONTACT_EMAIL1,
-      validContacts[0].Email__c,
+      validContacts[0].Email,
       'The valid record should have the correct email'
     );
   }
@@ -223,7 +223,7 @@ public with sharing class ScvGenericValidatorTest {
   @IsTest
   public static void itShouldGetRecordIdentifierField() {
     Assert.areEqual(
-      String.valueOf(Contact.Email__c),
+      String.valueOf(Contact.Email),
       getScvGenericValidator().getRecordIdentifierField(),
       'Correct Contact identifier field should be returned'
     );
@@ -234,7 +234,7 @@ public with sharing class ScvGenericValidatorTest {
     //GIVEN
     Set<SObjectField> expectedFields = new Set<SObjectField>{
       Contact.LastName,
-      Contact.Email__c
+      Contact.Email
     };
 
     //WHEN
@@ -253,7 +253,7 @@ public with sharing class ScvGenericValidatorTest {
     //GIVEN
     Set<SObjectField> standardFields = new Set<SObjectField>{
       Contact.LastName,
-      Contact.Email__c
+      Contact.Email
     };
     Set<SObjectField> additionalFields = new Set<SObjectField>{
       Contact.FirstName
@@ -281,9 +281,9 @@ public with sharing class ScvGenericValidatorTest {
     Contact con2 = new Contact(Id = CONTACT_ID2, LastName = CONTACT_NAME1);
     Set<String> expectedValidationFailures1 = new Set<String>{
       'LastName',
-      'Email__c'
+      'Email'
     };
-    Set<String> expectedValidationFailures2 = new Set<String>{ 'Email__c' };
+    Set<String> expectedValidationFailures2 = new Set<String>{ 'Email' };
 
     //WHEN
     ScvRecordValidator validator = getScvGenericValidator();
@@ -398,21 +398,21 @@ public with sharing class ScvGenericValidatorTest {
     Contact con3 = new Contact(
       Id = CONTACT_ID3,
       LastName = CONTACT_NAME1,
-      Email__c = CONTACT_EMAIL1
+      Email = CONTACT_EMAIL1
     );
     Contact con4 = new Contact(
       Id = CONTACT_ID4,
       LastName = CONTACT_NAME1,
       FirstName = 'Test',
-      Email__c = CONTACT_EMAIL1
+      Email = CONTACT_EMAIL1
     );
     Set<String> expectedValidationFailures1 = new Set<String>{
       'LastName',
-      'Email__c',
+      'Email',
       'FirstName'
     };
     Set<String> expectedValidationFailures2 = new Set<String>{
-      'Email__c',
+      'Email',
       'FirstName'
     };
     Set<String> expectedValidationFailures3 = new Set<String>{ 'FirstName' };
@@ -581,10 +581,10 @@ public with sharing class ScvGenericValidatorTest {
   private static ScvGenericValidator getScvGenericValidator() {
     return new ScvGenericValidator(
       Contact.SObjectType,
-      Contact.Email__c,
-      new Set<SObjectField>{ Contact.LastName, Contact.Email__c },
+      Contact.Email,
+      new Set<SObjectField>{ Contact.LastName, Contact.Email },
       new Map<SObjectField, ScvRecordError.Type>{
-        Contact.Email__c => ScvRecordError.Type.NO_CON_EMAIL,
+        Contact.Email => ScvRecordError.Type.NO_CON_EMAIL,
         Contact.LastName => ScvRecordError.Type.NO_CON_NAME
       }
     );
@@ -595,15 +595,15 @@ public with sharing class ScvGenericValidatorTest {
   ) {
     Set<SObjectField> allFields = new Set<SObjectField>{
       Contact.LastName,
-      Contact.Email__c
+      Contact.Email
     };
     allFields.addAll(fieldsToValidate);
     return new ScvGenericValidator(
       Contact.SObjectType,
-      Contact.Email__c,
+      Contact.Email,
       allFields,
       new Map<SObjectField, ScvRecordError.Type>{
-        Contact.Email__c => ScvRecordError.Type.NO_CON_EMAIL,
+        Contact.Email => ScvRecordError.Type.NO_CON_EMAIL,
         Contact.LastName => ScvRecordError.Type.NO_CON_NAME
       }
     );

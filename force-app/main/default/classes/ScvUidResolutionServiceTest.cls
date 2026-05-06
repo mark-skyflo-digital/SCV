@@ -1176,10 +1176,10 @@ public with sharing class ScvUidResolutionServiceTest {
   private static ScvRecordValidator getScvRecordValidatorContact() {
     return new ScvGenericValidator(
       Contact.SObjectType,
-      Contact.Email__c,
-      new Set<SObjectField>{ Contact.LastName, Contact.Email__c },
+      Contact.Email,
+      new Set<SObjectField>{ Contact.LastName, Contact.Email },
       new Map<SObjectField, ScvRecordError.Type>{
-        Contact.Email__c => ScvRecordError.Type.NO_CON_EMAIL,
+        Contact.Email => ScvRecordError.Type.NO_CON_EMAIL,
         Contact.LastName => ScvRecordError.Type.NO_CON_NAME
       }
     );

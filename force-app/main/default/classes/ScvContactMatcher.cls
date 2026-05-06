@@ -110,11 +110,11 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
       //normalise email case
       c.Email = c.Email?.toLowerCase();
       c.Email__c = c.Email__c?.toLowerCase();
-      if (emailToSourceId.containsKey(c.Email__c)) {
+      if (emailToSourceId.containsKey(c.Email)) {
         //Duplicate email handling
         duplicateRecordIdToRecord.put(c.ContactSource__c, c);
       } else {
-        this.emailToSourceId.put(c.Email__c, c.ContactSource__c);
+        this.emailToSourceId.put(c.Email, c.ContactSource__c);
         preprocessedRecords.add(c);
       }
     }
@@ -126,9 +126,9 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
     //ORDER BY CreatedDate ASC confirmed by SCV-143
     return this.existingContacts ??
       [
-        SELECT Id, LastName, Email__c, SCV_UID__c
+        SELECT Id, LastName, Email, SCV_UID__c
         FROM Contact
-        WHERE SCV_UID__c != NULL AND Email__c IN :emailsToSearch
+        WHERE SCV_UID__c != NULL AND Email IN :emailsToSearch
         WITH USER_MODE
         ORDER BY CreatedDate ASC
       ];
@@ -137,17 +137,13 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
   @TestVisible
   private void populateLinkages(List<Contact> retrievedRecords) {
     for (Contact c : retrievedRecords) {
-      if (
-        c.Email__c != null &&
-        c.Email__c != '' &&
-        emailToUid.containsKey(c.Email__c)
-      ) {
-        continue; //duplicate Contact.Email__c in retrieved records
+      if (c.Email != null && c.Email != '' && emailToUid.containsKey(c.Email)) {
+        continue; //duplicate Contact.Email in retrieved records
       } else if (c.SCV_UID__c == null || c.SCV_UID__c == '') {
-        continue;
+        continue; // SCV_UID__c field not retrieved
       }
-      emailToUid.put(c.Email__c, c.SCV_UID__c);
-      emailToMasterCrmId.put(c.Email__c, c.Id);
+      emailToUid.put(c.Email, c.SCV_UID__c);
+      emailToMasterCrmId.put(c.Email, c.Id);
     }
   }
 
@@ -162,11 +158,7 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
     Map<String, String> parentUidToParentId = getParentAccountUidToAccountId();
     List<Contact> recordsToCreate = new List<Contact>();
     for (Contact c : validRecords) {
-      if (
-        c.Email__c != null &&
-        c.Email__c != '' &&
-        emailToUid.containsKey(c.Email__c)
-      ) {
+      if (c.Email != null && c.Email != '' && emailToUid.containsKey(c.Email)) {
         //EMAIL MATCH
         System.debug(LoggingLevel.INFO, 'SCV MATCH: Email');
         if (duplicateRecordIdToRecord.containsKey(c.ContactSource__c)) {
@@ -174,8 +166,8 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
         }
         ScvResolutionResult result = new ScvResolutionResult(
           c.ContactSource__c, // source system record id
-          emailToUid.get(c.Email__c), // UID
-          emailToMasterCrmId.get(c.Email__c), // masterCrmId
+          emailToUid.get(c.Email), // UID
+          emailToMasterCrmId.get(c.Email), // masterCrmId
           new List<ScvRecordError>()
         );
         childIdToResolutionResults.put(c.ContactSource__c, result);

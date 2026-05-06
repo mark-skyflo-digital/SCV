@@ -321,8 +321,8 @@ public with sharing class ScvContactsV2RestTest {
     );
     Assert.areEqual(
       CONTACT_EMAIL1,
-      recs[0].Email__c,
-      'Email__c should be parsed and mapped'
+      recs[0].Email,
+      'Email should be parsed and mapped'
     );
     Assert.areEqual(
       CONTACT_FIRSTNAME1,
@@ -349,8 +349,8 @@ public with sharing class ScvContactsV2RestTest {
     );
     Assert.areEqual(
       CONTACT_EMAIL2,
-      recs[1].Email__c,
-      'Email__c should be parsed and mapped'
+      recs[1].Email,
+      'Email should be parsed and mapped'
     );
     Assert.areEqual(
       CONTACT_FIRSTNAME2,
@@ -367,10 +367,7 @@ public with sharing class ScvContactsV2RestTest {
     Assert.areEqual(CONTACT_ID3, recs[2].Id, 'Id should be parsed and mapped');
     Assert.isNull(recs[2].LastName, 'Name should be parsed and mapped as null');
     Assert.isNull(recs[2].Email, 'Email should be parsed and mapped as null');
-    Assert.isNull(
-      recs[2].Email__c,
-      'Email__c should be parsed and mapped as null'
-    );
+    Assert.isNull(recs[2].Email, 'Email should be parsed and mapped as null');
     Assert.isNull(
       recs[2].FirstName,
       'FirstName should be parsed and mapped as null'
