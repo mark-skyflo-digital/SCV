@@ -747,9 +747,9 @@ public with sharing class ScvContactMatcherTest {
   public static void itShouldGetExistingRecordsWithCorrectOrdering() {
     //GIVEN
     User testUser = ScvTestUtils.getTestUserWithScvIntegrationPerms();
-
     Account acc1 = new Account(Name = 'Test Account');
     insert acc1;
+
     Contact con1 = new Contact(
       AccountId = acc1.Id,
       LastName = CONTACT_NAME1,
@@ -770,10 +770,18 @@ public with sharing class ScvContactMatcherTest {
       LastName = CONTACT_NAME4,
       Email = CONTACT_EMAIL4
     );
-    insert con2; //oldest record
-    insert con3; //non-retrieved record
-    insert con4;
-    insert con1; //newest record
+    insert new List<Contact>{ con1, con2, con3, con4 };
+
+    DateTime con1CreatedDate = DateTime.now(); //newest record
+    DateTime con2CreatedDate = DateTime.now().addDays(-15); //oldest record
+    DateTime con3CreatedDate = DateTime.now().addDays(-10);
+    DateTime con4CreatedDate = DateTime.now().addDays(-5);
+
+    Test.setCreatedDate(con1.Id, con1CreatedDate);
+    Test.setCreatedDate(con2.Id, con2CreatedDate);
+    Test.setCreatedDate(con3.Id, con3CreatedDate);
+    Test.setCreatedDate(con4.Id, con4CreatedDate);
+
     Assert.areEqual(
       4,
       [SELECT Id FROM Contact].size(),

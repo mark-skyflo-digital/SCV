@@ -99,10 +99,17 @@ public with sharing class ScvAccountMatcherTest {
     Account acc3 = new Account(Name = ACC_NAME3); //non-retrieved record
     Account acc4 = new Account(Name = ACC_NAME4);
 
-    insert acc2; //oldest record
-    insert acc3; //non-retrieved record
-    insert acc4;
-    insert acc1; //newest record
+    insert new List<Account>{ acc2, acc3, acc4, acc1 };
+
+    DateTime acc1CreatedDate = DateTime.now(); //newest record
+    DateTime acc2CreatedDate = DateTime.now().addDays(-15); //oldest record
+    DateTime acc3CreatedDate = DateTime.now().addDays(-10);
+    DateTime acc4CreatedDate = DateTime.now().addDays(-5);
+
+    Test.setCreatedDate(acc1.Id, acc1CreatedDate);
+    Test.setCreatedDate(acc2.Id, acc2CreatedDate);
+    Test.setCreatedDate(acc3.Id, acc3CreatedDate);
+    Test.setCreatedDate(acc4.Id, acc4CreatedDate);
 
     //WHEN - getExistingAccounts is called
     List<Account> existingAccounts;
