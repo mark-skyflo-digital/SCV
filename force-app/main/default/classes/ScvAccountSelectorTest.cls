@@ -24,6 +24,7 @@ public with sharing class ScvAccountSelectorTest {
   @IsTest
   public static void itShouldGetCreatedAccounts() {
     //GIVEN
+    User testUser = ScvTestUtils.getTestUserWithScvIntegrationPerms();
     Account acc1 = new Account(Name = ACC_NAME1);
     Account acc2 = new Account(Name = ACC_NAME2);
     Account acc3 = new Account(Name = ACC_NAME3);
@@ -31,13 +32,48 @@ public with sharing class ScvAccountSelectorTest {
     insert new List<Account>{ acc1, acc2, acc3 };
 
     //WHEN
-    ScvAccountSelector selector = getSelector();
-    Set<Id> createdRecordIds = new Set<Id>{ acc2.Id };
+    Set<Id> createdRecordIds;
+    List<Account> accounts;
+    System.runAs(testUser) {
+      ScvAccountSelector selector = getSelector();
+      createdRecordIds = new Set<Id>{ acc2.Id };
+      accounts = getSelector().getCreatedRecords(createdRecordIds);
+    }
 
     //THEN
-    List<Account> accounts = getSelector().getCreatedRecords(createdRecordIds);
     Assert.areEqual(1, accounts.size(), 'Only 1 account should be returned');
     Assert.areEqual(acc2.Id, accounts[0].Id, 'Account 2 should be returned');
+  }
+
+  @IsTest
+  public static void itShouldGetCreatedAccountsStandardUser() {
+    //GIVEN
+    User testUser = ScvTestUtils.getTestUserWithNoPerms();
+    Account acc1 = new Account(Name = ACC_NAME1);
+    Account acc2 = new Account(Name = ACC_NAME2);
+    Account acc3 = new Account(Name = ACC_NAME3);
+
+    insert new List<Account>{ acc1, acc2, acc3 };
+
+    //WHEN
+    Exception receivedException;
+    Set<Id> createdRecordIds;
+    List<Account> accounts;
+    try {
+      System.runAs(testUser) {
+        ScvAccountSelector selector = getSelector();
+        createdRecordIds = new Set<Id>{ acc2.Id };
+        accounts = getSelector().getCreatedRecords(createdRecordIds);
+      }
+    } catch (Exception e) {
+      receivedException = e;
+    }
+
+    //THEN
+    Assert.isNotNull(
+      receivedException,
+      'An access exception is expected for standard users with no SCV perms'
+    );
   }
 
   @IsTest

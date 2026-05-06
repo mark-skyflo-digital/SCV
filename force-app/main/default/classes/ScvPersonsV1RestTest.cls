@@ -570,7 +570,9 @@ public with sharing class ScvPersonsV1RestTest {
 
   @IsTest
   public static void itShouldDoPost() {
-    //GIVEN - a request
+    //GIVEN
+    User testUser = getTestUserWithScvIntegrationPerms();
+    //- a request
     RestRequest req = new RestRequest();
     req.requestBody = Blob.valueOf(RAW_REQUEST1);
     req.httpMethod = 'POST';
@@ -582,16 +584,21 @@ public with sharing class ScvPersonsV1RestTest {
     RestContext.response = res;
 
     //WHEN - the endpoint is called
-    Test.startTest();
-    ScvPersonsV1Rest.doPost();
-    String result = res.responseBody.toString();
-    Test.stopTest();
+    String result;
+    List<ScvCommonRest.ResponseDto> responseDtos;
+    System.runAs(testUser) {
+      Test.startTest();
+      ScvPersonsV1Rest.doPost();
+      result = res.responseBody.toString();
+      Test.stopTest();
 
-    //THEN
-    List<ScvCommonRest.ResponseDto> responseDtos = (List<ScvCommonRest.ResponseDto>) JSON.deserialize(
-      result,
-      List<ScvCommonRest.ResponseDto>.class
-    );
+      //THEN
+      responseDtos = (List<ScvCommonRest.ResponseDto>) JSON.deserialize(
+        result,
+        List<ScvCommonRest.ResponseDto>.class
+      );
+    }
+
     Assert.areEqual(4, responseDtos.size(), '4 results should be returned');
     Assert.isTrue(
       res.headers.containsKey('Content-Type'),
@@ -602,5 +609,114 @@ public with sharing class ScvPersonsV1RestTest {
       res.headers.get('Content-Type'),
       'Content-Type should be application/json'
     );
+  }
+
+  @IsTest
+  public static void itShouldDoPostNoPerms() {
+    //GIVEN
+    User testUser = getTestUserWithNoPerms();
+    Exception expectedException;
+    //- a request
+    RestRequest req = new RestRequest();
+    req.requestBody = Blob.valueOf(RAW_REQUEST1);
+    req.httpMethod = 'POST';
+    req.requestURI = '/services/apexrest/v1/bc/scv-persons';
+
+    RestResponse res = new RestResponse();
+
+    RestContext.request = req;
+    RestContext.response = res;
+
+    //WHEN - the endpoint is called
+    String result;
+    List<ScvCommonRest.ResponseDto> responseDtos;
+    try {
+      System.runAs(testUser) {
+        Test.startTest();
+        ScvPersonsV1Rest.doPost();
+        result = res.responseBody.toString();
+        Test.stopTest();
+
+        //THEN
+        responseDtos = (List<ScvCommonRest.ResponseDto>) JSON.deserialize(
+          result,
+          List<ScvCommonRest.ResponseDto>.class
+        );
+      }
+    } catch (Exception e) {
+      expectedException = e;
+    }
+    Assert.isNotNull(
+      expectedException,
+      'A running user with no SCV perms should encounter an exception when running the service'
+    );
+  }
+
+  //Utils
+  // because ScvTestUtils uses Test.start/stop, these altered methods must be used
+  private static User getTestUserWithScvIntegrationPerms() {
+    Profile p = [
+      SELECT Id
+      FROM Profile
+      WHERE Name = :ScvTestUtils.INTEGRATION_USER_PROFILE_NAME
+      LIMIT 1
+    ];
+    UserRole r = [
+      SELECT Id
+      FROM UserRole
+      WHERE Name = :ScvTestUtils.INTEGRATION_USER_ROLE_NAME
+      LIMIT 1
+    ];
+    User testUser = new User(
+      Username = ScvTestUtils.integrationUserUsername,
+      ProfileId = p.Id,
+      UserRoleId = r.Id,
+      LastName = 'Test User',
+      IsActive = true,
+      Email = 'scv.integration@test.com',
+      Alias = 'scvint',
+      TimeZoneSidKey = 'Europe/London',
+      LocaleSidKey = 'en_GB',
+      EmailEncodingKey = 'UTF-8',
+      LanguageLocaleKey = 'en_US'
+    );
+    insert testUser;
+    PermissionSet ps1 = [
+      SELECT Id
+      FROM PermissionSet
+      WHERE Name = :ScvTestUtils.INTEGRATION_USER_PERM_FIELDS_NAME
+    ];
+    PermissionSet ps2 = [
+      SELECT Id
+      FROM PermissionSet
+      WHERE Name = :ScvTestUtils.INTEGRATION_USER_PERM_BG_ENDPOINT_NAME
+      LIMIT 1
+    ];
+    ScvTestUtils.assignPsToUser(testUser.Id, ps1.Id);
+    ScvTestUtils.assignPsToUser(testUser.Id, ps2.Id);
+    return testUser;
+  }
+
+  private static User getTestUserWithNoPerms() {
+    Profile p = [
+      SELECT Id
+      FROM Profile
+      WHERE Name = :ScvTestUtils.STANDARD_USER_PROFILE_NAME
+      LIMIT 1
+    ];
+    User testUser = new User(
+      Username = ScvTestUtils.standardUserUsername,
+      ProfileId = p.Id,
+      LastName = 'Test User',
+      IsActive = true,
+      Email = 'scv.standard@test.com',
+      Alias = 'scvstd',
+      TimeZoneSidKey = 'Europe/London',
+      LocaleSidKey = 'en_GB',
+      EmailEncodingKey = 'UTF-8',
+      LanguageLocaleKey = 'en_US'
+    );
+    insert testUser;
+    return testUser;
   }
 }

@@ -217,6 +217,7 @@ public with sharing class ScvAccountMatcherTest {
   @IsTest
   public static void itShouldReturnNoMatchOnName() {
     //GIVEN
+    User testUser = ScvTestUtils.getTestUserWithScvIntegrationPerms();
     Account acc1 = new Account(
       Id = ACC_ID1,
       Name = ACC_NAME1,
@@ -225,10 +226,13 @@ public with sharing class ScvAccountMatcherTest {
 
     //WHEN
     ScvAccountMatcher matcher = getAccountMatcher();
-    matcher.processRecords(new List<Account>{ acc1 });
-    List<Account> accsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> results = matcher.getChildIdToResolutionResults()
-      .values();
+    List<Account> accsToCreate;
+    List<ScvResolutionResult> results;
+    System.runAs(testUser) {
+      matcher.processRecords(new List<Account>{ acc1 });
+      accsToCreate = matcher.getRecordsToCreate();
+      results = matcher.getChildIdToResolutionResults().values();
+    }
 
     //THEN
     //Check accounts to create
@@ -250,10 +254,42 @@ public with sharing class ScvAccountMatcherTest {
       'No matches at this step of processing, so no resolution results are expected'
     );
   }
+  @IsTest
+  public static void itShouldReturnNoMatchOnNameNoPerms() {
+    //GIVEN
+    User testUser = ScvTestUtils.getTestUserWithNoPerms();
+    Account acc1 = new Account(
+      Id = ACC_ID1,
+      Name = ACC_NAME1,
+      AccountSource__c = ACC_ID1
+    );
+
+    //WHEN
+    ScvAccountMatcher matcher = getAccountMatcher();
+    List<ScvResolutionResult> results;
+    List<Account> accsToCreate;
+    Exception expectedException;
+    try {
+      System.runAs(testUser) {
+        matcher.processRecords(new List<Account>{ acc1 });
+        accsToCreate = matcher.getRecordsToCreate();
+        results = matcher.getChildIdToResolutionResults().values();
+      }
+    } catch (Exception e) {
+      expectedException = e;
+    }
+
+    //THEN
+    Assert.isNotNull(
+      expectedException,
+      'A user with no SCV perms should cause an exception to be thrown'
+    );
+  }
 
   @IsTest
   public static void itShouldReturnNoMatchOnAccountNumber() {
     //GIVEN
+    User testUser = ScvTestUtils.getTestUserWithScvIntegrationPerms();
     Account acc1 = new Account(
       Id = ACC_ID1,
       Name = ACC_NAME1,
@@ -263,10 +299,13 @@ public with sharing class ScvAccountMatcherTest {
 
     //WHEN
     ScvAccountMatcher matcher = getAccountMatcher();
-    matcher.processRecords(new List<Account>{ acc1 });
-    List<Account> accsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> results = matcher.getChildIdToResolutionResults()
-      .values();
+    List<Account> accsToCreate;
+    List<ScvResolutionResult> results;
+    System.runAs(testUser) {
+      matcher.processRecords(new List<Account>{ acc1 });
+      accsToCreate = matcher.getRecordsToCreate();
+      results = matcher.getChildIdToResolutionResults().values();
+    }
 
     //THEN
     //Check accounts to create
@@ -1120,6 +1159,7 @@ public with sharing class ScvAccountMatcherTest {
   @IsTest
   public static void itShouldPreserveAccountNameCase() {
     //GIVEN - a service account
+    User testUser = ScvTestUtils.getTestUserWithScvIntegrationPerms();
     Account serviceAccount = new Account(
       Id = ACC_ID2,
       Name = ACC_NAME_CASE_HYBRID,
@@ -1128,10 +1168,13 @@ public with sharing class ScvAccountMatcherTest {
 
     //WHEN - an account is sent to the service
     ScvAccountMatcher matcher = getAccountMatcher();
-    matcher.processRecords(new List<Account>{ serviceAccount });
-    List<Account> accountsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> resolutionResults = matcher.getChildIdToResolutionResults()
-      .values();
+    List<Account> accountsToCreate;
+    List<ScvResolutionResult> resolutionResults;
+    System.runAs(testUser) {
+      matcher.processRecords(new List<Account>{ serviceAccount });
+      accountsToCreate = matcher.getRecordsToCreate();
+      resolutionResults = matcher.getChildIdToResolutionResults().values();
+    }
 
     //THEN - the account is matched
     Assert.areEqual(1, accountsToCreate.size(), '1 account should be created');
@@ -1537,6 +1580,8 @@ public with sharing class ScvAccountMatcherTest {
   @IsTest
   public static void itShouldCreateAccountsThatCanBeInsertedIntegration() {
     //GIVEN
+    User testUser = ScvTestUtils.getTestUserWithScvIntegrationPerms();
+
     /// a service account that doesn't match to db
     Account acc1 = new Account(
       Id = ACC_ID1,
@@ -1546,9 +1591,12 @@ public with sharing class ScvAccountMatcherTest {
 
     //WHEN
     ScvAccountMatcher matcher = getAccountMatcher();
-    matcher.processRecords(new List<Account>{ acc1 });
-    List<ScvResolutionResult> resolutionResults = matcher.getChildIdToResolutionResults()
-      .values();
+    List<ScvResolutionResult> resolutionResults;
+    System.runAs(testUser) {
+      matcher.processRecords(new List<Account>{ acc1 });
+      resolutionResults = matcher.getChildIdToResolutionResults().values();
+    }
+
     Assert.areEqual(
       0,
       resolutionResults.size(),

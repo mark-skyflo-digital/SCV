@@ -29,6 +29,7 @@ public with sharing class ScvContactSelectorTest {
   @IsTest
   public static void itShouldGetCreatedContacts() {
     //GIVEN
+    User testUser = ScvTestUtils.getTestUserWithScvIntegrationPerms();
     Account acc = new Account(Name = 'Test Account');
     insert acc;
     Contact con1 = new Contact(
@@ -45,10 +46,11 @@ public with sharing class ScvContactSelectorTest {
     insert contacts;
 
     //WHEN
-    ScvContactSelector selector = getSelector();
-    List<Contact> createdContacts = selector.getCreatedRecords(
-      new Set<Id>{ con1.Id }
-    );
+    List<Contact> createdContacts;
+    System.runAs(testUser) {
+      ScvContactSelector selector = getSelector();
+      createdContacts = selector.getCreatedRecords(new Set<Id>{ con1.Id });
+    }
 
     //THEN
     System.Assert.areEqual(1, createdContacts.size());

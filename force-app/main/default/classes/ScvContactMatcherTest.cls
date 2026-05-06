@@ -83,7 +83,7 @@ public with sharing class ScvContactMatcherTest {
   @IsTest
   public static void itShouldMatchToContact() {
     //GIVEN
-
+    User testUser = ScvTestUtils.getTestUserWithScvIntegrationPerms();
     Contact con1 = (Contact) JSON.deserialize(MOCK_CONTACT_STR1, Contact.class);
     Contact con1a = new Contact(
       Id = CONTACT_ID2,
@@ -94,11 +94,14 @@ public with sharing class ScvContactMatcherTest {
 
     //WHEN
     ScvContactMatcher matcher = getContactMatcher();
-    matcher.setExistingRecords(new List<Contact>{ con1 });
-    matcher.processRecords(new List<Contact>{ con1a });
-    List<Contact> contactsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> results = matcher.getChildIdToResolutionResults()
-      .values();
+    List<Contact> contactsToCreate;
+    List<ScvResolutionResult> results;
+    System.runAs(testUser) {
+      matcher.setExistingRecords(new List<Contact>{ con1 });
+      matcher.processRecords(new List<Contact>{ con1a });
+      contactsToCreate = matcher.getRecordsToCreate();
+      results = matcher.getChildIdToResolutionResults().values();
+    }
 
     //THEN
     Assert.areEqual(
@@ -121,6 +124,41 @@ public with sharing class ScvContactMatcherTest {
       0,
       results[0].recordErrors.size(),
       'No record errors should be returned'
+    );
+  }
+
+  @IsTest
+  public static void itShouldMatchToContactNoPerms() {
+    //GIVEN
+    User testUser = ScvTestUtils.getTestUserWithNoPerms();
+    Contact con1 = (Contact) JSON.deserialize(MOCK_CONTACT_STR1, Contact.class);
+    Contact con1a = new Contact(
+      Id = CONTACT_ID2,
+      ContactSource__c = CONTACT_ID2,
+      LastName = CONTACT_NAME2,
+      Email__c = CONTACT_EMAIL1
+    );
+
+    //WHEN
+    ScvContactMatcher matcher = getContactMatcher();
+    List<Contact> contactsToCreate;
+    List<ScvResolutionResult> results;
+    Exception expectedException;
+    try {
+      System.runAs(testUser) {
+        matcher.setExistingRecords(new List<Contact>{ con1 });
+        matcher.processRecords(new List<Contact>{ con1a });
+        contactsToCreate = matcher.getRecordsToCreate();
+        results = matcher.getChildIdToResolutionResults().values();
+      }
+    } catch (Exception e) {
+      expectedException = e;
+    }
+
+    //THEN
+    Assert.isNotNull(
+      expectedException,
+      'A user with no SCV perms should encounter an exception when running the service'
     );
   }
 
@@ -177,6 +215,8 @@ public with sharing class ScvContactMatcherTest {
   @IsTest
   public static void itShouldMatchToMultipleContacts() {
     //GIVEN
+    User testUser = ScvTestUtils.getTestUserWithScvIntegrationPerms();
+
     // mock db records
     Account parentAccount = (Account) JSON.deserialize(
       MOCK_ACCOUNT_STR,
@@ -236,11 +276,14 @@ public with sharing class ScvContactMatcherTest {
 
     //WHEN
     ScvContactMatcher matcher = getContactMatcher();
-    matcher.setExistingRecords(dbContacts);
-    matcher.processRecords(sourceContacts);
-    List<Contact> contactsToCreate = matcher.getRecordsToCreate();
-    List<ScvResolutionResult> results = matcher.getChildIdToResolutionResults()
-      .values();
+    List<Contact> contactsToCreate;
+    List<ScvResolutionResult> results;
+    System.runAs(testUser) {
+      matcher.setExistingRecords(dbContacts);
+      matcher.processRecords(sourceContacts);
+      contactsToCreate = matcher.getRecordsToCreate();
+      results = matcher.getChildIdToResolutionResults().values();
+    }
 
     //THEN
     Map<Id, ScvResolutionResult> sourceIdToResolutionResult = new Map<Id, ScvResolutionResult>();
@@ -637,6 +680,8 @@ public with sharing class ScvContactMatcherTest {
   @IsTest
   public static void itShouldGetExistingRecords() {
     //GIVEN
+    User testUser = ScvTestUtils.getTestUserWithScvIntegrationPerms();
+
     Account acc1 = new Account(Name = 'Test Account');
     insert acc1;
     Contact con1 = new Contact(
@@ -667,9 +712,12 @@ public with sharing class ScvContactMatcherTest {
 
     //WHEN
     ScvContactMatcher matcher = getContactMatcher();
-    Map<Id, Contact> retrievedRecords = new Map<Id, Contact>(
-      matcher.getExistingRecords(emailsToSearch)
-    );
+    Map<Id, Contact> retrievedRecords;
+    System.runAs(testUser) {
+      retrievedRecords = new Map<Id, Contact>(
+        matcher.getExistingRecords(emailsToSearch)
+      );
+    }
 
     //THEN
     Assert.areEqual(
@@ -909,6 +957,7 @@ public with sharing class ScvContactMatcherTest {
   @IsTest
   public static void itShouldGetRecordIdentifierToSourceId() {
     //GIVEN
+    User testUser = ScvTestUtils.getTestUserWithScvIntegrationPerms();
     Account acc1 = (Account) JSON.deserialize(MOCK_ACCOUNT_STR, Account.class);
     Contact con2 = new Contact(
       Id = CONTACT_ID2,
@@ -920,13 +969,16 @@ public with sharing class ScvContactMatcherTest {
     );
 
     //WHEN
-
-    ScvContactMatcher matcher = getContactMatcher(
-      new Map<String, String>{ CONTACT_ID2 => acc1.SCV_UID__c }
-    );
-    matcher.parentAccounts = new List<Account>{ acc1 };
-    matcher.processRecords(new List<Contact>{ con2 });
-    Map<String, Id> recordIdentifierToSourceId = matcher.getRecordIdentifierToSourceId();
+    ScvContactMatcher matcher;
+    Map<String, Id> recordIdentifierToSourceId;
+    System.runAs(testUser) {
+      matcher = getContactMatcher(
+        new Map<String, String>{ CONTACT_ID2 => acc1.SCV_UID__c }
+      );
+      matcher.parentAccounts = new List<Account>{ acc1 };
+      matcher.processRecords(new List<Contact>{ con2 });
+      recordIdentifierToSourceId = matcher.getRecordIdentifierToSourceId();
+    }
 
     //THEN
     Assert.isTrue(
@@ -943,6 +995,7 @@ public with sharing class ScvContactMatcherTest {
   @IsTest
   public static void itShouldHandleDuplicatesWithParentAccountResolutionFailures() {
     //GIVEN
+    User testUser = ScvTestUtils.getTestUserWithScvIntegrationPerms();
     Account acc1 = (Account) JSON.deserialize(MOCK_ACCOUNT_STR, Account.class);
     Contact con2 = new Contact(
       Id = CONTACT_ID2,
@@ -954,13 +1007,14 @@ public with sharing class ScvContactMatcherTest {
     );
 
     //WHEN
-
-    ScvContactMatcher matcher = getContactMatcher(
-      new Map<String, String>{ CONTACT_ID2 => acc1.SCV_UID__c }
-    );
-    matcher.processRecords(new List<Contact>{ con2 });
-    List<ScvResolutionResult> results = matcher.getChildIdToResolutionResults()
-      .values();
+    List<ScvResolutionResult> results;
+    System.runAs(testUser) {
+      ScvContactMatcher matcher = getContactMatcher(
+        new Map<String, String>{ CONTACT_ID2 => acc1.SCV_UID__c }
+      );
+      matcher.processRecords(new List<Contact>{ con2 });
+      results = matcher.getChildIdToResolutionResults().values();
+    }
 
     //THEN
     Assert.areEqual(1, results.size(), 'Expected 1 resolution results');
@@ -969,6 +1023,8 @@ public with sharing class ScvContactMatcherTest {
   @IsTest
   public static void itShouldHandleDuplicatesNotResolvingToParentAccounts() {
     //GIVEN
+    User testUser = ScvTestUtils.getTestUserWithScvIntegrationPerms();
+
     Contact con1 = new Contact(
       Id = CONTACT_ID1,
       ContactSource__c = CONTACT_ID1,
@@ -985,26 +1041,28 @@ public with sharing class ScvContactMatcherTest {
     Map<String, String> sourceRecordIdToParentUid = new Map<String, String>();
 
     //WHEN
-    ScvContactMatcher matcher = getContactMatcher(sourceRecordIdToParentUid);
-    matcher.processRecords(new List<Contact>{ con1, con2 });
-
-    //simulate re-run for duplicate
-    List<SObject> duplicateRecords = matcher.getDuplicateRecords();
-    Assert.areEqual(
-      1,
-      duplicateRecords.size(),
-      '1 duplicate record is expected'
-    );
-    List<SObject> createdRecords = matcher.getRecordsToCreate();
-    Assert.areEqual(
-      0,
-      createdRecords.size(),
-      '0 records to create are expected'
-    );
-    matcher.setExistingRecords(createdRecords);
-    matcher.processRecords(duplicateRecords);
-    List<ScvResolutionResult> resResults = matcher.getChildIdToResolutionResults()
-      .values();
+    ScvContactMatcher matcher;
+    List<ScvResolutionResult> resResults;
+    System.runAs(testUser) {
+      matcher = getContactMatcher(sourceRecordIdToParentUid);
+      matcher.processRecords(new List<Contact>{ con1, con2 });
+      //simulate re-run for duplicate
+      List<SObject> duplicateRecords = matcher.getDuplicateRecords();
+      Assert.areEqual(
+        1,
+        duplicateRecords.size(),
+        '1 duplicate record is expected'
+      );
+      List<SObject> createdRecords = matcher.getRecordsToCreate();
+      Assert.areEqual(
+        0,
+        createdRecords.size(),
+        '0 records to create are expected'
+      );
+      matcher.setExistingRecords(createdRecords);
+      matcher.processRecords(duplicateRecords);
+      resResults = matcher.getChildIdToResolutionResults().values();
+    }
 
     //THEN
     ScvResolutionResult result1;
@@ -1041,44 +1099,48 @@ public with sharing class ScvContactMatcherTest {
   @IsTest
   public static void itShouldCreateContactsThatCanBeInsertedIntegration() {
     //GIVEN
+    User testUser = ScvTestUtils.getTestUserWithScvIntegrationPerms();
     ///a db Account
     Account parentAccount = new Account(Name = ACC_NAME1);
     insert parentAccount;
-    parentAccount = [
-      SELECT Id, SCV_UID__c
-      FROM Account
-      WHERE Id = :parentAccount.Id
-    ];
+    List<Contact> contactsToCreate;
+    System.runAs(testUser) {
+      parentAccount = [
+        SELECT Id, SCV_UID__c
+        FROM Account
+        WHERE Id = :parentAccount.Id
+      ];
 
-    /// a service contact that doesn't match to db
-    Contact con1 = new Contact(
-      Id = CONTACT_ID1,
-      ContactSource__c = CONTACT_ID1,
-      LastName = CONTACT_NAME1,
-      Email = CONTACT_EMAIL1,
-      Email__c = CONTACT_EMAIL1
-    );
+      /// a service contact that doesn't match to db
+      Contact con1 = new Contact(
+        Id = CONTACT_ID1,
+        ContactSource__c = CONTACT_ID1,
+        LastName = CONTACT_NAME1,
+        Email = CONTACT_EMAIL1,
+        Email__c = CONTACT_EMAIL1
+      );
 
-    Map<String, String> sourceRecordIdToParentUid = new Map<String, String>{
-      CONTACT_ID1 => parentAccount.SCV_UID__c
-    };
+      Map<String, String> sourceRecordIdToParentUid = new Map<String, String>{
+        CONTACT_ID1 => parentAccount.SCV_UID__c
+      };
 
-    //WHEN
-    ScvContactMatcher matcher = getContactMatcher(sourceRecordIdToParentUid);
-    matcher.processRecords(new List<Contact>{ con1 });
-    List<ScvResolutionResult> resolutionResults = matcher.getChildIdToResolutionResults()
-      .values();
-    Assert.areEqual(
-      0,
-      resolutionResults.size(),
-      'No resolution results are expected'
-    );
-    List<Contact> contactsToCreate = matcher.getRecordsToCreate();
-    Assert.areEqual(
-      1,
-      contactsToCreate.size(),
-      '1 contact to create is expected'
-    );
+      //WHEN
+      ScvContactMatcher matcher = getContactMatcher(sourceRecordIdToParentUid);
+      matcher.processRecords(new List<Contact>{ con1 });
+      List<ScvResolutionResult> resolutionResults = matcher.getChildIdToResolutionResults()
+        .values();
+      Assert.areEqual(
+        0,
+        resolutionResults.size(),
+        'No resolution results are expected'
+      );
+      contactsToCreate = matcher.getRecordsToCreate();
+      Assert.areEqual(
+        1,
+        contactsToCreate.size(),
+        '1 contact to create is expected'
+      );
+    }
     Exception actualException;
     try {
       insert contactsToCreate;
