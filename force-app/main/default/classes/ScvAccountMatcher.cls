@@ -140,7 +140,7 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
     Set<String> accountNamesToSearch,
     Set<String> companyNumbersToSearch
   ) {
-    //TODO - ORDER BY LastModifiedDate DESC needs to be confirmed as the method for sorting multiple matches
+    //ORDER BY CreatedDate ASC confirmed by SCV-143
     return this.existingAccounts ??
       [
         SELECT Id, Name, AccountNumber, SCV_UID__c
@@ -150,7 +150,7 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
           AND (AccountNumber IN :companyNumbersToSearch
           OR Name IN :accountNamesToSearch)
         WITH USER_MODE
-        ORDER BY LastModifiedDate DESC
+        ORDER BY CreatedDate ASC
       ];
   }
 

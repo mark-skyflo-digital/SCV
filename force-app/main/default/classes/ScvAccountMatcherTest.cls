@@ -10,7 +10,6 @@ public with sharing class ScvAccountMatcherTest {
   private static final String ACC_NAME_CASE_LOWER = 'test account 1';
   private static final String ACC_NAME_CASE_UPPER = 'TEST ACCOUNT 1';
   private static final String ACC_NAME_CASE_HYBRID = 'TEST account 1';
-
   @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
   private static final Id ACC_ID1 = '001Pt00000ADuYyIAL';
   @SuppressWarnings('PMD.AvoidHardcodingId') //appropriate in this case
@@ -91,9 +90,56 @@ public with sharing class ScvAccountMatcherTest {
     );
   }
 
-  @SuppressWarnings('PMD.MethodNamingConventions') // false positive
   @IsTest
-  public static void itShouldStripDupeValue_duplicateName() {
+  public static void itShouldGetExistingAccountsInCorrectOrder() {
+    //GIVEN - accounts
+    User testUser = ScvTestUtils.getTestUserWithScvIntegrationPerms();
+    Account acc1 = new Account(Name = ACC_NAME1);
+    Account acc2 = new Account(Name = ACC_NAME2);
+    Account acc3 = new Account(Name = ACC_NAME3); //non-retrieved record
+    Account acc4 = new Account(Name = ACC_NAME4);
+
+    insert acc2; //oldest record
+    insert acc3; //non-retrieved record
+    insert acc4;
+    insert acc1; //newest record
+
+    //WHEN - getExistingAccounts is called
+    List<Account> existingAccounts;
+    ScvAccountMatcher matcher = getAccountMatcher();
+    System.runAs(testUser) {
+      existingAccounts = matcher.getExistingAccounts(
+        new Set<String>{ ACC_NAME1, ACC_NAME2, ACC_NAME4 },
+        new Set<String>()
+      );
+    }
+
+    //THEN - the accounts are returned in the expected order
+    Assert.areEqual(
+      3,
+      existingAccounts.size(),
+      'Only 3 accounts should be returned'
+    );
+
+    Assert.areEqual(
+      acc2.Id,
+      existingAccounts[0].Id,
+      'Oldest record - expected first retrieved record to be: ' + acc2.Id + ''
+    );
+    Assert.areEqual(
+      acc4.Id,
+      existingAccounts[1].Id,
+      'Mid record - expected second retrieved record to be: ' + acc4.Id + ''
+    );
+    Assert.areEqual(
+      acc1.Id,
+      existingAccounts[2].Id,
+      'Newest record - expected final retrieved record to be: ' + acc1.Id + ''
+    );
+  }
+
+  @IsTest
+  public static void itShouldStripDupeValueDuplicateName() {
     //GIVEN - an ivalid account
     List<Account> accs = new List<Account>{
       new Account(Id = ACC_ID1, Name = 'Valid Account'),
@@ -109,9 +155,8 @@ public with sharing class ScvAccountMatcherTest {
     Assert.areEqual(ACC_ID1, validAccs[0].Id, 'Account 1 should be returned');
   }
 
-  @SuppressWarnings('PMD.MethodNamingConventions') // false positive
   @IsTest
-  public static void itShouldStripDupeValue_duplicateAccountNumber() {
+  public static void itShouldStripDupeValueDuplicateAccountNumber() {
     //GIVEN - an ivalid account
     List<Account> accs = new List<Account>{
       new Account(
@@ -135,9 +180,8 @@ public with sharing class ScvAccountMatcherTest {
     Assert.areEqual(ACC_ID1, validAccs[0].Id, 'Account 1 should be returned');
   }
 
-  @SuppressWarnings('PMD.MethodNamingConventions') // false positive
   @IsTest
-  public static void itShouldPopulateLinkages_duplicateNameAndAccountNumber() {
+  public static void itShouldPopulateLinkagesDuplicateNameAndAccountNumber() {
     //GIVEN
     Account acc1 = new Account(Id = ACC_ID1, Name = ACC_NAME1);
     Account acc2 = new Account(Id = ACC_ID2, Name = ACC_NAME2);

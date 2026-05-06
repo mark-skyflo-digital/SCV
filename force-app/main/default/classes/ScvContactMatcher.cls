@@ -123,14 +123,14 @@ public with sharing class ScvContactMatcher implements ScvRecordMatcher {
 
   @TestVisible
   private List<Contact> getExistingRecords(Set<String> emailsToSearch) {
-    //TODO - ORDER BY LastModifiedDate DESC needs to be confirmed as the method for sorting multiple matches
+    //ORDER BY CreatedDate ASC confirmed by SCV-143
     return this.existingContacts ??
       [
         SELECT Id, LastName, Email__c, SCV_UID__c
         FROM Contact
         WHERE SCV_UID__c != NULL AND Email__c IN :emailsToSearch
         WITH USER_MODE
-        ORDER BY LastModifiedDate DESC
+        ORDER BY CreatedDate ASC
       ];
   }
 

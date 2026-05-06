@@ -743,9 +743,83 @@ public with sharing class ScvContactMatcherTest {
     );
   }
 
-  @SuppressWarnings('PMD.MethodNamingConventions') //False-positive
   @IsTest
-  public static void itShouldMatchToRecords_caseInsensitive() {
+  public static void itShouldGetExistingRecordsWithCorrectOrdering() {
+    //GIVEN
+    User testUser = ScvTestUtils.getTestUserWithScvIntegrationPerms();
+
+    Account acc1 = new Account(Name = 'Test Account');
+    insert acc1;
+    Contact con1 = new Contact(
+      AccountId = acc1.Id,
+      LastName = CONTACT_NAME1,
+      Email = CONTACT_EMAIL1
+    );
+    Contact con2 = new Contact(
+      AccountId = acc1.Id,
+      LastName = CONTACT_NAME2,
+      Email = CONTACT_EMAIL2
+    );
+    Contact con3 = new Contact( //non-retrieved record
+      AccountId = acc1.Id,
+      LastName = CONTACT_NAME3,
+      Email = CONTACT_EMAIL3
+    );
+    Contact con4 = new Contact(
+      AccountId = acc1.Id,
+      LastName = CONTACT_NAME4,
+      Email = CONTACT_EMAIL4
+    );
+    insert con2; //oldest record
+    insert con3; //non-retrieved record
+    insert con4;
+    insert con1; //newest record
+    Assert.areEqual(
+      4,
+      [SELECT Id FROM Contact].size(),
+      '4 contacts should be created'
+    );
+    Set<String> emailsToSearch = new Set<String>{
+      CONTACT_EMAIL1,
+      CONTACT_EMAIL2,
+      CONTACT_EMAIL4
+    };
+
+    //WHEN
+    ScvContactMatcher matcher = getContactMatcher();
+    Map<Id, Contact> retrievedRecords;
+    System.runAs(testUser) {
+      retrievedRecords = new Map<Id, Contact>(
+        matcher.getExistingRecords(emailsToSearch)
+      );
+    }
+
+    //THEN
+    Assert.areEqual(
+      3,
+      retrievedRecords.size(),
+      'Expected 3 records to be retrieved'
+    );
+    List<Contact> retrievedRecordsList = retrievedRecords.values();
+    Assert.areEqual(
+      con2.Id,
+      retrievedRecordsList[0].Id,
+      'Oldest record - expected first retrieved record to be: ' + con2.Id + ''
+    );
+    Assert.areEqual(
+      con4.Id,
+      retrievedRecordsList[1].Id,
+      'Mid record - expected second retrieved record to be: ' + con4.Id + ''
+    );
+    Assert.areEqual(
+      con1.Id,
+      retrievedRecordsList[2].Id,
+      'Newest record - expected final retrieved record to be: ' + con1.Id + ''
+    );
+  }
+
+  @IsTest
+  public static void itShouldMatchToRecordsCaseInsensitive() {
     //GIVEN
     ///target record
     Contact con1 = (Contact) JSON.deserialize(MOCK_CONTACT_STR1, Contact.class);
@@ -806,7 +880,6 @@ public with sharing class ScvContactMatcherTest {
     );
   }
 
-  @SuppressWarnings('PMD.MethodNamingConventions') //False-positive
   @IsTest
   public static void itShouldProcessDuplicateRecords() {
     //GIVEN
