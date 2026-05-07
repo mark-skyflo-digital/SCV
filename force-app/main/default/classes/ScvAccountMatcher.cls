@@ -165,17 +165,15 @@ public with sharing class ScvAccountMatcher implements ScvRecordMatcher {
     for (Account b : retrievedAccounts) {
       if (
         b.AccountNumber != null &&
-        companyNumberToUid.containsKey(b.AccountNumber.toLowerCase())
+        !companyNumberToUid.containsKey(b.AccountNumber.toLowerCase())
       ) {
-        continue; //duplicate Account.AccountNumber in retrieved accounts
-      } else if (accountNameToUid.containsKey(b.Name.toLowerCase())) {
-        continue; //dupicate Account.Name in retrieved accounts
-      } else if (b.AccountNumber != null) {
         companyNumberToUid.put(b.AccountNumber.toLowerCase(), b.SCV_UID__c);
         companyNumberToMasterCrmId.put(b.AccountNumber.toLowerCase(), b.Id);
       }
-      accountNameToUid.put(b.Name.toLowerCase(), b.SCV_UID__c);
-      accountNameToMasterCrmId.put(b.Name.toLowerCase(), b.Id);
+      if (!accountNameToUid.containsKey(b.Name.toLowerCase())) {
+        accountNameToUid.put(b.Name.toLowerCase(), b.SCV_UID__c);
+        accountNameToMasterCrmId.put(b.Name.toLowerCase(), b.Id);
+      }
     }
   }
 

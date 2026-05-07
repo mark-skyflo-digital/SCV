@@ -200,7 +200,7 @@ public with sharing class ScvAccountMatcherTest {
       Name = ACC_NAME4,
       AccountNumber = ACC_NUM1
     );
-    //dupe account (account number)
+    //dupe account number, but unique name
     Account acc5 = new Account(
       Id = ACC_ID5,
       Name = ACC_NAME5,
@@ -258,10 +258,90 @@ public with sharing class ScvAccountMatcherTest {
       matcher.accountNameToMasterCrmId.get(ACC_NAME4.toLowerCase()),
       'Account 4 should be in the map'
     );
-    //ACC5 - dupe AccountNumber
-    Assert.isFalse(
+    //ACC5 - dupe AccountNumber, unique name
+    Assert.isTrue(
       matcher.accountNameToUid.containsKey(ACC_NAME5.toLowerCase()),
-      ''
+      'This account name is unique and should be in the map'
+    );
+    Assert.areEqual(
+      ACC_ID2,
+      matcher.accountNameToMasterCrmId.get(ACC_NAME2.toLowerCase()),
+      'The oldest record for this account name should be returned'
+    );
+    Assert.areEqual(
+      ACC_ID4,
+      matcher.accountNameToMasterCrmId.get(ACC_NAME4.toLowerCase()),
+      'The oldest record for this account name should be returned'
+    );
+    Assert.areEqual(
+      ACC_ID5,
+      matcher.accountNameToMasterCrmId.get(ACC_NAME5.toLowerCase()),
+      'The oldest record for this account name should be returned'
+    );
+    Assert.areEqual(
+      ACC_ID4,
+      matcher.companyNumberToMasterCrmId.get(ACC_NUM1.toLowerCase()),
+      'The oldest record for this account number should be returned'
+    );
+  }
+
+  @IsTest
+  public static void itShouldPopulateLinkagesDupesAndOrdering() {
+    //GIVEN
+    Account acc1 = new Account(Id = ACC_ID1, Name = ACC_NAME1); //oldest ACC_NAME1
+    Account acc2 = new Account(Id = ACC_ID2, Name = ACC_NAME1); // DUPE filtered out
+    Account acc3 = new Account(
+      Id = ACC_ID3,
+      Name = ACC_NAME1,
+      AccountNumber = ACC_NUM1
+    ); //oldest ACC_NUM1
+    Account acc4 = new Account(
+      Id = ACC_ID4,
+      Name = ACC_NAME2,
+      AccountNumber = ACC_NUM1
+    ); //oldest ACC_NAME2
+    Account acc5 = new Account(
+      Id = ACC_ID5,
+      Name = ACC_NAME2,
+      AccountNumber = ACC_NUM1
+    ); // DUPE filtered out
+
+    List<Account> accs = new List<Account>{ acc1, acc2, acc3, acc4, acc5 };
+
+    //WHEN
+    ScvAccountMatcher matcher = getAccountMatcher();
+    matcher.populateLinkages(accs);
+
+    //THEN
+    //Company number/Account Number
+    Assert.isTrue(
+      matcher.companyNumberToMasterCrmId.containsKey(ACC_NUM1),
+      'This company number should be in the map'
+    );
+    Assert.areEqual(
+      ACC_ID3,
+      matcher.companyNumberToMasterCrmId.get(ACC_NUM1),
+      'This company number should resolve to the oldest record with this number'
+    );
+    //Name: ACC_NAME1
+    Assert.isTrue(
+      matcher.accountNameToMasterCrmId.containsKey(ACC_NAME1.toLowerCase()),
+      'This company name should be in the map'
+    );
+    Assert.areEqual(
+      ACC_ID1,
+      matcher.accountNameToMasterCrmId.get(ACC_NAME1.toLowerCase()),
+      'This company name should resolve to the oldest record with this name'
+    );
+    //Name: ACC_NAME2
+    Assert.isTrue(
+      matcher.accountNameToMasterCrmId.containsKey(ACC_NAME2.toLowerCase()),
+      'This company name should be in the map'
+    );
+    Assert.areEqual(
+      ACC_ID4,
+      matcher.accountNameToMasterCrmId.get(ACC_NAME2.toLowerCase()),
+      'This company name should resolve to the oldest record with this name'
     );
   }
 
