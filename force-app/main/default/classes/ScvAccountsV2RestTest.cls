@@ -673,13 +673,13 @@ public with sharing class ScvAccountsV2RestTest {
   //Utils
   // because ScvTestUtils uses Test.start/stop, these altered methods must be used
   private static User getTestUserWithScvIntegrationPerms() {
-    Profile p = [
+    List<Profile> p = [
       SELECT Id
       FROM Profile
       WHERE Name = :ScvTestUtils.INTEGRATION_USER_PROFILE_NAME
       LIMIT 1
     ];
-    UserRole r = [
+    List<UserRole> r = [
       SELECT Id
       FROM UserRole
       WHERE Name = :ScvTestUtils.INTEGRATION_USER_ROLE_NAME
@@ -687,8 +687,8 @@ public with sharing class ScvAccountsV2RestTest {
     ];
     User testUser = new User(
       Username = ScvTestUtils.integrationUserUsername,
-      ProfileId = p.Id,
-      UserRoleId = r.Id,
+      ProfileId = p[0].Id,
+      UserRoleId = r[0].Id,
       LastName = 'Test User',
       IsActive = true,
       Email = 'scv.integration@test.com',
@@ -699,24 +699,25 @@ public with sharing class ScvAccountsV2RestTest {
       LanguageLocaleKey = 'en_US'
     );
     insert testUser;
-    PermissionSet ps1 = [
+    List<PermissionSet> ps1 = [
       SELECT Id
       FROM PermissionSet
       WHERE Name = :ScvTestUtils.INTEGRATION_USER_PERM_FIELDS_NAME
+      LIMIT 1
     ];
-    PermissionSet ps2 = [
+    List<PermissionSet> ps2 = [
       SELECT Id
       FROM PermissionSet
       WHERE Name = :ScvTestUtils.INTEGRATION_USER_PERM_BG_ENDPOINT_NAME
       LIMIT 1
     ];
-    ScvTestUtils.assignPsToUser(testUser.Id, ps1.Id);
-    ScvTestUtils.assignPsToUser(testUser.Id, ps2.Id);
+    ScvTestUtils.assignPsToUser(testUser.Id, ps1[0].Id);
+    ScvTestUtils.assignPsToUser(testUser.Id, ps2[0].Id);
     return testUser;
   }
 
   private static User getTestUserWithNoPerms() {
-    Profile p = [
+    List<Profile> p = [
       SELECT Id
       FROM Profile
       WHERE Name = :ScvTestUtils.STANDARD_USER_PROFILE_NAME
@@ -724,7 +725,7 @@ public with sharing class ScvAccountsV2RestTest {
     ];
     User testUser = new User(
       Username = ScvTestUtils.standardUserUsername,
-      ProfileId = p.Id,
+      ProfileId = p[0].Id,
       LastName = 'Test User',
       IsActive = true,
       Email = 'scv.standard@test.com',

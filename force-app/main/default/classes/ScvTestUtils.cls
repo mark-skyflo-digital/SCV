@@ -16,13 +16,13 @@ public with sharing class ScvTestUtils {
 
   @future
   private static void createUserWithScvIntegrationPerms() {
-    Profile p = [
+    List<Profile> p = [
       SELECT Id
       FROM Profile
       WHERE Name = :INTEGRATION_USER_PROFILE_NAME
       LIMIT 1
     ];
-    UserRole r = [
+    List<UserRole> r = [
       SELECT Id
       FROM UserRole
       WHERE Name = :INTEGRATION_USER_ROLE_NAME
@@ -30,8 +30,8 @@ public with sharing class ScvTestUtils {
     ];
     User testUser = new User(
       Username = integrationUserUsername,
-      ProfileId = p.Id,
-      UserRoleId = r.Id,
+      ProfileId = p[0].Id,
+      UserRoleId = r[0].Id,
       LastName = 'Test User',
       IsActive = true,
       Email = 'scv.integration@test.com',
@@ -42,24 +42,25 @@ public with sharing class ScvTestUtils {
       LanguageLocaleKey = 'en_US'
     );
     insert testUser;
-    PermissionSet ps1 = [
+    List<PermissionSet> ps1 = [
       SELECT Id
       FROM PermissionSet
       WHERE Name = :INTEGRATION_USER_PERM_FIELDS_NAME
+      LIMIT 1
     ];
-    PermissionSet ps2 = [
+    List<PermissionSet> ps2 = [
       SELECT Id
       FROM PermissionSet
       WHERE Name = :INTEGRATION_USER_PERM_BG_ENDPOINT_NAME
       LIMIT 1
     ];
-    assignPsToUser(testUser.Id, ps1.Id);
-    assignPsToUser(testUser.Id, ps2.Id);
+    assignPsToUser(testUser.Id, ps1[0].Id);
+    assignPsToUser(testUser.Id, ps2[0].Id);
   }
 
   @future
   private static void createUserWithNoPerms() {
-    Profile p = [
+    List<Profile> p = [
       SELECT Id
       FROM Profile
       WHERE Name = :STANDARD_USER_PROFILE_NAME
@@ -67,7 +68,7 @@ public with sharing class ScvTestUtils {
     ];
     User testUser = new User(
       Username = standardUserUsername,
-      ProfileId = p.Id,
+      ProfileId = p[0].Id,
       LastName = 'Test User',
       IsActive = true,
       Email = 'scv.standard@test.com',
@@ -84,26 +85,26 @@ public with sharing class ScvTestUtils {
     Test.startTest();
     createUserWithScvIntegrationPerms();
     Test.stopTest();
-    User testUser = [
+    List<User> testUser = [
       SELECT Id
       FROM User
       WHERE Username = :ScvTestUtils.integrationUserUsername
       LIMIT 1
     ];
-    return testUser;
+    return testUser[0];
   }
 
   public static User getTestUserWithNoPerms() {
     Test.startTest();
     createUserWithNoPerms();
     Test.stopTest();
-    User testUser = [
+    List<User> testUser = [
       SELECT Id
       FROM User
       WHERE Username = :ScvTestUtils.standardUserUsername
       LIMIT 1
     ];
-    return testUser;
+    return testUser[0];
   }
 
   public static void assignPsToUser(Id userId, Id psId) {
