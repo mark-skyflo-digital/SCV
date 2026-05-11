@@ -19,6 +19,9 @@ public with sharing class ScvExternalIdWriter {
   }
   private List<Database.UpsertResult> upsertResults;
   private ScvSourceSystem sourceSystem;
+  private Map<Id, Id> conPersonAccountEleIdToAccountEleId = new Map<Id, Id>();
+  @TestVisible
+  private List<Contact> personAccountContactElements;
 
   /**
    * Creates a ext id writer
@@ -42,6 +45,7 @@ public with sharing class ScvExternalIdWriter {
     'PMD.AvoidBooleanMethodParameters'
   ) //Justification: required
   public void processExternalIds(Boolean doUpsert) {
+    this.conPersonAccountEleIdToAccountEleId = getConPersonAccountEleIdToAccountEleId(); //Person Account additional handling
     this.externalIds = createExternalIds();
 
     if (doUpsert) {
@@ -56,10 +60,28 @@ public with sharing class ScvExternalIdWriter {
       if (!resResult.recordErrors.isEmpty()) {
         continue; //skip error results
       }
-      Id masterCrmId = resResult.masterCrmId;
-      String sobjectTypeStr = masterCrmId.getSobjectType().toString();
+      Id masterCrmId; //master crm record id - either an account or a contact
+      String sobjectTypeStr;
+      if (
+        this.conPersonAccountEleIdToAccountEleId.containsKey(
+          resResult.masterCrmId
+        )
+      ) {
+        //SCV-238 - Person Account handling to ensure Person Account conversion
+        //carries over the SCV External Id
+        //if the mastercrmid is the contact element of a person account,
+        //switch the mastercrmid to the account element's id
+        masterCrmId = this.conPersonAccountEleIdToAccountEleId.get(
+          resResult.masterCrmId
+        );
+        sobjectTypeStr = 'Account'; //remainder processing: Account handling
+      } else {
+        //Non-Person Account handling
+        masterCrmId = resResult.masterCrmId;
+        sobjectTypeStr = masterCrmId.getSobjectType().toString();
+      }
       External_ID__c extId = new External_ID__c();
-      extId.Ext_ID__c = resResult.Id;
+      extId.Ext_ID__c = resResult.Id; //Id of source system record
       extId.External_System__c = String.valueOf(this.sourceSystem);
 
       String compositeKey = getCompositeKey(resResult);
@@ -102,5 +124,46 @@ public with sharing class ScvExternalIdWriter {
       }
     );
     return result;
+  }
+
+  /**
+   * SCV matches contacts/persons to the Contact element of a Person Account
+   * This map provides a lookup from the ContactPersonId to the Person Account
+   * AccountId
+   * @return  map of Person Account Contact element to Person Account Account
+   * element
+   */
+  @TestVisible
+  private Map<Id, Id> getConPersonAccountEleIdToAccountEleId() {
+    Map<Id, Id> result = new Map<Id, Id>();
+    Set<Id> resultMasterCrmIds = new Set<Id>();
+    for (ScvResolutionResult res : resResults) {
+      if (!res.recordErrors.isEmpty()) {
+        continue; //skip error results
+      }
+      resultMasterCrmIds.add(res.masterCrmId);
+    }
+    List<Contact> personAccountContactElements = getPersonAccountContactElements(
+      resultMasterCrmIds
+    );
+
+    if (personAccountContactElements.size() > 0) {
+      for (Contact con : personAccountContactElements) {
+        result.put(con.Id, con.AccountId);
+      }
+    }
+    return result;
+  }
+
+  private List<Contact> getPersonAccountContactElements(
+    Set<Id> resultMasterCrmIds
+  ) {
+    return this.personAccountContactElements ??
+      [
+        SELECT Id, AccountId
+        FROM Contact
+        WHERE Id IN :resultMasterCrmIds AND IsPersonAccount = TRUE
+        WITH USER_MODE
+      ];
   }
 }
