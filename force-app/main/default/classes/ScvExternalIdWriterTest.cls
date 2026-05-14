@@ -148,7 +148,7 @@ public with sharing class ScvExternalIdWriterTest {
     ///a db account
     Account acc1 = new Account(Name = ACC_NAME1);
     insert acc1;
-    acc1 = [SELECT Id, SCV_UID__c FROM Account WHERE Id = :acc1.Id];
+    acc1 = [SELECT Id FROM Account WHERE Id = :acc1.Id];
 
     ///a db contact
     Contact con1 = new Contact(LastName = CON_LAST_NAME1, AccountId = acc1.Id);
@@ -157,7 +157,7 @@ public with sharing class ScvExternalIdWriterTest {
     //an acc resolution result
     ScvResolutionResult result = new ScvResolutionResult(
       ACC_ID1,
-      acc1.SCV_UID__c,
+      'UKO892823',
       acc1.Id,
       new List<ScvRecordError>()
     );
@@ -165,7 +165,7 @@ public with sharing class ScvExternalIdWriterTest {
     //a con resolution result
     ScvResolutionResult result2 = new ScvResolutionResult(
       CON_ID1,
-      con1.SCV_UID__c,
+      'IUKP73473',
       con1.Id,
       new List<ScvRecordError>()
     );
@@ -295,14 +295,14 @@ public with sharing class ScvExternalIdWriterTest {
     );
     insert personAccount;
     personAccount = [
-      SELECT Id, PersonContactId, SCV_UID__c, SCV_UID__pc
+      SELECT Id, PersonContactId
       FROM Account
       WHERE Id = :personAccount.Id
     ];
     /// a resolution result matched to the contact element of a person account
     ScvResolutionResult resResult1 = new ScvResolutionResult(
       CON_ID1, // source system id
-      personAccount.SCV_UID__pc, // a uid
+      'IUKP834889', // a uid
       personAccount.PersonContactId, // master crm id
       new List<ScvRecordError>()
     );
@@ -331,7 +331,7 @@ public with sharing class ScvExternalIdWriterTest {
     /// a resolution result matched to the account element of a person account
     ScvResolutionResult resResult4 = new ScvResolutionResult(
       ACC_ID1, // source system id
-      personAccount.SCV_UID__c, // a uid
+      'IUKO73747', // a uid
       personAccount.Id, // master crm id
       new List<ScvRecordError>()
     );

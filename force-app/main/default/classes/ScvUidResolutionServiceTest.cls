@@ -1145,133 +1145,139 @@ public with sharing class ScvUidResolutionServiceTest {
   @IsTest
   public static void itShouldMatchToPersonAccountAccountElementIntegration() {
     //GIVEN - a person account in the db
-    Account personAccount = new Account(
-      FirstName = PER_ACC_FIRST_NAME,
-      LastName = PER_ACC_LAST_NAME,
-      RecordTypeId = getPersonAccountRtId()
-    );
-    insert personAccount;
-    personAccount = [
-      SELECT Id, SCV_UID__c
-      FROM Account
-      WHERE Id = :personAccount.Id
-    ];
+    User testUser = ScvTestUtils.getTestUserWithScvIntegrationPerms();
+    System.runAs(testUser) {
+      Account personAccount = new Account(
+        FirstName = PER_ACC_FIRST_NAME,
+        LastName = PER_ACC_LAST_NAME,
+        RecordTypeId = getPersonAccountRtId()
+      );
+      insert personAccount;
+      personAccount = [
+        SELECT Id, SCV_UID__c
+        FROM Account
+        WHERE Id = :personAccount.Id
+      ];
 
-    // a service source record
-    Account sourceAcc = new Account(
-      Id = ACC_ID1,
-      Name = PER_ACC_FIRST_NAME + ' ' + PER_ACC_LAST_NAME,
-      AccountSource__c = ACC_ID1
-    );
-    /**
+      // a service source record
+      Account sourceAcc = new Account(
+        Id = ACC_ID1,
+        Name = PER_ACC_FIRST_NAME + ' ' + PER_ACC_LAST_NAME,
+        AccountSource__c = ACC_ID1
+      );
+      /**
      *must always set AccountSource__c value, as the request parser temp stores 
      the source system record id here (cannot rely on Id field, as some source 
      systems do not send salesforce ids)
      */
 
-    //WHEN
-    ScvUidResolutionService surs = getSurs();
-    List<ScvResolutionResult> results = surs.getResolvedUids(
-      new List<Account>{ sourceAcc }
-    );
+      //WHEN
+      ScvUidResolutionService surs = getSurs();
+      List<ScvResolutionResult> results = surs.getResolvedUids(
+        new List<Account>{ sourceAcc }
+      );
 
-    //THEN
-    Assert.areEqual(
-      1,
-      results.size(),
-      '1 result should be returned by the service'
-    );
-    ScvResolutionResult result = results[0];
-    System.debug(result);
-    Assert.areEqual(
-      ACC_ID1,
-      result.Id,
-      'The id should be the same as the source system id'
-    );
-    Assert.areEqual(
-      personAccount.Id,
-      result.masterCrmId,
-      'The id should be the same as the inserted record'
-    );
-    Assert.areEqual(
-      personAccount.SCV_UID__c,
-      result.resolvedRecordUid,
-      'The UID should be the same as the inserted record'
-    );
-    Assert.areEqual(
-      0,
-      result.recordErrors.size(),
-      'No record errors should be returned'
-    );
+      //THEN
+      Assert.areEqual(
+        1,
+        results.size(),
+        '1 result should be returned by the service'
+      );
+      ScvResolutionResult result = results[0];
+      System.debug(result);
+      Assert.areEqual(
+        ACC_ID1,
+        result.Id,
+        'The id should be the same as the source system id'
+      );
+      Assert.areEqual(
+        personAccount.Id,
+        result.masterCrmId,
+        'The id should be the same as the inserted record'
+      );
+      Assert.areEqual(
+        personAccount.SCV_UID__c,
+        result.resolvedRecordUid,
+        'The UID should be the same as the inserted record'
+      );
+      Assert.areEqual(
+        0,
+        result.recordErrors.size(),
+        'No record errors should be returned'
+      );
+    }
   }
 
   @IsTest
   public static void itShouldMatchToPersonAccountContactElementIntegration() {
     //GIVEN - a person account in the db
-    Account personAccount = new Account(
-      FirstName = PER_ACC_FIRST_NAME,
-      LastName = PER_ACC_LAST_NAME,
-      RecordTypeId = getPersonAccountRtId(),
-      PersonEmail = CON_EMAIL1
-    );
-    insert personAccount;
-    personAccount = [
-      SELECT Id, SCV_UID__c, SCV_UID__pc, PersonContactId
-      FROM Account
-      WHERE Id = :personAccount.Id
-    ];
+    User testUser = ScvTestUtils.getTestUserWithScvIntegrationPerms();
+    System.runAs(testUser) {
+      Account personAccount = new Account(
+        FirstName = PER_ACC_FIRST_NAME,
+        LastName = PER_ACC_LAST_NAME,
+        RecordTypeId = getPersonAccountRtId(),
+        PersonEmail = CON_EMAIL1
+      );
+      insert personAccount;
+      personAccount = [
+        SELECT Id, SCV_UID__c, SCV_UID__pc, PersonContactId
+        FROM Account
+        WHERE Id = :personAccount.Id
+      ];
 
-    // a service source record
-    Contact sourceCon = new Contact(
-      Id = CONTACT_ID1,
-      FirstName = PER_ACC_FIRST_NAME,
-      LastName = PER_ACC_LAST_NAME,
-      Email = CON_EMAIL1,
-      ContactSource__c = CONTACT_ID1,
-      AccountId = ACC_ID1
-    );
-    /**
+      // a service source record
+      Contact sourceCon = new Contact(
+        Id = CONTACT_ID1,
+        FirstName = PER_ACC_FIRST_NAME,
+        LastName = PER_ACC_LAST_NAME,
+        Email = CON_EMAIL1,
+        ContactSource__c = CONTACT_ID1,
+        AccountId = ACC_ID1
+      );
+      /**
      *must always set ContactSource__c value, as the request parser temp stores 
      the source system record id here (cannot rely on Id field, as some source 
      systems do not send salesforce ids)
      */
-    Map<String, String> sourceRecordIdToParentUid = new Map<String, String>{
-      CONTACT_ID1 => personAccount.SCV_UID__c
-    };
-    //WHEN
-    ScvUidResolutionService surs = getSurs(sourceRecordIdToParentUid);
-    List<ScvResolutionResult> results = surs.getResolvedUids(
-      new List<Contact>{ sourceCon }
-    );
+      Map<String, String> sourceRecordIdToParentUid = new Map<String, String>{
+        CONTACT_ID1 => personAccount.SCV_UID__c
+      };
+      //WHEN
+      ScvUidResolutionService surs = getSurs(sourceRecordIdToParentUid);
+      List<ScvResolutionResult> results = surs.getResolvedUids(
+        new List<Contact>{ sourceCon }
+      );
 
-    //THEN
-    Assert.areEqual(
-      1,
-      results.size(),
-      '1 result should be returned by the service'
-    );
-    ScvResolutionResult result = results[0];
-    System.debug(result);
-    Assert.areEqual(
-      CONTACT_ID1,
-      result.Id,
-      'The id should be the same as the source system id'
-    );
-    Assert.areEqual(
-      String.valueOf(personAccount.PersonContactId),
-      result.masterCrmId,
-      'The id should be the same as the inserted record\'s person account contact element\'s id'
-    );
-    Assert.areEqual(
-      personAccount.SCV_UID__pc,
-      result.resolvedRecordUid,
-      'The UID should be the same as the inserted record\'s person account contact\'s uid'
-    );
-    Assert.areEqual(
-      0,
-      result.recordErrors.size(),
-      'No record errors should be returned'
-    );
+      //THEN
+      Assert.areEqual(
+        1,
+        results.size(),
+        '1 result should be returned by the service'
+      );
+      ScvResolutionResult result = results[0];
+      System.debug(result);
+      Assert.areEqual(
+        CONTACT_ID1,
+        result.Id,
+        'The id should be the same as the source system id'
+      );
+      Assert.areEqual(
+        String.valueOf(personAccount.PersonContactId),
+        result.masterCrmId,
+        'The id should be the same as the inserted record\'s person account contact element\'s id'
+      );
+      Assert.areEqual(
+        personAccount.SCV_UID__pc,
+        result.resolvedRecordUid,
+        'The UID should be the same as the inserted record\'s person account contact\'s uid'
+      );
+      Assert.areEqual(
+        0,
+        result.recordErrors.size(),
+        'No record errors should be returned'
+      );
+    }
   }
 
   //UTIL
