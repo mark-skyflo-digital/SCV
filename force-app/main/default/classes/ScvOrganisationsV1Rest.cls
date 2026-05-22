@@ -2,6 +2,8 @@
 global with sharing class ScvOrganisationsV1Rest extends ScvCommonRest {
   @TestVisible
   private static Map<String, Decimal> sourceRecordIdToRetryAttempts = new Map<String, Decimal>();
+  public static Map<String, Decimal> sourceRecordIdToId = new Map<String, Decimal>();
+  public static Map<String, Decimal> sourceRecordIdToLockVersion = new Map<String, Decimal>();
 
   @HttpPost
   global static void doPost() {
@@ -17,6 +19,8 @@ global with sharing class ScvOrganisationsV1Rest extends ScvCommonRest {
       //Convert request raw records into Record DTOs
       List<RecordDto> parsedRecordDtos = parseRequestRecords(request);
       ScvCommonRest.sourceRecordIdToRetryAttempts = sourceRecordIdToRetryAttempts;
+      ScvCommonRest.sourceRecordIdToId = sourceRecordIdToId;
+      ScvCommonRest.sourceRecordIdToLockVersion = sourceRecordIdToLockVersion;
 
       //Convert request Account DTOs into a canonical Account records
       List<Account> canonicalRecords = parseRecords(parsedRecordDtos);
@@ -32,7 +36,7 @@ global with sharing class ScvOrganisationsV1Rest extends ScvCommonRest {
       );
 
       //Convert canonical results to response DTO
-      List<ScvCommonRest.ResponseDto> results = getResult(canonicalResults);
+      List<ScvCommonRest.ResponseDtoWb> results = getResultWb(canonicalResults);
       //serialize the results for the reponse
       serializedResponseBody = serializeResponse(results);
     } catch (Exception e) {
@@ -61,7 +65,7 @@ global with sharing class ScvOrganisationsV1Rest extends ScvCommonRest {
       }
       acc.AccountSource__c = rDto.organisation_id; //Adopt a common place to temporarily store source system id (for this system, this is not a SF id)
       acc.Name = rDto.organisation_name;
-      acc.AccountNumber = rDto.organisation_company_nu_name;
+      acc.AccountNumber = rDto.organisation_reg_no;
       result.add(acc);
     }
     return result;
@@ -86,10 +90,10 @@ global with sharing class ScvOrganisationsV1Rest extends ScvCommonRest {
         )
       );
       rDto.organisation_name = (String) record.get(
-        'cf_innovate_uk_organisation_iukbc_organisation_name'
+        'cf_innovate_uk_organisation_iukbc_organisation_name__name'
       );
-      rDto.organisation_company_nu_name = (String) record.get(
-        'cf_innovate_uk_organisation_iukbc_organisation_company_nu__name'
+      rDto.organisation_reg_no = (String) record.get(
+        'cf_innovate_uk_organisation_iukbc_organisation_reg_no'
       );
       //Error handling fields
       rDto.scv_uid_resolution_attempts = Integer.valueOf(
@@ -98,20 +102,52 @@ global with sharing class ScvOrganisationsV1Rest extends ScvCommonRest {
       rDto.scv_uid_resolution_retry = (Boolean) record.get(
         'cf_innovate_uk_scv_uid_resolution_retry'
       ) ?? false;
+      rDto.wbId = Integer.valueOf((Decimal) record.get('id')) ?? 0;
+      rDto.lock_version = Integer.valueOf(
+        (Decimal) record.get('lock_version')
+      ) ?? 0;
       result.add(rDto);
     }
 
     return result;
   }
+
   //
 
   //DTOs
-  @SuppressWarnings('PMD.FieldNamingConventions')
+  @SuppressWarnings(
+    'PMD.FieldNamingConventions'
+  ) //Justification: Mirrors incoming request structure as closely as possible
   global class RecordDto {
     public String organisation_id;
     public String organisation_name;
-    public String organisation_company_nu_name;
+    public String organisation_reg_no;
     public Boolean scv_uid_resolution_retry;
+    public Integer wbId {
+      get {
+        return wbId;
+      }
+      set {
+        if (value != null) {
+          wbId = value;
+          sourceRecordIdToId.put(organisation_id, value);
+        }
+      }
+    }
+    @SuppressWarnings(
+      'PMD.PropertyNamingConventions'
+    ) //Justification: Mirrors incoming request structure as closely as possible
+    public Integer lock_version {
+      get {
+        return lock_version;
+      }
+      set {
+        if (value != null) {
+          lock_version = value;
+          sourceRecordIdToLockVersion.put(organisation_id, value);
+        }
+      }
+    }
     @SuppressWarnings(
       'PMD.PropertyNamingConventions'
     ) //Justification: Mirrors incoming request structure as closely as possible

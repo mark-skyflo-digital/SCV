@@ -27,36 +27,36 @@ public with sharing class ScvOrganisationsV1RestTest {
   private static final String ACC_UID1 = 'UID-1234';
   private static final String ACC_UID2 = 'UID-2345';
 
-  private static final String RAW_REQUEST1 = '{ "success": true, "data": [ { "cf_innovate_uk_organisation_iukbc_organisation_id": 63204, "cf_innovate_uk_organisation_iukbc_organisation_company_nu__name": "01003142", "cf_innovate_uk_organisation_iukbc_organisation_name": "Rolls-Royce Plc", "cf_innovate_uk_scv_uid_resolution_attempts": 1, "cf_innovate_uk_scv_uid_resolution_retry": true, "id": 13, "lock_version": 5 }, { "cf_innovate_uk_organisation_iukbc_organisation_id": 2230488, "cf_innovate_uk_organisation_iukbc_organisation_company_nu__name": "04932371", "cf_innovate_uk_organisation_iukbc_organisation_name": "Ego Technology", "cf_innovate_uk_scv_uid_resolution_attempts": 2, "cf_innovate_uk_scv_uid_resolution_retry": true, "id": 13, "lock_version": 5 }, { "cf_innovate_uk_organisation_iukbc_organisation_id": 2230492, "cf_innovate_uk_organisation_iukbc_organisation_company_nu__name": "16007377", "cf_innovate_uk_organisation_iukbc_organisation_name": "Aue Natural Limited", "cf_innovate_uk_scv_uid_resolution_attempts": 0, "cf_innovate_uk_scv_uid_resolution_retry": true, "id": 13, "lock_version": 5 }, { "cf_innovate_uk_organisation_iukbc_organisation_id": 2230498, "cf_innovate_uk_organisation_iukbc_organisation_company_nu__name": "", "cf_innovate_uk_organisation_iukbc_organisation_name": "Good Wind Software Ltd (GWS)", "cf_innovate_uk_scv_uid_resolution_attempts": 0, "cf_innovate_uk_scv_uid_resolution_retry": true, "id": 13, "lock_version": 5 } ], "total": 4 }';
+  private static final String RAW_REQUEST1 = '{ "success": true, "data": [ { "cf_innovate_uk_organisation_iukbc_organisation_id": 63204, "cf_innovate_uk_organisation_iukbc_organisation_reg_no": "01003142", "cf_innovate_uk_organisation_iukbc_organisation_name__name": "Rolls-Royce Plc", "cf_innovate_uk_scv_uid_resolution_attempts": 1, "cf_innovate_uk_scv_uid_resolution_retry": true, "id": 13, "lock_version": 5 }, { "cf_innovate_uk_organisation_iukbc_organisation_id": 2230488, "cf_innovate_uk_organisation_iukbc_organisation_reg_no": "04932371", "cf_innovate_uk_organisation_iukbc_organisation_name__name": "Ego Technology", "cf_innovate_uk_scv_uid_resolution_attempts": 2, "cf_innovate_uk_scv_uid_resolution_retry": true, "id": 2, "lock_version": 7 }, { "cf_innovate_uk_organisation_iukbc_organisation_id": 2230492, "cf_innovate_uk_organisation_iukbc_organisation_reg_no": "16007377", "cf_innovate_uk_organisation_iukbc_organisation_name__name": "Aue Natural Limited", "cf_innovate_uk_scv_uid_resolution_attempts": 0, "cf_innovate_uk_scv_uid_resolution_retry": true, "id": 13, "lock_version": 5 }, { "cf_innovate_uk_organisation_iukbc_organisation_id": 2230498, "cf_innovate_uk_organisation_iukbc_organisation_reg_no": "", "cf_innovate_uk_organisation_iukbc_organisation_name__name": "Good Wind Software Ltd (GWS)", "cf_innovate_uk_scv_uid_resolution_attempts": 0, "cf_innovate_uk_scv_uid_resolution_retry": true, "id": 13, "lock_version": 5 } ], "total": 4 }';
   private static final String RAW_REQUEST2 = '{"total":0,"success":true}';
-  private static final String RAW_RECORDS1 = '[ { "cf_innovate_uk_organisation_iukbc_organisation_id": 63204, "cf_innovate_uk_organisation_iukbc_organisation_company_nu__name": "01003142", "cf_innovate_uk_organisation_iukbc_organisation_name": "Rolls-Royce Plc", "cf_innovate_uk_scv_uid_resolution_attempts": 1, "cf_innovate_uk_scv_uid_resolution_retry": true, "id": 13, "lock_version": 5 }, { "cf_innovate_uk_organisation_iukbc_organisation_id": 2230488, "cf_innovate_uk_organisation_iukbc_organisation_company_nu__name": "04932371", "cf_innovate_uk_organisation_iukbc_organisation_name": "Ego Technology", "cf_innovate_uk_scv_uid_resolution_attempts": 2, "cf_innovate_uk_scv_uid_resolution_retry": true, "id": 13, "lock_version": 5 }, { "cf_innovate_uk_organisation_iukbc_organisation_id": 2230492, "cf_innovate_uk_organisation_iukbc_organisation_company_nu__name": "16007377", "cf_innovate_uk_organisation_iukbc_organisation_name": "Aue Natural Limited", "cf_innovate_uk_scv_uid_resolution_attempts": 0, "cf_innovate_uk_scv_uid_resolution_retry": true, "id": 13, "lock_version": 5 }, { "cf_innovate_uk_organisation_iukbc_organisation_id": 2230498, "cf_innovate_uk_organisation_iukbc_organisation_company_nu__name": "", "cf_innovate_uk_organisation_iukbc_organisation_name": "Good Wind Software Ltd (GWS)", "cf_innovate_uk_scv_uid_resolution_attempts": 0, "cf_innovate_uk_scv_uid_resolution_retry": true, "id": 13, "lock_version": 5 } ]';
+  private static final String RAW_RECORDS1 = '[ { "cf_innovate_uk_organisation_iukbc_organisation_id": 63204, "cf_innovate_uk_organisation_iukbc_organisation_reg_no": "01003142", "cf_innovate_uk_organisation_iukbc_organisation_name__name": "Rolls-Royce Plc", "cf_innovate_uk_scv_uid_resolution_attempts": 1, "cf_innovate_uk_scv_uid_resolution_retry": true, "id": 13, "lock_version": 5 }, { "cf_innovate_uk_organisation_iukbc_organisation_id": 2230488, "cf_innovate_uk_organisation_iukbc_organisation_reg_no": "04932371", "cf_innovate_uk_organisation_iukbc_organisation_name__name": "Ego Technology", "cf_innovate_uk_scv_uid_resolution_attempts": 2, "cf_innovate_uk_scv_uid_resolution_retry": true, "id": 7, "lock_version": 2 }, { "cf_innovate_uk_organisation_iukbc_organisation_id": 2230492, "cf_innovate_uk_organisation_iukbc_organisation_reg_no": "16007377", "cf_innovate_uk_organisation_iukbc_organisation_name__name": "Aue Natural Limited", "cf_innovate_uk_scv_uid_resolution_attempts": 0, "cf_innovate_uk_scv_uid_resolution_retry": true, "id": 1, "lock_version": 2 }, { "cf_innovate_uk_organisation_iukbc_organisation_id": 2230498, "cf_innovate_uk_organisation_iukbc_organisation_reg_no": "", "cf_innovate_uk_organisation_iukbc_organisation_name__name": "Good Wind Software Ltd (GWS)", "cf_innovate_uk_scv_uid_resolution_attempts": 0, "cf_innovate_uk_scv_uid_resolution_retry": true, "id": 3, "lock_version": 4 } ]';
   private static final String RAW_RECORDS2 = '["No records"]';
   private static final String RAW_RECORDS3 =
     '[ { "cf_innovate_uk_organisation_iukbc_organisation_id": ' +
     ACC_ID1 +
-    ', "cf_innovate_uk_organisation_iukbc_organisation_name": "' +
+    ', "cf_innovate_uk_organisation_iukbc_organisation_name__name": "' +
     ACC_NAME1 +
     '", "cf_innovate_uk_scv_uid_resolution_attempts": ' +
     ID_TO_RETRY_ATTEMPT.get(ACC_ID1) +
     ', "cf_innovate_uk_scv_uid_resolution_retry": true, "id": 13, "lock_version": 5 }, { "cf_innovate_uk_organisation_iukbc_organisation_id": ' +
     ACC_ID2 +
-    ', "cf_innovate_uk_organisation_iukbc_organisation_name": "' +
+    ', "cf_innovate_uk_organisation_iukbc_organisation_name__name": "' +
     ACC_NAME2 +
     '", "cf_innovate_uk_scv_uid_resolution_attempts": ' +
     ID_TO_RETRY_ATTEMPT.get(ACC_ID2) +
     ', "cf_innovate_uk_scv_uid_resolution_retry": false, "id": 13, "lock_version": 5 }, { "cf_innovate_uk_organisation_iukbc_organisation_id": ' +
     ACC_ID3 +
-    ', "cf_innovate_uk_organisation_iukbc_organisation_name": "' +
+    ', "cf_innovate_uk_organisation_iukbc_organisation_name__name": "' +
     ACC_NAME3 +
     '", "cf_innovate_uk_scv_uid_resolution_retry": false, "id": 13, "lock_version": 5 }, { "cf_innovate_uk_organisation_iukbc_organisation_id": ' +
     ACC_ID4 +
-    ', "cf_innovate_uk_organisation_iukbc_organisation_name": "' +
+    ', "cf_innovate_uk_organisation_iukbc_organisation_name__name": "' +
     ACC_NAME4 +
     '", "cf_innovate_uk_scv_uid_resolution_attempts": ' +
     ID_TO_RETRY_ATTEMPT.get(ACC_ID4) +
     ', "id": 13, "lock_version": 5 }, { "cf_innovate_uk_organisation_iukbc_organisation_id": ' +
     ACC_ID5 +
-    ', "cf_innovate_uk_organisation_iukbc_organisation_name": "' +
+    ', "cf_innovate_uk_organisation_iukbc_organisation_name__name": "' +
     ACC_NAME5 +
     '" } ]';
   private static final String EXPECTED_SERIALIZED_RESPONSE =
@@ -73,11 +73,11 @@ public with sharing class ScvOrganisationsV1RestTest {
     '","SCV_UID__c":"UID-2345","SCV_UID_Resolution_Retry__c":false,"SCV_UID_Resolution_Attempts__c":1.0,"masterCrmId":"' +
     MASTER_CRM_ACC2 +
     '","recordErrors":[]}]';
-  private static final String RAW_REQUEST3 = '{ "success": true, "data": [ { "cf_innovate_uk_organisation_iukbc_organisation_id": 63204, "cf_innovate_uk_organisation_iukbc_organisation_company_nu__name": "01003142", "cf_innovate_uk_organisation_iukbc_organisation_name": "Rolls-Royce Plc", "cf_innovate_uk_scv_uid_resolution_attempts": 3, "cf_innovate_uk_scv_uid_resolution_retry": true, "id": 13, "lock_version": 5 }, { "cf_innovate_uk_organisation_iukbc_organisation_id": 2230488, "cf_innovate_uk_organisation_iukbc_organisation_company_nu__name": "04932371", "cf_innovate_uk_organisation_iukbc_organisation_name": "Ego Technology", "cf_innovate_uk_scv_uid_resolution_attempts": 0, "cf_innovate_uk_scv_uid_resolution_retry": false, "id": 13, "lock_version": 5 }, { "cf_innovate_uk_organisation_iukbc_organisation_id": 2230492, "cf_innovate_uk_organisation_iukbc_organisation_company_nu__name": "16007377", "cf_innovate_uk_organisation_iukbc_organisation_name": "Aue Natural Limited", "cf_innovate_uk_scv_uid_resolution_retry": true, "id": 13, "lock_version": 5 }, { "cf_innovate_uk_organisation_iukbc_organisation_id": 2230498, "cf_innovate_uk_organisation_iukbc_organisation_company_nu__name": "", "cf_innovate_uk_organisation_iukbc_organisation_name": "Good Wind Software Ltd (GWS)", "cf_innovate_uk_scv_uid_resolution_attempts": 1, "id": 13, "lock_version": 5 }, { "cf_innovate_uk_organisation_iukbc_organisation_id": 2255498, "cf_innovate_uk_organisation_iukbc_organisation_company_nu__name": "16447377", "cf_innovate_uk_organisation_iukbc_organisation_name": "Bad Wind Solar Ltd (BWS)", "id": 13, "lock_version": 5 } ], "total": 5 }';
+  private static final String RAW_REQUEST3 = '{ "success": true, "data": [ { "cf_innovate_uk_organisation_iukbc_organisation_id": 63204, "cf_innovate_uk_organisation_iukbc_organisation_reg_no": "01003142", "cf_innovate_uk_organisation_iukbc_organisation_name__name": "Rolls-Royce Plc", "cf_innovate_uk_scv_uid_resolution_attempts": 3, "cf_innovate_uk_scv_uid_resolution_retry": true, "id": 13, "lock_version": 5 }, { "cf_innovate_uk_organisation_iukbc_organisation_id": 2230488, "cf_innovate_uk_organisation_iukbc_organisation_reg_no": "04932371", "cf_innovate_uk_organisation_iukbc_organisation_name__name": "Ego Technology", "cf_innovate_uk_scv_uid_resolution_attempts": 0, "cf_innovate_uk_scv_uid_resolution_retry": false, "id": 13, "lock_version": 5 }, { "cf_innovate_uk_organisation_iukbc_organisation_id": 2230492, "cf_innovate_uk_organisation_iukbc_organisation_reg_no": "16007377", "cf_innovate_uk_organisation_iukbc_organisation_name__name": "Aue Natural Limited", "cf_innovate_uk_scv_uid_resolution_retry": true, "id": 13, "lock_version": 5 }, { "cf_innovate_uk_organisation_iukbc_organisation_id": 2230498, "cf_innovate_uk_organisation_iukbc_organisation_reg_no": "", "cf_innovate_uk_organisation_iukbc_organisation_name__name": "Good Wind Software Ltd (GWS)", "cf_innovate_uk_scv_uid_resolution_attempts": 1, "id": 13, "lock_version": 5 }, { "cf_innovate_uk_organisation_iukbc_organisation_id": 2255498, "cf_innovate_uk_organisation_iukbc_organisation_reg_no": "16447377", "cf_innovate_uk_organisation_iukbc_organisation_name__name": "Bad Wind Solar Ltd (BWS)", "id": 13, "lock_version": 5 } ], "total": 5 }';
   private static final String RAW_REQUEST4 =
     '{ "success": true, "data": [ { "cf_innovate_uk_organisation_iukbc_organisation_id": ' +
     ACC_ID1 +
-    ', "cf_innovate_uk_organisation_iukbc_organisation_name": "' +
+    ', "cf_innovate_uk_organisation_iukbc_organisation_name__name": "' +
     ACC_NAME1 +
     '", "cf_innovate_uk_scv_uid_resolution_attempts": ' +
     ID_TO_RETRY_ATTEMPT.get(ACC_ID1) +
@@ -144,9 +144,11 @@ public with sharing class ScvOrganisationsV1RestTest {
     Assert.areEqual('63204', rec1.organisation_id, 'Id should be parsed');
     Assert.areEqual(
       '01003142',
-      rec1.organisation_company_nu_name,
+      rec1.organisation_reg_no,
       'Company Reg should be parsed'
     );
+    Assert.areEqual(13, rec1.wbId, 'Id should be parsed');
+    Assert.areEqual(5, rec1.lock_version, 'Lock version should be parsed');
     //Rec2
     ScvOrganisationsV1Rest.RecordDto rec2 = parsedAccDtos[1];
     Assert.areEqual(
@@ -157,9 +159,11 @@ public with sharing class ScvOrganisationsV1RestTest {
     Assert.areEqual('2230488', rec2.organisation_id, 'Id should be parsed');
     Assert.areEqual(
       '04932371',
-      rec2.organisation_company_nu_name,
+      rec2.organisation_reg_no,
       'Company Reg should be parsed'
     );
+    Assert.areEqual(7, rec2.wbId, 'Id should be parsed');
+    Assert.areEqual(2, rec2.lock_version, 'Lock version should be parsed');
     //Rec3
     ScvOrganisationsV1Rest.RecordDto rec3 = parsedAccDtos[2];
     Assert.areEqual(
@@ -170,9 +174,11 @@ public with sharing class ScvOrganisationsV1RestTest {
     Assert.areEqual('2230492', rec3.organisation_id, 'Id should be parsed');
     Assert.areEqual(
       '16007377',
-      rec3.organisation_company_nu_name,
+      rec3.organisation_reg_no,
       'Company Reg should be parsed'
     );
+    Assert.areEqual(1, rec3.wbId, 'Id should be parsed');
+    Assert.areEqual(2, rec3.lock_version, 'Lock version should be parsed');
     //Rec4
     ScvOrganisationsV1Rest.RecordDto rec4 = parsedAccDtos[3];
     Assert.areEqual(
@@ -183,9 +189,11 @@ public with sharing class ScvOrganisationsV1RestTest {
     Assert.areEqual('2230498', rec4.organisation_id, 'Id should be parsed');
     Assert.areEqual(
       '',
-      rec4.organisation_company_nu_name,
+      rec4.organisation_reg_no,
       'Company Reg should be parsed'
     );
+    Assert.areEqual(3, rec4.wbId, 'Id should be parsed');
+    Assert.areEqual(4, rec4.lock_version, 'Lock version should be parsed');
   }
 
   @IsTest
@@ -212,13 +220,13 @@ public with sharing class ScvOrganisationsV1RestTest {
     ScvOrganisationsV1Rest.RecordDto record1 = new ScvOrganisationsV1Rest.RecordDto();
     record1.organisation_id = ACC_ID1;
     record1.organisation_name = ACC_NAME1;
-    record1.organisation_company_nu_name = ACC_COMP_REG1;
+    record1.organisation_reg_no = ACC_COMP_REG1;
     recordDtos.add(record1);
 
     ScvOrganisationsV1Rest.RecordDto record2 = new ScvOrganisationsV1Rest.RecordDto();
     record2.organisation_id = ACC_ID2;
     record2.organisation_name = ACC_NAME2;
-    record2.organisation_company_nu_name = ACC_COMP_REG2;
+    record2.organisation_reg_no = ACC_COMP_REG2;
     recordDtos.add(record2);
 
     ScvOrganisationsV1Rest.RecordDto record3 = new ScvOrganisationsV1Rest.RecordDto();
@@ -458,7 +466,7 @@ public with sharing class ScvOrganisationsV1RestTest {
 
     //WHEN - the endpoint is called
     String result;
-    List<ScvCommonRest.ResponseDto> responseDtos;
+    List<ScvCommonRest.ResponseDtoWb> responseDtos;
     System.runAs(testUser) {
       Test.startTest();
       ScvOrganisationsV1Rest.doPost();
@@ -466,9 +474,9 @@ public with sharing class ScvOrganisationsV1RestTest {
       Test.stopTest();
 
       //THEN
-      responseDtos = (List<ScvCommonRest.ResponseDto>) JSON.deserialize(
+      responseDtos = (List<ScvCommonRest.ResponseDtoWb>) JSON.deserialize(
         result,
-        List<ScvCommonRest.ResponseDto>.class
+        List<ScvCommonRest.ResponseDtoWb>.class
       );
     }
 
@@ -596,7 +604,7 @@ public with sharing class ScvOrganisationsV1RestTest {
       acc = [SELECT Id, SCV_UID__c FROM Account WHERE Id = :acc.Id];
 
       expected =
-        '[{"Id":"' +
+        '[{"recordId":"' +
         ACC_ID1 +
         '","SCV_UID__c":"' +
         acc.SCV_UID__c +
@@ -604,7 +612,7 @@ public with sharing class ScvOrganisationsV1RestTest {
         (ID_TO_RETRY_ATTEMPT.get(ACC_ID1) + 1.0) +
         ',"masterCrmId":"' +
         acc.Id +
-        '","recordErrors":[]}] ';
+        '","id":13,"lock_version":5,"recordErrors":[]}] ';
 
       //WHEN - the endpoint is called
       Test.startTest();

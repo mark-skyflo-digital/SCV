@@ -1,8 +1,8 @@
 @IsTest
 public with sharing class ScvPersonsV1RestTest {
-  private static final String RAW_REQUEST1 = '{"success":true,"data":[{"cf_innovate_uk_person_iukbc_employer_id":1,"cf_innovate_uk_person_iukbc_first_name":"Kate","cf_innovate_uk_person_iukbc_last_name":"Wheatstone","cf_innovate_uk_person_iukbc_person_email__name":"kate.wheatstone@iukbc.org.uk","cf_innovate_uk_person_iukbc_salutation":"Ms","cf_innovate_uk_person_iukbc_person_id":439120,"cf_innovate_uk_person_scv_uid_organisation":"IUKO-000014","cf_innovate_uk_person_scv_uid_resolution_attempts":2,"cf_innovate_uk_person_scv_uid_resolution_retry":true,"id":13,"lock_version":5},{"cf_innovate_uk_person_iukbc_employer_id":299578,"cf_innovate_uk_person_iukbc_first_name":"Ian","cf_innovate_uk_person_iukbc_last_name":"Stubbs","cf_innovate_uk_person_iukbc_person_email__name":"ian.stubbs@footanstey.com","cf_innovate_uk_person_iukbc_salutation":"Sir","cf_innovate_uk_person_iukbc_person_id":358888,"cf_innovate_uk_person_scv_uid_organisation":"","cf_innovate_uk_person_scv_uid_resolution_attempts":1,"cf_innovate_uk_person_scv_uid_resolution_retry":true,"id":15,"lock_version":4},{"cf_innovate_uk_person_iukbc_employer_id":37628,"cf_innovate_uk_person_iukbc_first_name":"Andrea","cf_innovate_uk_person_iukbc_last_name":"King","cf_innovate_uk_person_iukbc_person_email__name":"andrea.king@askhelios.com","cf_innovate_uk_person_iukbc_person_id":207580,"cf_innovate_uk_person_scv_uid_organisation":"","cf_innovate_uk_person_scv_uid_resolution_attempts":0,"cf_innovate_uk_person_scv_uid_resolution_retry":false,"id":19,"lock_version":1},{"cf_innovate_uk_person_iukbc_employer_id":null,"cf_innovate_uk_person_iukbc_first_name":"Michael","cf_innovate_uk_person_iukbc_last_name":"Beck","cf_innovate_uk_person_iukbc_person_email__name":"michael-beck@virginmedia.com","cf_innovate_uk_person_iukbc_person_id":331350,"cf_innovate_uk_person_scv_uid_organisation":"","id":21,"lock_version":1}],"total":4}';
+  private static final String RAW_REQUEST1 = '{"success":true,"data":[{"cf_innovate_uk_person_iukbc_employer_id":1,"cf_innovate_uk_person_iukbc_first_name":"Kate","cf_innovate_uk_person_iukbc_last_name":"Wheatstone","cf_innovate_uk_person_iukbc_person_email__name":"kate.wheatstone@iukbc.org.uk","cf_innovate_uk_person_iukbc_salutation":"Ms","cf_innovate_uk_person_iukbc_person_id":439120,"cf_innovate_uk_person_scv_uid_organisation":"IUKO-000014","cf_innovate_uk_person_scv_uid_resolution_attempts":2,"cf_innovate_uk_person_scv_uid_resolution_retry":true,"id":20,"lock_version":25},{"cf_innovate_uk_person_iukbc_employer_id":299578,"cf_innovate_uk_person_iukbc_first_name":"Ian","cf_innovate_uk_person_iukbc_last_name":"Stubbs","cf_innovate_uk_person_iukbc_person_email__name":"ian.stubbs@footanstey.com","cf_innovate_uk_person_iukbc_salutation":"Sir","cf_innovate_uk_person_iukbc_person_id":358888,"cf_innovate_uk_person_scv_uid_organisation":"","cf_innovate_uk_person_scv_uid_resolution_attempts":1,"cf_innovate_uk_person_scv_uid_resolution_retry":true,"id":30,"lock_version":35},{"cf_innovate_uk_person_iukbc_employer_id":37628,"cf_innovate_uk_person_iukbc_first_name":"Andrea","cf_innovate_uk_person_iukbc_last_name":"King","cf_innovate_uk_person_iukbc_person_email__name":"andrea.king@askhelios.com","cf_innovate_uk_person_iukbc_person_id":207580,"cf_innovate_uk_person_scv_uid_organisation":"","cf_innovate_uk_person_scv_uid_resolution_attempts":0,"cf_innovate_uk_person_scv_uid_resolution_retry":false,"id":200,"lock_version":205},{"cf_innovate_uk_person_iukbc_employer_id":null,"cf_innovate_uk_person_iukbc_first_name":"Michael","cf_innovate_uk_person_iukbc_last_name":"Beck","cf_innovate_uk_person_iukbc_person_email__name":"michael-beck@virginmedia.com","cf_innovate_uk_person_iukbc_person_id":331350,"cf_innovate_uk_person_scv_uid_organisation":"","id":9,"lock_version":99}],"total":4}';
   private static final String RAW_REQUEST2 = '{"total":0,"success":true}';
-  private static final String RAW_RECORDS1 = '[{"cf_innovate_uk_person_iukbc_employer_id":1,"cf_innovate_uk_person_iukbc_first_name":"Kate","cf_innovate_uk_person_iukbc_last_name":"Wheatstone","cf_innovate_uk_person_iukbc_person_email__name":"kate.wheatstone@iukbc.org.uk","cf_innovate_uk_person_iukbc_salutation":"Ms","cf_innovate_uk_person_iukbc_person_id":439120,"cf_innovate_uk_person_scv_uid_organisation":"IUKO-000014","cf_innovate_uk_person_scv_uid_resolution_attempts":2,"cf_innovate_uk_person_scv_uid_resolution_retry":true,"id":13,"lock_version":5},{"cf_innovate_uk_person_iukbc_employer_id":299578,"cf_innovate_uk_person_iukbc_first_name":"Ian","cf_innovate_uk_person_iukbc_last_name":"Stubbs","cf_innovate_uk_person_iukbc_person_email__name":"ian.stubbs@footanstey.com","cf_innovate_uk_person_iukbc_salutation":"Sir","cf_innovate_uk_person_iukbc_person_id":358888,"cf_innovate_uk_person_scv_uid_organisation":"","cf_innovate_uk_person_scv_uid_resolution_attempts":1,"cf_innovate_uk_person_scv_uid_resolution_retry":true,"id":15,"lock_version":4},{"cf_innovate_uk_person_iukbc_employer_id":37628,"cf_innovate_uk_person_iukbc_first_name":"Andrea","cf_innovate_uk_person_iukbc_last_name":"King","cf_innovate_uk_person_iukbc_person_email__name":"andrea.king@askhelios.com","cf_innovate_uk_person_iukbc_person_id":207580,"cf_innovate_uk_person_scv_uid_organisation":"","cf_innovate_uk_person_scv_uid_resolution_attempts":0,"cf_innovate_uk_person_scv_uid_resolution_retry":false,"id":19,"lock_version":1},{"cf_innovate_uk_person_iukbc_employer_id":null,"cf_innovate_uk_person_iukbc_first_name":"Michael","cf_innovate_uk_person_iukbc_last_name":"Beck","cf_innovate_uk_person_iukbc_person_email__name":"michael-beck@virginmedia.com","cf_innovate_uk_person_iukbc_person_id":331350,"cf_innovate_uk_person_scv_uid_organisation":"","cf_innovate_uk_person_scv_uid_resolution_attempts":0,"cf_innovate_uk_person_scv_uid_resolution_retry":false,"id":21,"lock_version":1}]';
+  private static final String RAW_RECORDS1 = '[{"cf_innovate_uk_person_iukbc_employer_id":1,"cf_innovate_uk_person_iukbc_first_name":"Kate","cf_innovate_uk_person_iukbc_last_name":"Wheatstone","cf_innovate_uk_person_iukbc_person_email__name":"kate.wheatstone@iukbc.org.uk","cf_innovate_uk_person_iukbc_salutation":"Ms","cf_innovate_uk_person_iukbc_person_id":439120,"cf_innovate_uk_person_scv_uid_organisation":"IUKO-000014","cf_innovate_uk_person_scv_uid_resolution_attempts":2,"cf_innovate_uk_person_scv_uid_resolution_retry":true,"id":5,"lock_version":10},{"cf_innovate_uk_person_iukbc_employer_id":299578,"cf_innovate_uk_person_iukbc_first_name":"Ian","cf_innovate_uk_person_iukbc_last_name":"Stubbs","cf_innovate_uk_person_iukbc_person_email__name":"ian.stubbs@footanstey.com","cf_innovate_uk_person_iukbc_salutation":"Sir","cf_innovate_uk_person_iukbc_person_id":358888,"cf_innovate_uk_person_scv_uid_organisation":"","cf_innovate_uk_person_scv_uid_resolution_attempts":1,"cf_innovate_uk_person_scv_uid_resolution_retry":true,"id":15,"lock_version":20},{"cf_innovate_uk_person_iukbc_employer_id":37628,"cf_innovate_uk_person_iukbc_first_name":"Andrea","cf_innovate_uk_person_iukbc_last_name":"King","cf_innovate_uk_person_iukbc_person_email__name":"andrea.king@askhelios.com","cf_innovate_uk_person_iukbc_person_id":207580,"cf_innovate_uk_person_scv_uid_organisation":"","cf_innovate_uk_person_scv_uid_resolution_attempts":0,"cf_innovate_uk_person_scv_uid_resolution_retry":false,"id":25,"lock_version":30},{"cf_innovate_uk_person_iukbc_employer_id":null,"cf_innovate_uk_person_iukbc_first_name":"Michael","cf_innovate_uk_person_iukbc_last_name":"Beck","cf_innovate_uk_person_iukbc_person_email__name":"michael-beck@virginmedia.com","cf_innovate_uk_person_iukbc_person_id":331350,"cf_innovate_uk_person_scv_uid_organisation":"","cf_innovate_uk_person_scv_uid_resolution_attempts":0,"cf_innovate_uk_person_scv_uid_resolution_retry":false,"id":35,"lock_version":40}]';
   private static final String RAW_RECORDS2 = '["No records"]';
   private static final String CONTACT_ID1 = '439120';
   private static final String CONTACT_ID2 = '358888';
@@ -28,23 +28,23 @@ public with sharing class ScvPersonsV1RestTest {
   private static final String CONTACT_UID1 = 'IUKP-000075';
   private static final String CONTACT_UID2 = 'IUKP-000010';
   private static final String EXPECTED_SERIALIZED_RESPONSE =
-    '[ {  "Id" : "' +
+    '[ {  "recordId" : "' +
     CONTACT_ID1 +
     '",  "SCV_UID__c" : "' +
     CONTACT_UID1 +
     '","SCV_UID_Resolution_Retry__c": false, "SCV_UID_Resolution_Attempts__c": 0.0,  "masterCrmId" : "' +
     CONTACT_ID2 +
-    '",  "recordErrors" : [ ]}, {  "Id" : "' +
+    '","id":5,"lock_version":10,  "recordErrors" : [ ]}, {  "recordId" : "' +
     CONTACT_ID3 +
-    '",  "SCV_UID__c" : "","SCV_UID_Resolution_Retry__c": false, "SCV_UID_Resolution_Attempts__c": 0.0,  "masterCrmId" : "",  "recordErrors" : [ {    "errorStatusCode" : "NO_CON_EMAIL",   "errorMessage" : "' +
+    '",  "SCV_UID__c" : "","SCV_UID_Resolution_Retry__c": false, "SCV_UID_Resolution_Attempts__c": 0.0,  "masterCrmId" : "","id":15,"lock_version":20,  "recordErrors" : [ {    "errorStatusCode" : "NO_CON_EMAIL",   "errorMessage" : "' +
     ScvRecordError.customErrorCodeToMsg.get(ScvRecordError.Type.NO_CON_EMAIL) +
-    '",    "errorFields" : [ "Email" ]  } ]}, {  "Id" : "' +
+    '",    "errorFields" : [ "Email" ]  } ]}, {  "recordId" : "' +
     CONTACT_ID4 +
     '",  "SCV_UID__c" : "' +
     CONTACT_UID2 +
     '","SCV_UID_Resolution_Retry__c": false, "SCV_UID_Resolution_Attempts__c": 0.0,  "masterCrmId" : "' +
     CONTACT_ID5 +
-    '",  "recordErrors" : [ ]} ]';
+    '", "id":25,"lock_version":30, "recordErrors" : [ ]} ]';
 
   @IsTest
   public static void itShouldParseRequest() {
@@ -135,6 +135,12 @@ public with sharing class ScvPersonsV1RestTest {
       record1.scv_uid_resolution_attempts,
       'scv_uid_resolution_attempts should be parsed'
     );
+    Assert.areEqual(5, record1.wbId, 'The workbook Id should be parsed');
+    Assert.areEqual(
+      10,
+      record1.lock_version,
+      'The lock version should be parsed'
+    );
 
     //Rec 2
     ScvPersonsV1Rest.RecordDto record2 = parsedRecDtos[1];
@@ -164,6 +170,12 @@ public with sharing class ScvPersonsV1RestTest {
       record2.scv_uid_resolution_attempts,
       'scv_uid_resolution_attempts should be parsed'
     );
+    Assert.areEqual(15, record2.wbId, 'The workbook Id should be parsed');
+    Assert.areEqual(
+      20,
+      record2.lock_version,
+      'The lock version should be parsed'
+    );
     //Rec 3
     ScvPersonsV1Rest.RecordDto record3 = parsedRecDtos[2];
     Assert.areEqual('Andrea', record3.first_name, 'FirstName should be parsed');
@@ -191,6 +203,12 @@ public with sharing class ScvPersonsV1RestTest {
       0,
       record3.scv_uid_resolution_attempts,
       'scv_uid_resolution_attempts should be parsed'
+    );
+    Assert.areEqual(25, record3.wbId, 'The workbook Id should be parsed');
+    Assert.areEqual(
+      30,
+      record3.lock_version,
+      'The lock version should be parsed'
     );
     //Rec 4
     ScvPersonsV1Rest.RecordDto record4 = parsedRecDtos[3];
@@ -223,6 +241,12 @@ public with sharing class ScvPersonsV1RestTest {
       0,
       record4.scv_uid_resolution_attempts,
       'scv_uid_resolution_attempts should be parsed'
+    );
+    Assert.areEqual(35, record4.wbId, 'The workbook Id should be parsed');
+    Assert.areEqual(
+      40,
+      record4.lock_version,
+      'The lock version should be parsed'
     );
   }
 
@@ -374,6 +398,19 @@ public with sharing class ScvPersonsV1RestTest {
       CONTACT_ID2 => 2.0,
       CONTACT_ID3 => 4.0
     };
+
+    Map<String, Decimal> sourceRecordIdToId = new Map<String, Decimal>{
+      CONTACT_ID1 => 5,
+      CONTACT_ID2 => 15,
+      CONTACT_ID3 => 25
+    };
+
+    Map<String, Decimal> sourceRecordIdToLockVersion = new Map<String, Decimal>{
+      CONTACT_ID1 => 10,
+      CONTACT_ID2 => 20,
+      CONTACT_ID3 => 30
+    };
+
     List<ScvResolutionResult> canonicalResults = new List<ScvResolutionResult>();
     canonicalResults.add(
       new ScvResolutionResult(
@@ -410,128 +447,151 @@ public with sharing class ScvPersonsV1RestTest {
 
     //WHEN
     ScvCommonRest.sourceRecordIdToRetryAttempts = sourceRecordIdToRetryAttempts;
-    List<ScvCommonRest.ResponseDto> responseDtos = ScvPersonsV1Rest.getResult(
+    ScvCommonRest.sourceRecordIdToId = sourceRecordIdToId;
+    ScvCommonRest.sourceRecordIdToLockVersion = sourceRecordIdToLockVersion;
+    List<ScvCommonRest.ResponseDtoWb> responseDtos = ScvPersonsV1Rest.getResultWb(
       canonicalResults
     );
 
     //THEN
     Assert.areEqual(3, responseDtos.size(), '3 results should be returned');
     //Record 1
-    Assert.areEqual(
-      CONTACT_ID1,
-      responseDtos[0].id,
-      'Id should be parsed and mapped'
-    );
+    ScvCommonRest.ResponseDtoWb record1 = responseDtos[0];
+    Assert.areEqual(CONTACT_ID1, record1.id, 'Id should be parsed and mapped');
     Assert.areEqual(
       CONTACT_UID1,
-      responseDtos[0].uid,
+      record1.uid,
       'Uid should be parsed and mapped'
     );
     Assert.isFalse(
-      responseDtos[0].retryFlag,
+      record1.retryFlag,
       'retryFlag should be parsed, mapped, and false'
     );
     Assert.areEqual(
       sourceRecordIdToRetryAttempts.get(CONTACT_ID1) + 1.0,
-      responseDtos[0].attemptCounter,
+      record1.attemptCounter,
       'attemptCounter should be parsed, mapped, and correct'
     );
     Assert.areEqual(
       CONTACT_ID4,
-      responseDtos[0].masterCrmId,
+      record1.masterCrmId,
       'MasterCrmId should be parsed and mapped'
+    );
+    Assert.areEqual(5, record1.wbId, 'workbook Id should be parsed and mapped');
+    Assert.areEqual(
+      10,
+      record1.lockVersion,
+      'lock version should be parsed and mapped'
     );
 
     //Record 2
-    Assert.areEqual(
-      CONTACT_ID2,
-      responseDtos[1].id,
-      'Id should be parsed and mapped'
-    );
+    ScvCommonRest.ResponseDtoWb record2 = responseDtos[1];
+    Assert.areEqual(CONTACT_ID2, record2.id, 'Id should be parsed and mapped');
     Assert.areEqual(
       CONTACT_UID2,
-      responseDtos[1].uid,
+      record2.uid,
       'Uid should be parsed and mapped'
     );
     Assert.isFalse(
-      responseDtos[1].retryFlag,
+      record2.retryFlag,
       'retryFlag should be parsed, mapped, and false'
     );
     Assert.areEqual(
       sourceRecordIdToRetryAttempts.get(CONTACT_ID2) + 1.0,
-      responseDtos[1].attemptCounter,
+      record2.attemptCounter,
       'attemptCounter should be parsed, mapped, and correct'
     );
     Assert.areEqual(
       CONTACT_ID5,
-      responseDtos[1].masterCrmId,
+      record2.masterCrmId,
       'MasterCrmId should be parsed and mapped'
+    );
+    Assert.areEqual(
+      15,
+      record2.wbId,
+      'workbook Id should be parsed and mapped'
+    );
+    Assert.areEqual(
+      20,
+      record2.lockVersion,
+      'lock version should be parsed and mapped'
     );
 
     //Record 3
-    Assert.areEqual(
-      CONTACT_ID3,
-      responseDtos[2].id,
-      'Id should be parsed and mapped'
-    );
+    ScvCommonRest.ResponseDtoWb record3 = responseDtos[2];
+    Assert.areEqual(CONTACT_ID3, record3.id, 'Id should be parsed and mapped');
     Assert.areEqual('', responseDtos[2].uid, 'Uid should be parsed and mapped');
     Assert.isFalse(
-      responseDtos[2].retryFlag,
+      record3.retryFlag,
       'retryFlag should be parsed, mapped, and false'
     );
     Assert.areEqual(
       sourceRecordIdToRetryAttempts.get(CONTACT_ID3) + 1.0,
-      responseDtos[2].attemptCounter,
+      record3.attemptCounter,
       'attemptCounter should be parsed, mapped, and correct'
     );
     Assert.areEqual(
       '',
-      responseDtos[2].masterCrmId,
+      record3.masterCrmId,
       'MasterCrmId should be parsed and mapped'
     );
     Assert.areEqual(
       1,
-      responseDtos[2].recordErrors.size(),
+      record3.recordErrors.size(),
       '1 error should be returned'
     );
     Assert.areEqual(
       String.valueOf(ScvRecordError.Type.NO_CON_NAME),
-      responseDtos[2].recordErrors[0].errorStatusCode,
+      record3.recordErrors[0].errorStatusCode,
       'Error status code should be NO_CON_NAME'
     );
     Assert.areEqual(
       ScvRecordError.customErrorCodeToMsg.get(ScvRecordError.Type.NO_CON_NAME),
-      responseDtos[2].recordErrors[0].errorMessage,
+      record3.recordErrors[0].errorMessage,
       'Error message should match expected'
     );
     Assert.areEqual(
       1,
-      responseDtos[2].recordErrors[0].errorFields.size(),
+      record3.recordErrors[0].errorFields.size(),
       'Error fields should have 1 entry'
     );
     Assert.areEqual(
       'LastName',
-      responseDtos[2].recordErrors[0].errorFields[0],
+      record3.recordErrors[0].errorFields[0],
       'Error field should be Name'
+    );
+    Assert.areEqual(
+      25,
+      record3.wbId,
+      'workbook Id should be parsed and mapped'
+    );
+    Assert.areEqual(
+      30,
+      record3.lockVersion,
+      'lock version should be parsed and mapped'
     );
   }
 
   @IsTest
   public static void itShouldSerializeResponse() {
     //GIVEN a list of ResponseDtos
-    ScvCommonRest.ResponseDto responseDto1 = new ScvCommonRest.ResponseDto(
+    ScvCommonRest.ResponseDtoWb responseDto1 = new ScvCommonRest.ResponseDtoWb(
       CONTACT_ID1,
       CONTACT_UID1,
       0.0,
       CONTACT_ID2,
+      5,
+      10,
       new List<ScvRecordError>()
     );
 
-    ScvCommonRest.ResponseDto responseDto2 = new ScvCommonRest.ResponseDto(
+    ScvCommonRest.ResponseDtoWb responseDto2 = new ScvCommonRest.ResponseDtoWb(
       CONTACT_ID3,
       '',
       0.0,
       '',
+      15,
+      20,
       new List<ScvRecordError>{
         new ScvRecordError(
           ScvRecordError.customErrorCodeToMsg.get(
@@ -543,17 +603,19 @@ public with sharing class ScvPersonsV1RestTest {
       }
     );
 
-    ScvCommonRest.ResponseDto responseDto3 = new ScvCommonRest.ResponseDto(
+    ScvCommonRest.ResponseDtoWb responseDto3 = new ScvCommonRest.ResponseDtoWb(
       CONTACT_ID4,
       CONTACT_UID2,
       0.0,
       CONTACT_ID5,
+      25,
+      30,
       new List<ScvRecordError>()
     );
 
     //WHEN
     String serializedResponse = ScvPersonsV1Rest.serializeResponse(
-      new List<ScvCommonRest.ResponseDto>{
+      new List<ScvCommonRest.ResponseDtoWb>{
         responseDto1,
         responseDto2,
         responseDto3
@@ -585,7 +647,7 @@ public with sharing class ScvPersonsV1RestTest {
 
     //WHEN - the endpoint is called
     String result;
-    List<ScvCommonRest.ResponseDto> responseDtos;
+    List<ScvCommonRest.ResponseDtoWb> responseDtos;
     System.runAs(testUser) {
       Test.startTest();
       ScvPersonsV1Rest.doPost();
@@ -593,9 +655,9 @@ public with sharing class ScvPersonsV1RestTest {
       Test.stopTest();
 
       //THEN
-      responseDtos = (List<ScvCommonRest.ResponseDto>) JSON.deserialize(
+      responseDtos = (List<ScvCommonRest.ResponseDtoWb>) JSON.deserialize(
         result,
-        List<ScvCommonRest.ResponseDto>.class
+        List<ScvCommonRest.ResponseDtoWb>.class
       );
     }
 
@@ -629,7 +691,7 @@ public with sharing class ScvPersonsV1RestTest {
 
     //WHEN - the endpoint is called
     String result;
-    List<ScvCommonRest.ResponseDto> responseDtos;
+    List<ScvCommonRest.ResponseDtoWb> responseDtos;
     try {
       System.runAs(testUser) {
         Test.startTest();
@@ -638,9 +700,9 @@ public with sharing class ScvPersonsV1RestTest {
         Test.stopTest();
 
         //THEN
-        responseDtos = (List<ScvCommonRest.ResponseDto>) JSON.deserialize(
+        responseDtos = (List<ScvCommonRest.ResponseDtoWb>) JSON.deserialize(
           result,
-          List<ScvCommonRest.ResponseDto>.class
+          List<ScvCommonRest.ResponseDtoWb>.class
         );
       }
     } catch (Exception e) {

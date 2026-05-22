@@ -3,6 +3,8 @@ global with sharing class ScvPersonsV1Rest extends ScvCommonRest {
   @TestVisible
   private static Map<String, String> sourceRecordIdToParentUid = new Map<String, String>();
   public static Map<String, Decimal> sourceRecordIdToRetryAttempts = new Map<String, Decimal>();
+  public static Map<String, Decimal> sourceRecordIdToId = new Map<String, Decimal>();
+  public static Map<String, Decimal> sourceRecordIdToLockVersion = new Map<String, Decimal>();
 
   @HttpPost
   global static void doPost() {
@@ -18,6 +20,8 @@ global with sharing class ScvPersonsV1Rest extends ScvCommonRest {
       //Convert request raw records into Record DTOs
       List<RecordDto> parsedRecordDtos = parseRequestRecords(request);
       ScvCommonRest.sourceRecordIdToRetryAttempts = sourceRecordIdToRetryAttempts;
+      ScvCommonRest.sourceRecordIdToId = sourceRecordIdToId;
+      ScvCommonRest.sourceRecordIdToLockVersion = sourceRecordIdToLockVersion;
 
       //Convert request Account DTOs into a canonical Account records
       List<Contact> canonicalRecords = parseContacts(parsedRecordDtos);
@@ -33,7 +37,7 @@ global with sharing class ScvPersonsV1Rest extends ScvCommonRest {
       );
 
       //Convert canonical results to response DTO
-      List<ScvCommonRest.ResponseDto> results = getResult(canonicalResults);
+      List<ScvCommonRest.ResponseDtoWb> results = getResultWb(canonicalResults);
       //serialize the results for the reponse
       serializedResponseBody = serializeResponse(results);
     } catch (Exception e) {
@@ -118,7 +122,11 @@ global with sharing class ScvPersonsV1Rest extends ScvCommonRest {
       rDto.scv_uid_resolution_retry = (Boolean) record.get(
         'cf_innovate_uk_person_scv_uid_resolution_retry'
       ) ?? false;
-
+      //workbooks id and lock fields
+      rDto.wbId = Integer.valueOf((Decimal) record.get('id')) ?? 0;
+      rDto.lock_version = Integer.valueOf(
+        (Decimal) record.get('lock_version')
+      ) ?? 0;
       result.add(rDto);
     }
     return result;
@@ -134,6 +142,31 @@ global with sharing class ScvPersonsV1Rest extends ScvCommonRest {
     public String person_email;
     public String salutation;
     public Map<String, String> Account;
+    public Integer wbId {
+      get {
+        return wbId;
+      }
+      set {
+        if (value != null) {
+          wbId = value;
+          sourceRecordIdToId.put(person_id, value);
+        }
+      }
+    }
+    @SuppressWarnings(
+      'PMD.PropertyNamingConventions'
+    ) //Justification: Mirrors incoming request structure as closely as possible
+    public Integer lock_version {
+      get {
+        return lock_version;
+      }
+      set {
+        if (value != null) {
+          lock_version = value;
+          sourceRecordIdToLockVersion.put(person_id, value);
+        }
+      }
+    }
     public Boolean scv_uid_resolution_retry;
     @SuppressWarnings(
       'PMD.PropertyNamingConventions'

@@ -12,6 +12,8 @@ global abstract class ScvCommonRest {
   private static final String INVALID_REQUEST_BODY_ERR_MSG = 'Invalid request body';
   public static final String GENERIC_ERR_MSG = 'A general error has occurred, see logs for full details: ';
   public static Map<String, Decimal> sourceRecordIdToRetryAttempts = new Map<String, Decimal>();
+  public static Map<String, Decimal> sourceRecordIdToId = new Map<String, Decimal>();
+  public static Map<String, Decimal> sourceRecordIdToLockVersion = new Map<String, Decimal>();
 
   /**
    * Simple checks to enforce valid requests
@@ -95,6 +97,34 @@ global abstract class ScvCommonRest {
   }
 
   /**
+   * Accepts canonical results and converts into workbooks response DTOs, increments
+   * resolution attempts for the specific record
+   * @param canonicalResults UID resolution results
+   * @return Response DTOs
+   */
+  public static List<ScvCommonRest.ResponseDtoWb> getResultWb(
+    List<ScvResolutionResult> canonicalResults
+  ) {
+    List<ResponseDtoWb> result = new List<ResponseDtoWb>();
+    for (ScvResolutionResult canonicalResult : canonicalResults) {
+      ResponseDtoWb response = new ResponseDtoWb(
+        canonicalResult.Id,
+        canonicalResult.resolvedRecordUid,
+        (sourceRecordIdToRetryAttempts.get(canonicalResult.Id) ?? 0.0) +
+        1.0, //increment attempts
+        canonicalResult.masterCrmId,
+        sourceRecordIdToId.get(canonicalResult.Id) ??
+          0.0, //TODO
+        sourceRecordIdToLockVersion.get(canonicalResult.Id) ??
+          0.0, //TODO
+        canonicalResult.recordErrors
+      );
+      result.add(response);
+    }
+    return result;
+  }
+
+  /**
    * Prepares the serialized response for a request
    * @param responseDtoResults response DTOs
    * @return  The serialized response
@@ -116,6 +146,41 @@ global abstract class ScvCommonRest {
         rDto?.attemptCounter ?? 1.0
       );
       gen.writeStringField('masterCrmId', rDto?.masterCrmId ?? '');
+      gen.writeFieldName('recordErrors');
+      gen.writeObject(rDto?.recordErrors);
+      gen.writeEndObject();
+    }
+    gen.writeEndArray();
+
+    return gen.getAsString();
+  }
+
+  /**
+   * Prepares the serialized response for a request
+   * @param responseDtoResults workbooks response DTOs
+   * @return  The serialized response
+   */
+  public static String serializeResponse(
+    List<ResponseDtoWb> responseDtoResults
+  ) {
+    JSONGenerator gen = JSON.createGenerator(true);
+    gen.writeStartArray();
+
+    for (ResponseDtoWb rDto : responseDtoResults) {
+      gen.writeStartObject();
+      gen.writeStringField('recordId', rDto?.id ?? '');
+      gen.writeStringField('SCV_UID__c', rDto?.uid ?? '');
+      gen.writeBooleanField(
+        'SCV_UID_Resolution_Retry__c',
+        rDto?.retryFlag ?? false
+      );
+      gen.writeNumberField(
+        'SCV_UID_Resolution_Attempts__c',
+        rDto?.attemptCounter ?? 1.0
+      );
+      gen.writeStringField('masterCrmId', rDto?.masterCrmId ?? '');
+      gen.writeNumberField('id', rDto?.wbId ?? 0.0);
+      gen.writeNumberField('lock_version', rDto?.lockVersion ?? 0.0);
       gen.writeFieldName('recordErrors');
       gen.writeObject(rDto?.recordErrors);
       gen.writeEndObject();
@@ -272,7 +337,7 @@ global abstract class ScvCommonRest {
 
     /**
      * Creates a response DTO
-     * @param id Source system record Id (Salesforce or Workbooks Id)
+     * @param id Source system record Id
      * @param uid The resolved SCV UID for this record (if resolved, else blank)
      * @param attemptCounter The UID resolution attempt counter (request value +1)
      * @param masterCrmId The master CRM record Id that this request record matched to or created (if no-match) (if resolved, else blank)
@@ -290,6 +355,63 @@ global abstract class ScvCommonRest {
       this.uid = uid;
       this.attemptCounter = attemptCounter;
       this.masterCrmId = masterCrmId;
+      this.recordErrors = recordErrors;
+    }
+  }
+  /**
+   * Workbooks response DTO (data transfer object)
+   */
+  global class ResponseDtoWb {
+    /**
+     * Source system record Id (Workbooks Id)
+     */
+    public String id { get; private set; }
+    /**
+     * The resolved SCV UID for this record (if resolved, else blank)
+     */
+    public String uid { get; private set; }
+    public Boolean retryFlag = false;
+    /**
+     * The UID resolution attempt counter (request value +1)
+     */
+    public Decimal attemptCounter { get; private set; }
+    /**
+     * The master CRM record Id that this request record matched to or created (if no-match) (if resolved, else blank)
+     */
+    public String masterCrmId { get; private set; }
+    public Decimal wbId { get; private set; }
+    public Decimal lockVersion { get; private set; }
+    /**
+     * Any errors encountered for this record during UID resolution
+     */
+    public List<ScvRecordError> recordErrors { get; private set; }
+
+    /**
+     * Creates a response DTO for the Workbooks source system
+     * @param id Workbooks record Id
+     * @param uid The resolved SCV UID for this record (if resolved, else blank)
+     * @param attemptCounter The UID resolution attempt counter (request value +1)
+     * @param masterCrmId The master CRM record Id that this request record matched to or created (if no-match) (if resolved, else blank)
+     * @param wbId echo back of the request 'id'
+     * @param lockVersion echo back of the request 'lock_version'
+     * @param recordErrors Any errors encountered for this record during UID resolution
+     */
+    @SuppressWarnings('PMD.ExcessiveParameterList') //Required in this case
+    public ResponseDtoWb(
+      String id,
+      String uid,
+      Decimal attemptCounter,
+      String masterCrmId,
+      Decimal wbId,
+      Decimal lockVersion,
+      List<ScvRecordError> recordErrors
+    ) {
+      this.id = id;
+      this.uid = uid;
+      this.attemptCounter = attemptCounter;
+      this.masterCrmId = masterCrmId;
+      this.wbId = wbId;
+      this.lockVersion = lockVersion;
       this.recordErrors = recordErrors;
     }
   }
