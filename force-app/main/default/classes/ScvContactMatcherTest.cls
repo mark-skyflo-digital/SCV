@@ -212,6 +212,7 @@ public with sharing class ScvContactMatcherTest {
     Assert.areEqual(0, results.size(), '0 matched record is expected');
   }
 
+  @SuppressWarnings('PMD.NcssCount') //Justification: test method
   @IsTest
   public static void itShouldMatchToMultipleContacts() {
     //GIVEN
@@ -356,6 +357,7 @@ public with sharing class ScvContactMatcherTest {
     );
   }
 
+  @SuppressWarnings('PMD.NcssCount') //Justification: test method
   @IsTest
   public static void itShouldMatchOrCreateMultipleContacts() {
     //GIVEN
@@ -888,6 +890,7 @@ public with sharing class ScvContactMatcherTest {
     );
   }
 
+  @SuppressWarnings('PMD.NcssCount') //Justification: test method
   @IsTest
   public static void itShouldProcessDuplicateRecords() {
     //GIVEN
@@ -907,7 +910,7 @@ public with sharing class ScvContactMatcherTest {
       LastName = CONTACT_NAME2,
       Email = CONTACT_EMAIL1.toUpperCase(),
       Email__c = CONTACT_EMAIL1.toUpperCase()
-    ); //2., 4. match to existing record
+    ); //2., 4. match to existing record => C. resolution result
     Contact con3 = new Contact(
       Id = CONTACT_ID3,
       ContactSource__c = CONTACT_ID3,
@@ -915,7 +918,7 @@ public with sharing class ScvContactMatcherTest {
       LastName = CONTACT_NAME3,
       Email = CONTACT_EMAIL1.toUpperCase(),
       Email__c = CONTACT_EMAIL1.toUpperCase()
-    ); //4. dupe on email, match to existing record
+    ); //4. dupe on email, match to existing record => C. resolution result
 
     Contact con4 = new Contact(
       Id = CONTACT_ID4,
@@ -924,7 +927,7 @@ public with sharing class ScvContactMatcherTest {
       LastName = CONTACT_NAME4,
       Email = CONTACT_EMAIL2,
       Email__c = CONTACT_EMAIL2
-    ); //1. no match, create
+    ); //1. no match, create => A. create record
     Contact con5 = new Contact(
       Id = CONTACT_ID5,
       ContactSource__c = CONTACT_ID5,
@@ -932,7 +935,7 @@ public with sharing class ScvContactMatcherTest {
       LastName = CONTACT_NAME5,
       Email = CONTACT_EMAIL2,
       Email__c = CONTACT_EMAIL2
-    ); //3. no match, create dupe
+    ); //3. no match, create dupe => B. duplicate
 
     Map<Id, String> serviceRecordIdToUid = new Map<Id, String>{
       CONTACT_ID2 => con1.SCV_UID__c,
@@ -973,7 +976,7 @@ public with sharing class ScvContactMatcherTest {
     }
     //
     //Asserts
-    ///record creations
+    ///A. record creations - con4
     Assert.areEqual(
       1,
       recordsToCreate.size(),
@@ -987,7 +990,7 @@ public with sharing class ScvContactMatcherTest {
       recordsToCreate[0].Id,
       'Records to create must have a null Id to insert'
     );
-    ///duplicate create records
+    ///B. duplicate create records - con5
     //// cannot be matched to a UID inside the matcher as record they are a dupe of is yet to be inserted to the db
     List<Contact> detectedDuplicateRecords = matcher.getDuplicateRecords();
     Assert.areEqual(
@@ -1001,8 +1004,9 @@ public with sharing class ScvContactMatcherTest {
       'Expected duplicate record id to be ' + con5.Id
     );
 
-    ///resolution results
+    ///C. resolution results - con2, con3
     Assert.areEqual(2, results.size(), 'Expected 2 results');
+    System.debug('***: ' + results);
     Assert.isTrue(
       resultServiceRecordIds.contains(CONTACT_ID2),
       'Expected result to contain ' + CONTACT_ID2 + ''
@@ -1234,6 +1238,206 @@ public with sharing class ScvContactMatcherTest {
       actualException,
       'The matcher must produce creation records that can be inserted into the database: ' +
       actualException?.getDmlMessage(0)
+    );
+  }
+
+  /**
+   * SCV-258 - Person Account Matching Issue - Contact creation under Person Accounts
+   */
+  @IsTest
+  public static void itShouldCorrectlyMatchContactsWithPersonAccountParents() {
+    //GIVEN - a person account
+    List<RecordType> recordType = [
+      SELECT Id
+      FROM RecordType
+      WHERE Name = 'Person Account'
+      LIMIT 1
+    ];
+    Account personAccount = new Account(
+      LastName = ACC_NAME1,
+      RecordTypeId = recordType[0].Id
+    );
+    insert personAccount;
+    personAccount = [
+      SELECT Id, SCV_UID__c, SCV_UID__pc, IsPersonAccount, PersonContactId
+      FROM Account
+      WHERE Id = :personAccount.Id
+    ];
+    Assert.isTrue(
+      personAccount.IsPersonAccount,
+      'This record should be a person account'
+    );
+    //Prepare a Contact for matching
+    Contact sourceContact = new Contact(
+      Id = CONTACT_ID1,
+      ContactSource__c = CONTACT_ID1,
+      LastName = CONTACT_NAME1,
+      Email = CONTACT_EMAIL1
+    );
+
+    Map<String, String> sourceRecordIdToParentUid = new Map<String, String>{
+      CONTACT_ID1 => personAccount.SCV_UID__c
+    };
+
+    //WHEN
+    ScvContactMatcher matcher = getContactMatcher(sourceRecordIdToParentUid);
+    matcher.processRecords(new List<Contact>{ sourceContact });
+
+    //THEN
+
+    Assert.areEqual(
+      0,
+      matcher.getRecordsToCreate().size(),
+      'Failing to match to a db Contact, as the Parent Account is a Person Account, the Person Account\'s IUKP UID should be returned and no records set for creation'
+    );
+    Assert.areEqual(
+      1,
+      matcher.getChildIdToResolutionResults().size(),
+      'A resolution result should be produced in this scenario'
+    );
+    Assert.isTrue(
+      matcher.getChildIdToResolutionResults().containsKey(CONTACT_ID1),
+      'The expected resolution result should be produced in this scenario'
+    );
+    ScvResolutionResult result = matcher.getChildIdToResolutionResults()
+      .get(CONTACT_ID1);
+    Assert.areEqual(
+      CONTACT_ID1,
+      result.Id,
+      'The correct Id should be returned'
+    );
+    Assert.areEqual(
+      personAccount.SCV_UID__pc,
+      result.resolvedRecordUid,
+      'The correct UID should be returned'
+    );
+    Assert.areEqual(
+      personAccount.PersonContactId,
+      result.masterCrmId,
+      'The Person Account Contact element Id should be returned'
+    );
+    Assert.areEqual(
+      0,
+      result.recordErrors.size(),
+      'No errors should be returned'
+    );
+  }
+
+  /**
+   * SCV-258 - Person Account Matching Issue - Contact creation under Person Accounts
+   */
+  @IsTest
+  public static void itShouldCorrectlyMatchContactsWithPersonAccountParentsWithDuplicates() {
+    //GIVEN - a person account
+    List<RecordType> recordType = [
+      SELECT Id
+      FROM RecordType
+      WHERE Name = 'Person Account'
+      LIMIT 1
+    ];
+    Account personAccount = new Account(
+      LastName = ACC_NAME1,
+      RecordTypeId = recordType[0].Id
+    );
+    insert personAccount;
+    personAccount = [
+      SELECT Id, SCV_UID__c, SCV_UID__pc, IsPersonAccount, PersonContactId
+      FROM Account
+      WHERE Id = :personAccount.Id
+    ];
+    Assert.isTrue(
+      personAccount.IsPersonAccount,
+      'This record should be a person account'
+    );
+    //Prepare a Contact for matching
+    Contact sourceContact = new Contact(
+      Id = CONTACT_ID1,
+      ContactSource__c = CONTACT_ID1,
+      LastName = CONTACT_NAME1,
+      Email = CONTACT_EMAIL1
+    );
+
+    Contact sourceContact2 = new Contact(
+      Id = CONTACT_ID2,
+      ContactSource__c = CONTACT_ID2,
+      LastName = CONTACT_NAME2,
+      Email = CONTACT_EMAIL1
+    );
+
+    Map<String, String> sourceRecordIdToParentUid = new Map<String, String>{
+      CONTACT_ID1 => personAccount.SCV_UID__c,
+      CONTACT_ID2 => personAccount.SCV_UID__c
+    };
+
+    //WHEN
+    ScvContactMatcher matcher = getContactMatcher(sourceRecordIdToParentUid);
+    matcher.processRecords(new List<Contact>{ sourceContact, sourceContact2 });
+
+    //THEN
+
+    Assert.areEqual(
+      0,
+      matcher.getRecordsToCreate().size(),
+      'Failing to match to a db Contact, as the Parent Account is a Person Account, the Person Account\'s IUKP UID should be returned and no records set for creation'
+    );
+    Assert.areEqual(
+      2,
+      matcher.getChildIdToResolutionResults().size(),
+      'A resolution result should be produced in this scenario'
+    );
+    //Record 1
+    Assert.isTrue(
+      matcher.getChildIdToResolutionResults().containsKey(CONTACT_ID1),
+      'The expected resolution result should be produced in this scenario'
+    );
+    ScvResolutionResult result = matcher.getChildIdToResolutionResults()
+      .get(CONTACT_ID1);
+    Assert.areEqual(
+      CONTACT_ID1,
+      result.Id,
+      'The correct Id should be returned'
+    );
+    Assert.areEqual(
+      personAccount.SCV_UID__pc,
+      result.resolvedRecordUid,
+      'The correct UID should be returned'
+    );
+    Assert.areEqual(
+      personAccount.PersonContactId,
+      result.masterCrmId,
+      'The Person Account Contact element Id should be returned'
+    );
+    Assert.areEqual(
+      0,
+      result.recordErrors.size(),
+      'No errors should be returned'
+    );
+    //Record 2
+    Assert.isTrue(
+      matcher.getChildIdToResolutionResults().containsKey(CONTACT_ID2),
+      'The expected resolution result should be produced in this scenario'
+    );
+    ScvResolutionResult result2 = matcher.getChildIdToResolutionResults()
+      .get(CONTACT_ID2);
+    Assert.areEqual(
+      CONTACT_ID2,
+      result2.Id,
+      'The correct Id should be returned'
+    );
+    Assert.areEqual(
+      personAccount.SCV_UID__pc,
+      result2.resolvedRecordUid,
+      'The correct UID should be returned'
+    );
+    Assert.areEqual(
+      personAccount.PersonContactId,
+      result2.masterCrmId,
+      'The Person Account Contact element Id should be returned'
+    );
+    Assert.areEqual(
+      0,
+      result2.recordErrors.size(),
+      'No errors should be returned'
     );
   }
 
